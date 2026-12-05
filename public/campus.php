@@ -1,0 +1,100 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../app/accounts.php';
+require_once __DIR__ . '/../app/screens.php';
+
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+
+$view = is_string($_GET['vista'] ?? null) ? $_GET['vista'] : 'panel';
+$method = $_SERVER['REQUEST_METHOD'];
+$json = in_array($view, ['token', 'ingresar', 'registro'], true);
+
+function campusJson(array $data): never
+{
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    exit;
+}
+
+function campusRedirect(string $target): never
+{
+    header('Location: ' . $target, true, 303);
+    exit;
+}
+
+try {
+    campusSession();
+    if ($method === 'GET' && $view === 'token') {
+        campusJson(['csrf' => $_SESSION['csrf'], 'signedIn' => isset($_SESSION['user_id'])]);
+    }
+    if ($method === 'POST') {
+        if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
+            throw new CampusError('La sesión del formulario caducó. Actualiza la página y vuelve a intentarlo.', 403);
+        }
+        switch ($view) {
+            case 'ingresar':
+                campusLogin();
+                campusJson(['next' => 'panel']);
+            case 'registro':
+                if (isset($_SESSION['user_id'])) {
+                    campusJson(['next' => 'panel']);
+                }
+                campusRegister();
+                campusJson(['next' => 'confirmar']);
+            case 'confirmar':
+                campusVerify();
+                campusRedirect('campus.php?vista=panel');
+            case 'reenviar':
+                $_SESSION['pending'] = campusSendCode(campusPending());
+                $_SESSION['notice'] = 'Enviamos un nuevo código a tu correo.';
+                campusRedirect('campus.php?vista=confirmar');
+            case 'salir':
+                $_SESSION = [];
+                setcookie(session_name(), '', [
+                    'expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax',
+                ]);
+                session_destroy();
+                campusRedirect('./');
+        }
+    }
+    if ($method === 'GET' && $view === 'confirmar') {
+        campusPending();
+        $notice = $_SESSION['notice'] ?? '';
+        unset($_SESSION['notice']);
+        campusConfirmScreen($notice);
+        exit;
+    }
+    if ($method === 'GET' && $view === 'panel') {
+        $user = isset($_SESSION['user_id']) ? campusFindUser('id', (int) $_SESSION['user_id']) : null;
+        if ($user === null) {
+            unset($_SESSION['user_id'], $_SESSION['seen']);
+            campusRedirect('./#acceso');
+        }
+        $_SESSION['seen'] = time();
+        campusPanelScreen($user);
+        exit;
+    }
+    throw new CampusError('La página solicitada no está disponible.', 404);
+} catch (Throwable $exception) {
+    $expected = $exception instanceof CampusError;
+    $status = $expected ? ($exception->getCode() ?: 422) : 503;
+    $message = $expected ? $exception->getMessage() : 'El acceso al Campus no está disponible en este momento.';
+    if (!$expected) {
+        error_log('Campus: ' . $exception::class . ' (código ' . $exception->getCode() . ')');
+    }
+    http_response_code($status);
+    if ($json) {
+        campusJson(['error' => $message]);
+    }
+    if (in_array($view, ['confirmar', 'reenviar'], true)) {
+        campusConfirmScreen($message, true);
+        exit;
+    }
+    campusScreen('Acceso al Campus', static function () use ($message): void {
+        ?><p role="alert"><?= campusEscape($message) ?></p><a href="./">Volver a la portada</a><?php
+    });
+}

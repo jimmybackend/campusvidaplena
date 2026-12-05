@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+function campusScreen(string $title, callable $content): void
+{
+    ?>
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= campusEscape($title) ?> | Campus Vida Plena</title>
+  <link rel="stylesheet" href="assets/portal.css">
+</head>
+<body class="portal-page">
+<header class="portal-header"><a class="portal-brand" href="./">Campus Móvil <strong>Vida Plena</strong></a></header>
+<main class="portal-content">
+  <h1><?= campusEscape($title) ?></h1>
+  <?php $content(); ?>
+</main>
+</body>
+</html>
+    <?php
+}
+
+function campusCsrfField(): void
+{
+    ?><input type="hidden" name="csrf" value="<?= campusEscape($_SESSION['csrf']) ?>"><?php
+}
+
+function campusConfirmScreen(string $notice = '', bool $error = false): void
+{
+    campusScreen('Confirma tu correo', static function () use ($notice, $error): void {
+        if ($notice !== '') {
+            ?><p class="portal-notice" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p><?php
+        }
+        $pending = $_SESSION['pending'] ?? null;
+        if ($pending === null) {
+            ?><p>Regresa a la portada para iniciar tu registro.</p><a href="./">Volver a la portada</a><?php
+            return;
+        }
+        ?>
+  <p>Escribe el código de seis dígitos que enviamos a <strong><?= campusEscape($pending['email']) ?></strong>.</p>
+  <form class="portal-form" method="post" action="campus.php?vista=confirmar">
+    <?php campusCsrfField(); ?>
+    <label for="campus-code">Código de verificación</label>
+    <input id="campus-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+    <button type="submit">Validar correo</button>
+  </form>
+  <form class="portal-secondary" method="post" action="campus.php?vista=reenviar">
+    <?php campusCsrfField(); ?>
+    <button type="submit">Reenviar código</button>
+  </form>
+  <a href="./">Volver a la portada</a>
+        <?php
+    });
+}
+
+function campusPanelData(array $user): array
+{
+    $id = (int) $user['id'];
+    return match ($user['role']) {
+        'Alumno' => [
+            'Inscripciones activas',
+            campusQuery(
+                "SELECT DISTINCT p.name AS Programa, c.grade AS Grado, c.group_abc AS Grupo
+                 FROM AssignStudentsToClassroom a JOIN Programs p ON p.id = a.program_id
+                 JOIN Classrooms c ON c.id = a.classroom_id
+                 WHERE a.student_id = ? AND p.school_id = ? AND a.estado = 'Activo'
+                 ORDER BY p.name, c.grade, c.group_abc LIMIT 100",
+                [$id, campusSchool()]
+            )->fetchAll(PDO::FETCH_ASSOC),
+            'Todavía no tienes inscripciones activas en el Campus.',
+        ],
+        'Docente' => [
+            'Materias asignadas',
+            campusQuery(
+                'SELECT DISTINCT p.name AS Programa, m.name AS Materia, a.assigned_hours AS Horas
+                 FROM AssignSubjectToTeachers a JOIN Programs p ON p.id = a.program_id
+                 JOIN CourseSubjects m ON m.id = a.course_id AND m.program_id = p.id
+                 WHERE a.user_teacher_id = ? AND p.school_id = ?
+                 ORDER BY p.name, m.name LIMIT 100',
+                [$id, campusSchool()]
+            )->fetchAll(PDO::FETCH_ASSOC),
+            'Todavía no tienes materias asignadas en el Campus.',
+        ],
+        'Administración' => [
+            'Cuentas activas del Campus',
+            campusQuery(
+                "SELECT u.role AS Perfil, COUNT(*) AS Cuentas
+                 FROM UserSchools us JOIN Users u ON u.id = us.UserId
+                 WHERE us.SchoolId = ? AND u.userstatus = 'Activo'
+                   AND u.role IN ('Alumno', 'Docente', 'Administración')
+                 GROUP BY u.role ORDER BY u.role",
+                [campusSchool()]
+            )->fetchAll(PDO::FETCH_ASSOC),
+            'Todavía no hay cuentas activas.',
+        ],
+    };
+}
+
+function campusPanelScreen(array $user): void
+{
+    [$section, $rows, $empty] = campusPanelData($user);
+    campusScreen(CAMPUS_ROLES[$user['role']], static function () use ($user, $section, $rows, $empty): void {
+        ?>
+  <p>Hola, <strong><?= campusEscape($user['firstname'] . ' ' . $user['lastname']) ?></strong>.</p>
+  <p><?= campusEscape($user['email']) ?></p>
+  <h2><?= campusEscape($section) ?></h2>
+  <?php if ($rows === []) { ?>
+    <p><?= campusEscape($empty) ?></p>
+  <?php } else { ?>
+    <div class="portal-table">
+      <table>
+        <thead><tr><?php foreach (array_keys($rows[0]) as $heading) { ?><th scope="col"><?= campusEscape($heading) ?></th><?php } ?></tr></thead>
+        <tbody><?php foreach ($rows as $row) { ?><tr><?php foreach ($row as $value) { ?><td><?= campusEscape((string) $value) ?></td><?php } ?></tr><?php } ?></tbody>
+      </table>
+    </div>
+  <?php } ?>
+  <form class="portal-secondary" method="post" action="campus.php?vista=salir">
+    <?php campusCsrfField(); ?>
+    <button type="submit">Cerrar sesión</button>
+  </form>
+  <a href="./">Ir a la portada</a>
+        <?php
+    });
+}

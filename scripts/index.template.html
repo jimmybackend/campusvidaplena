@@ -9,10 +9,72 @@
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/cartel.css">
   <link rel="stylesheet" href="assets/plan.css">
+  <link rel="stylesheet" href="assets/portal.css">
   <script src="assets/inscripcion.js" defer></script>
+  <script src="assets/portal.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
+<header class="portal-header">
+  <a class="portal-brand" href="./">Campus Móvil <strong>Vida Plena</strong></a>
+  <details class="portal-menu">
+    <summary aria-label="Menú principal"><span class="portal-menu-icon" aria-hidden="true"></span></summary>
+    <nav aria-label="Menú principal">
+      <a href="#plan" data-plan-link>Plan de estudios</a>
+      <button type="button" data-dialog="acceso">Iniciar sesión</button>
+      <button type="button" data-dialog="registro">Registrarme</button>
+    </nav>
+  </details>
+</header>
+<dialog class="portal-dialog" id="acceso" aria-labelledby="titulo-acceso">
+  <button class="portal-close" type="button" data-close aria-label="Cerrar">×</button>
+  <h2 id="titulo-acceso">Iniciar sesión</h2>
+  <form class="portal-form" data-auth="ingresar" method="post" action="campus.php?vista=ingresar">
+    <label for="access-email">Correo electrónico</label>
+    <input id="access-email" type="email" name="email" autocomplete="username" maxlength="254" required autofocus>
+    <label for="access-password">Contraseña</label>
+    <input id="access-password" type="password" name="password" autocomplete="current-password" required>
+    <p class="portal-notice" data-message role="alert" hidden></p>
+    <button type="submit">Entrar</button>
+  </form>
+  <button type="button" class="portal-text-button" data-dialog="registro">Crear una cuenta</button>
+</dialog>
+<dialog class="portal-dialog" id="registro" aria-labelledby="titulo-registro">
+  <button class="portal-close" type="button" data-close aria-label="Cerrar">×</button>
+  <h2 id="titulo-registro">Crear una cuenta</h2>
+  <form class="portal-form" data-auth="registro" method="post" action="campus.php?vista=registro">
+    <div class="portal-form-row">
+      <div><label for="register-first">Nombre(s)</label><input id="register-first" name="firstname" autocomplete="given-name" maxlength="120" required autofocus></div>
+      <div><label for="register-last">Apellidos</label><input id="register-last" name="lastname" autocomplete="family-name" maxlength="120" required></div>
+    </div>
+    <div class="portal-form-row">
+      <div><label for="register-curp">CURP</label><input id="register-curp" name="curp" pattern="[A-Za-z0-9]{18}" maxlength="18" autocapitalize="characters" required></div>
+      <div>
+        <label for="register-gender">Género</label>
+        <select id="register-gender" name="gender" required>
+          <option value="">Selecciona</option>
+          <option>Femenino</option><option>Masculino</option><option>Otro</option>
+        </select>
+      </div>
+    </div>
+    <label for="register-email">Correo electrónico</label>
+    <input id="register-email" type="email" name="email" autocomplete="username" maxlength="254" required>
+    <label for="register-password">Contraseña</label>
+    <input id="register-password" type="password" name="password" autocomplete="new-password" minlength="12" aria-describedby="register-password-help" required>
+    <small id="register-password-help">Mínimo 12 caracteres.</small>
+    <label for="register-role">Tipo de cuenta</label>
+    <select id="register-role" name="role">
+      <option>Alumno</option><option>Docente</option><option>Administración</option>
+    </select>
+    <div id="register-invite-wrap" hidden>
+      <label for="register-invite">Código de invitación del Campus</label>
+      <input id="register-invite" name="invitation" maxlength="48" autocomplete="off" disabled>
+    </div>
+    <p class="portal-notice" data-message role="alert" hidden></p>
+    <button type="submit">Enviar código al correo</button>
+  </form>
+  <button type="button" class="portal-text-button" data-dialog="acceso">Ya tengo cuenta</button>
+</dialog>
 <main id="contenido">
   <header class="flyer-stage" id="inicio">
     <div class="flyer">
@@ -123,11 +185,7 @@
     </div>
   </header>
 
-  <nav class="program-nav" aria-label="Información del programa">
-    <a href="#plan">Plan de estudios</a>
-  </nav>
-
-  <section class="plan plan-poster-section" id="plan" aria-labelledby="plan-titulo">
+  <section class="plan plan-poster-section" id="plan" tabindex="-1" aria-labelledby="plan-titulo">
     <article class="plan-poster">
       <svg class="plan-symbols" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
