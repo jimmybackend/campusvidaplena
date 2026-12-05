@@ -62,12 +62,12 @@
             <p><span>Duración del programa</span><strong>{{cuatrimestres}} cuatrimestres</strong></p>
             <p class="flyer-equivalence"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" d="M9 9h22a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Zm-4 9h30M13 5v9m14-9v9m-15 9h2m5 0h2m5 0h2m-16 5h2m5 0h2m5 0h2"/></svg><span>Equivalente a <strong>{{duracion}}</strong></span></p>
           </div>
-          <a class="flyer-seal" href="#validacion"><span>Validez<br>Oficial</span></a>
+          <div class="flyer-seal"><span>Validez<br>Oficial</span></div>
           <span class="laurel duration-laurel duration-laurel-right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
 
         <div class="flyer-enrollment">
-          <section class="flyer-box" aria-labelledby="cartel-requisitos">
+          <section class="flyer-box" id="admision" aria-labelledby="cartel-requisitos">
             <h2 id="cartel-requisitos">Requisitos de inscripción</h2>
             <ul class="flyer-requirements">{{admision}}</ul>
           </section>
@@ -124,28 +124,8 @@
   </header>
 
   <nav class="program-nav" aria-label="Información del programa">
-    <a href="#programa">Programa</a>
     <a href="#plan">Plan de estudios</a>
-    <a href="#admision">Admisión</a>
   </nav>
-
-  <section class="shell section intro" id="programa" aria-labelledby="programa-titulo">
-    <div>
-      <p class="eyebrow">El programa</p>
-      <h2 id="programa-titulo">Formación para la vida y el servicio</h2>
-      <p class="section-copy">{{objetivo}}</p>
-      <ul class="program-facts">
-        <li><strong>{{cuatrimestres}} cuatrimestres</strong> · {{duracion}}</li>
-        <li><strong>{{semanas}} semanas</strong> por ciclo</li>
-      </ul>
-      <div class="study-options">{{modalidades}}</div>
-    </div>
-    <aside class="profile">
-      <h3>Perfil de egreso</h3>
-      <ul>{{egreso}}</ul>
-      <details class="field"><summary>Campo laboral</summary><ul>{{campo}}</ul></details>
-    </aside>
-  </section>
 
   <section class="plan plan-poster-section" id="plan" aria-labelledby="plan-titulo">
     <article class="plan-poster">
@@ -222,7 +202,7 @@
 
       <div class="plan-main">
         <div class="plan-overview">
-          <section class="plan-card">
+          <section class="plan-card" id="programa">
             <h3><svg aria-hidden="true"><use href="#plan-target"/></svg> Objetivo General</h3>
             <p>Formar profesionales en Teología altamente capacitados, con principios y valores cristianos, conocedores de las doctrinas y enseñanzas de Dios contenidas en las Sagradas Escrituras, con idoneidad para investigar, comprender la naturaleza de Dios y de sus propósitos, y orientar a la Iglesia y a la sociedad en la solución de los problemas espirituales, morales y sociales de nuestro tiempo.</p>
           </section>
@@ -292,24 +272,6 @@
         <p class="plan-call">¡Tu llamado, nuestra misión!</p>
       </footer>
     </article>
-  </section>
-
-  <section class="shell section admission" id="admision" aria-labelledby="admision-titulo">
-    <div>
-      <p class="eyebrow">Admisión</p>
-      <h2 id="admision-titulo">Requisitos de inscripción</h2>
-      <p class="section-copy">Para ingresar necesitas haber concluido el bachillerato o su equivalente.</p>
-      <ul class="requirements">{{admision}}</ul>
-      <p class="section-copy" id="validacion">Consulta con el Campus los datos de la institución titular del RVOE, el número de acuerdo y la autoridad que lo otorgó.</p>
-    </div>
-    <div class="admission-side">
-      <div class="contact-card">
-        <h3>Informes e inscripciones</h3>
-        <p>Consulta la fecha de inicio, los costos y los datos del programa directamente con el Campus.</p>
-        <a href="{{contacto}}" class="button button-gold">WhatsApp {{whatsapp}} <span aria-hidden="true">↗</span></a>
-      </div>
-      <details class="degree"><summary>Opciones de titulación</summary><ul>{{titulacion}}</ul></details>
-    </div>
   </section>
 </main>
 <footer class="footer">
