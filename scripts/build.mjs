@@ -16,13 +16,7 @@ const fields = {
   duracion: escape(data.duracion.texto),
   whatsapp: escape(data.whatsapp.texto),
   contacto: `https://wa.me/${escape(data.whatsapp.numero)}?text=${encodeURIComponent('Hola, quisiera información sobre la Licenciatura en Teología de Campus Móvil Vida Plena.')}`,
-  objetivo: escape(data.objetivo),
-  egreso: items(data.egreso),
-  campo: items(data.campoLaboral),
   admision: items(data.admision),
-  titulacion: items(data.titulacion),
-  modalidades: data.opciones.map(({ nombre, detalle }) => `
-    <div class="study-option"><h3>${escape(nombre)}</h3><p>${escape(detalle)}</p></div>`).join('\n'),
   plan: data.plan.map(({ cuatrimestre, materias }) => `
     <section class="plan-term">
       <h3>${roman[cuatrimestre - 1]} Cuatrimestre</h3>
