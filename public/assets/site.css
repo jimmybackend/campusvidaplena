@@ -36,13 +36,6 @@ li + li { margin-top: .35rem; }
 .button-gold { background: var(--gold); color: var(--midnight); }
 .button-gold:hover { background: #ffdb8b; }
 
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.poster-stage { background: var(--midnight); padding-block: clamp(0px, (100vw - 617px) / 5, 2.5rem) 1rem; }
-.poster { position: relative; width: min(100%, 617px); margin-inline: auto; }
-.poster-image { display: block; width: 100%; height: auto; }
-.poster-contact { position: absolute; inset: 78.9% 39.6% 7.3% 18.8%; border-radius: .4rem; -webkit-tap-highlight-color: rgba(237, 196, 112, .25); }
-.poster-contact:focus-visible { outline: 3px solid white; outline-offset: -3px; box-shadow: 0 0 0 3px var(--navy); }
-.poster-notes { width: min(calc(100% - 2rem), 617px); margin: .85rem auto 0; color: #f3ead5; font-size: .85rem; text-align: center; }
 .program-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem clamp(.8rem, 5vw, 3rem); background: var(--paper); border-bottom: 1px solid var(--line); padding-inline: .65rem; }
 .program-nav a { display: inline-grid; place-items: center; min-height: 44px; color: var(--navy); font-size: .88rem; font-weight: 700; text-underline-offset: .2em; }
 .eyebrow { color: var(--dark-gold); font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .135em; }
@@ -101,3 +94,149 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Portada basada en la composición del cartel del Campus. */
+.flyer-stage { padding-block: clamp(0px, (100vw - 760px) / 8, 2rem); background: #fffefa; }
+.flyer {
+  --flyer-navy: #05172d;
+  --flyer-blue: #18164e;
+  --flyer-gold: #ffd043;
+  --flyer-serif: Georgia, 'Times New Roman', serif;
+  container-type: inline-size;
+  max-width: 1050px;
+  margin-inline: auto;
+  border: clamp(3px, 1vw, 12px) solid #fffefa;
+  border-radius: clamp(16px, 3vw, 32px);
+  overflow: hidden;
+  color: var(--flyer-blue);
+  background: #fffbed;
+}
+
+.flyer-top {
+  position: relative;
+  isolation: isolate;
+  min-height: 43cqw;
+  padding: 1.4cqw 4.8cqw 3.4cqw;
+  color: white;
+  background: radial-gradient(ellipse at 15% 5%, #145388, transparent 37%), linear-gradient(150deg, #072243, #020f21 80%);
+}
+
+.flyer-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 11% 0 0 auto;
+  width: 70%;
+  height: 92%;
+  object-fit: cover;
+  object-position: 56% 32%;
+  clip-path: polygon(0 35%, 25% 29%, 48% 24%, 67% 25%, 81% 16%, 100% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 23%);
+}
+
+.flyer-waves { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.flyer-waves::before,
+.flyer-waves::after {
+  content: '';
+  position: absolute;
+  border-top: 1.5cqw solid #d6a12d;
+  border-radius: 50%;
+  box-shadow: 0 -0.32cqw 0 #fff6b0;
+}
+.flyer-waves::before { width: 51%; height: 37%; left: -25%; top: 33%; transform: rotate(-19deg); }
+.flyer-waves::after { width: 66%; height: 88%; right: -34%; top: -55%; transform: rotate(-29deg); border-top: 0; border-bottom: 1.6cqw solid #ffce43; box-shadow: 0 .34cqw 0 #fff4a3; }
+
+.flyer-brand { position: relative; z-index: 1; text-align: center; }
+.flyer-kicker, .flyer-ribbon p, .flyer-faith { font: bold italic 5.35cqw/.94 var(--flyer-serif); }
+.flyer-kicker { text-shadow: 0 .22cqw .28cqw #061322; }
+.flyer-ribbon { position: relative; width: 57%; margin: .3cqw auto .55cqw; color: #031631; }
+.flyer-ribbon p {
+  padding: .14em .12em .12em;
+  font-size: 8.05cqw;
+  letter-spacing: -.036em;
+  background: linear-gradient(93deg, #e8a913, #ffe475 16%, #fff6bd 48%, #ffdc52 81%, #eeb01e);
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}
+.flyer-motto { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .6em; font-size: clamp(8px, 1.77cqw, 19px); font-weight: 750; letter-spacing: .095em; line-height: 1; text-transform: uppercase; }
+.flyer-motto span + span::before { content: ''; display: inline-block; margin-inline-end: .62em; width: .58em; height: .58em; vertical-align: .1em; border-radius: 50%; background: #ffd23e; box-shadow: 0 0 .38em #d89829; }
+.flyer-faith {
+  display: table;
+  margin: .18cqw auto 0;
+  font-size: 8.8cqw;
+  line-height: .97;
+  letter-spacing: -.042em;
+  text-transform: uppercase;
+  color: #ffd75f;
+  background: linear-gradient(#fff6c1 3%, #fff5c1 22%, #ffda57 48%, #b66513 75%, #f8b545 91%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 .33cqw .17cqw #120b01) drop-shadow(0 0 .48cqw #b87723);
+}
+.flyer-faith::after { content: ''; display: block; height: .32cqw; margin-top: .16cqw; background: radial-gradient(ellipse at center, #fffbd5, #edb732 29%, transparent 70%); }
+
+.laurel { position: absolute; z-index: 2; width: 10cqw; height: 9.6cqw; top: -4.3cqw; color: #e7aa29; }
+.laurel-left { left: -7cqw; }
+.laurel-right { right: -7cqw; transform: scaleX(-1); }
+.laurel::before { content: ''; position: absolute; inset: 2% 11% 4% 43%; border-left: .33cqw solid #ffd767; border-radius: 56% 20% 0 90%; transform: rotate(-20deg); }
+.laurel::after { content: ''; position: absolute; width: 160%; height: 30%; right: 41%; bottom: -10%; border-top: .45cqw solid #e9b638; border-radius: 50%; transform: rotate(-8deg); }
+.laurel i { position: absolute; display: block; width: 18%; height: 29%; left: var(--x); top: var(--y); transform: rotate(var(--r)); border-radius: 90% 0 85% 0; background: linear-gradient(125deg, #a16614, #ffe477 48%, #d39520 85%); }
+.laurel i:nth-child(1) { --x: 45%; --y: 0%; --r: 6deg; }
+.laurel i:nth-child(2) { --x: 26%; --y: 19%; --r: -26deg; }
+.laurel i:nth-child(3) { --x: 43%; --y: 25%; --r: 27deg; }
+.laurel i:nth-child(4) { --x: 26%; --y: 42%; --r: -39deg; }
+.laurel i:nth-child(5) { --x: 46%; --y: 45%; --r: 53deg; }
+.laurel i:nth-child(6) { --x: 32%; --y: 62%; --r: -54deg; }
+.laurel i:nth-child(7) { --x: 54%; --y: 64%; --r: 68deg; }
+
+.flyer-program { position: relative; z-index: 1; margin-top: .8cqw; width: 51%; }
+.flyer-study {
+  display: table;
+  padding: .05em .8em .09em;
+  background: linear-gradient(90deg, #f0a817, #fff168 38%, #ffc227);
+  color: #091626;
+  clip-path: polygon(2% 9%, 100% 0, 96% 29%, 100% 38%, 96% 56%, 100% 69%, 95% 89%, 1% 100%, 3% 81%, 0 74%, 3% 59%, 0 47%, 3% 32%, 0 24%);
+  transform: rotate(-2deg);
+  font-size: clamp(11px, 2.86cqw, 30px);
+  font-weight: 950;
+  font-style: italic;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.flyer-program h1 { margin-top: .62cqw; font-size: clamp(16px, 5.05cqw, 55px); line-height: .94; letter-spacing: -.055em; font-weight: 950; text-transform: uppercase; text-shadow: 0 .28cqw .3cqw #03101b; }
+.flyer-program h1 span { display: block; color: #ffd749; }
+.flyer-subtitle { margin: .8cqw 0 0 1.1cqw; max-width: 90%; font-size: clamp(8px, 1.84cqw, 20px); font-weight: 520; line-height: 1.04; text-shadow: 0 .2cqw .35cqw #000; }
+
+.flyer-paper {
+  position: relative;
+  margin-top: -1.25cqw;
+  padding: 1.8cqw 3.8cqw 2cqw;
+  background: radial-gradient(ellipse at 50% 25%, #fffefa 25%, #fcf2d7 100%);
+  border-radius: 23% 21% 0 0 / 2.1cqw 2cqw 0 0;
+  text-align: center;
+}
+.flyer-paper::before,
+.flyer-paper::after { content: ''; position: absolute; top: -.5cqw; width: 5.8cqw; height: 26cqw; opacity: .87; pointer-events: none; background: radial-gradient(ellipse at 10% 36%, #639a15 0 15%, transparent 32%), radial-gradient(ellipse at 4% 52%, #4c7c15 0 18%, transparent 37%), radial-gradient(ellipse at 2% 74%, #78a91b 0 13%, transparent 32%); transform: skewY(-20deg); }
+.flyer-paper::before { left: 0; }
+.flyer-paper::after { right: 0; transform: scaleX(-1) skewY(-20deg); }
+.flyer-message { position: relative; z-index: 1; font: bold clamp(11px, 3.47cqw, 36px)/1.02 var(--flyer-serif); letter-spacing: -.027em; }
+.flyer-message em { display: inline-block; margin-top: .04em; font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, cursive; font-size: 1.32em; font-weight: 600; color: #86540c; }
+.flyer-description { max-width: 83%; margin: .65cqw auto 0; font-size: clamp(8px, 1.68cqw, 18px); font-weight: 750; line-height: 1.14; }
+.flyer-benefits { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 0; margin: 1.15cqw 0 1.45cqw; padding: 0; list-style: none; }
+.flyer-benefits li { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 .6cqw; }
+.flyer-benefits li + li::before { content: ''; position: absolute; top: 12%; bottom: 19%; left: 0; width: max(1px,.13cqw); background: #dbbf78; }
+.flyer-benefits svg { width: 8.1cqw; height: 7.55cqw; padding: .8cqw; border-radius: 48%; color: #05292a; fill: currentColor; background: radial-gradient(circle at 35% 30%, #e1f8fa, #a2deef 77%, #a3dff0 82%); }
+.flyer-benefits li:nth-child(2) svg, .flyer-benefits li:nth-child(5) svg { color: #103a27; background: radial-gradient(circle at 35% 30%, #e2f3cf, #b8dca1 78%); }
+.flyer-benefits strong { margin: .28cqw 0 .14cqw; font-size: clamp(7px, 1.65cqw, 18px); line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.flyer-benefits li span { max-width: 13.4cqw; font-size: clamp(7px, 1.41cqw, 15px); line-height: 1.03; font-weight: 700; hyphens: auto; }
+
+.flyer-credentials { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.6cqw; max-width: 95%; margin-inline: auto; }
+.flyer-duration { display: flex; min-width: 0; align-items: center; text-align: left; gap: 1.3cqw; padding: .74cqw 1.5cqw; border: .46cqw solid #f2bf43; border-radius: 9cqw; background: linear-gradient(105deg, #0a2f56, #031729 72%); color: #fff9e9; box-shadow: 0 .19cqw .39cqw #a97917; }
+.flyer-duration svg { flex: 0 0 8%; width: 8%; color: #ffce42; fill: currentColor; }
+.flyer-duration p { font-size: clamp(7px, 1.91cqw, 20px); line-height: 1.02; }
+.flyer-duration p:first-of-type { flex: 1; min-width: 0; text-transform: uppercase; }
+.flyer-duration p:first-of-type strong { display: block; margin-top: .12em; color: #ffe46d; font-size: 1.38em; font-weight: 900; }
+.flyer-equivalence { display: flex; align-items: center; gap: .6cqw; flex: 0 1 36%; padding-left: 1cqw; border-left: 1px solid #b99131; }
+.flyer-equivalence svg { width: 31%; flex-basis: 31%; }
+.flyer-equivalence strong { display: block; margin-top: .11em; color: #ffdb4c; font-size: .96em; }
+.flyer-seal { display: grid; place-content: center; width: 11.4cqw; aspect-ratio: 1; position: relative; border: .65cqw double #ffe46d; border-radius: 50%; background: radial-gradient(circle at 30% 15%, #164c71, #071b32 53%, #060e19); box-shadow: 0 0 0 .34cqw #be9027, inset 0 0 .7cqw #dca33c; color: #ffedaa; font: bold italic clamp(8px, 2cqw, 21px)/1 var(--flyer-serif); text-decoration: none; }
+.flyer-seal::after { content: ''; position: absolute; width: 57%; height: 37%; bottom: -20%; left: 22%; border: 1px solid #b68a2e; background: #0b1d3f; clip-path: polygon(7% 0, 92% 0, 100% 93%, 70% 77%, 50% 100%, 30% 77%, 0 93%); }
+.flyer-seal:hover { color: white; }
