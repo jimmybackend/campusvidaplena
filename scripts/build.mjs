@@ -25,10 +25,10 @@ const fields = {
   modalidades: data.opciones.map(({ nombre, detalle }) => `
     <div class="study-option"><h3>${escape(nombre)}</h3><p>${escape(detalle)}</p></div>`).join('\n'),
   plan: data.plan.map(({ cuatrimestre, materias }) => `
-    <details class="term">
-      <summary><span class="term-number">${roman[cuatrimestre - 1]}</span><span>${cuatrimestre}.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>${roman[cuatrimestre - 1]} Cuatrimestre</h3>
       <ul>${items(materias)}</ul>
-    </details>`).join('\n'),
+    </section>`).join('\n'),
 };
 
 const html = template.replace(/{{(\w+)}}/g, (_, field) => {

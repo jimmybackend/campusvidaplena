@@ -8,6 +8,7 @@
   <title>Licenciatura en Teología | Campus Móvil Vida Plena</title>
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/cartel.css">
+  <link rel="stylesheet" href="assets/plan.css">
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -159,15 +160,115 @@
     </aside>
   </section>
 
-  <section class="plan section" id="plan" aria-labelledby="plan-titulo">
-    <div class="shell">
-      <div class="section-heading">
-        <div><p class="eyebrow">Licenciatura en Teología</p><h2 id="plan-titulo">Plan de estudios</h2></div>
-        <p>Abre cada cuatrimestre para consultar sus materias.</p>
-      </div>
-      <div class="terms">
-    <details class="term">
-      <summary><span class="term-number">I</span><span>1.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+  <section class="plan plan-poster-section" id="plan" aria-labelledby="plan-titulo">
+    <article class="plan-poster">
+      <svg class="plan-symbols" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <symbol id="plan-calendar" viewBox="0 0 32 32">
+            <rect x="3.5" y="6.5" width="25" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M4 13h24M10 3v7m12-7v7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M8 16h4v4H8zm6 0h4v4h-4zm6 0h4v4h-4zM8 22h4v4H8zm6 0h4v4h-4zm6 0h4v4h-4z" fill="currentColor"/>
+          </symbol>
+          <symbol id="plan-cycle" viewBox="0 0 40 32">
+            <use href="#plan-calendar" width="31" height="31"/>
+            <circle cx="28" cy="21" r="10" fill="#fff9e5" stroke="currentColor" stroke-width="2.8"/>
+            <path d="M28 15v6l4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </symbol>
+          <symbol id="plan-laptop" viewBox="0 0 32 32">
+            <path d="M6 5h20a2 2 0 0 1 2 2v15H4V7a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M2 25h28v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" fill="currentColor"/>
+          </symbol>
+          <symbol id="plan-cap" viewBox="0 0 36 32">
+            <path d="M8 12h20v12c-5 7-15 7-20 0Z" fill="currentColor"/>
+            <path d="M2 11 18 3l16 8-16 9Z" fill="#ffda50" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M33 12v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </symbol>
+          <symbol id="plan-book" viewBox="0 0 36 32">
+            <path d="M18 8C13 4 8 4 4 6L2 25c5-2 11-1 16 3 5-4 11-5 16-3L32 6c-4-2-9-2-14 2Zm0 0v20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 8c3-.3 5 .8 8 2.5v12c-4-2.5-7-3.3-10-2.7Zm20 0c-3-.3-5 .8-8 2.5v12c4-2.5 7-3.3 10-2.7Z" fill="currentColor"/>
+          </symbol>
+          <symbol id="plan-target" viewBox="0 0 32 32">
+            <path d="M26 9a13 13 0 1 1-4-4m1 9a8 8 0 1 1-5-6m-2 8 9-9m0 0 1-4 4-1-1 4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="plan-person" viewBox="0 0 32 32">
+            <circle cx="16" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M2 30v-2a13 13 0 0 1 8-12l6 12 6-12a13 13 0 0 1 8 12v2Z" fill="currentColor"/>
+          </symbol>
+          <symbol id="plan-work" viewBox="0 0 32 32">
+            <path d="M10 9V6c0-1.5 1.5-3 3-3h6c1.5 0 3 1.5 3 3v3M3 17l13 4 13-4m-13 1v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="2.5" y="9" width="27" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/>
+          </symbol>
+          <symbol id="plan-list" viewBox="0 0 32 32">
+            <path d="M10 7H6a2 2 0 0 0-2 2v19a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4m-10 8h10m-10 5h10m-10 5h10M8 15h.2M8 20h.2M8 25h.2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="10" y="3" width="12" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          </symbol>
+          <symbol id="plan-location" viewBox="0 0 20 24">
+            <path fill="currentColor" d="M10 0a9 9 0 0 0-9 9c0 6 9 15 9 15s9-9 9-15a9 9 0 0 0-9-9Zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/>
+          </symbol>
+          <symbol id="plan-whatsapp" viewBox="0 0 40 40">
+            <path fill="#158843" d="M20 1a19 19 0 0 1 0 38 19 19 0 0 1-8.7-2.1L1 39l2.1-10.3A19 19 0 0 1 20 1Z"/>
+            <path fill="#fff" d="M14 11c1-.6 2-.6 2.7.8l2 3.5c.4.9.2 1.5-.5 2.1l-1.4 1.4c1.2 2.5 3 4.2 5.7 5.4l1.3-1.6c.6-.7 1.3-.8 2.1-.4l3.3 1.7c1.1.5 1 1.8.5 2.9-.7 1.8-2.1 2.6-4 2.4-7.1-.8-13.5-6.8-14.1-13.4-.2-2.1.7-4 2.4-4.8Z"/>
+          </symbol>
+        </defs>
+      </svg>
+
+      <header class="plan-hero">
+        <img class="plan-photo" src="assets/estudiantes-plan.webp" width="1125" height="340" loading="lazy" alt="Seis estudiantes conversan al aire libre con libros abiertos bajo un árbol.">
+        <div class="plan-brand">
+          <p>Campus Móvil <strong>Vida Plena</strong></p>
+          <p>Formación para servir a Jesucristo, a la Iglesia y a la sociedad</p>
+          <p class="plan-ribbon">100% Cristocéntrica</p>
+        </div>
+        <div class="plan-title-band">
+          <p>Licenciatura en <strong>Teología</strong></p>
+          <span class="laurel plan-laurel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="laurel plan-laurel plan-laurel-right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+      </header>
+
+      <ul class="plan-facts" aria-label="Datos de la licenciatura">
+        <li><svg aria-hidden="true"><use href="#plan-calendar"/></svg><p>Duración<strong>8 cuatrimestres</strong></p></li>
+        <li><svg aria-hidden="true"><use href="#plan-cycle"/></svg><p>Duración del ciclo<strong>16 semanas</strong></p></li>
+        <li><svg aria-hidden="true"><use href="#plan-laptop"/></svg><p>Modalidad<strong>Mixta</strong><small>(Presencial y en línea)</small></p></li>
+        <li><svg aria-hidden="true"><use href="#plan-cap"/></svg><p>Antecedente de ingreso<strong>Bachillerato o equivalente</strong></p></li>
+      </ul>
+
+      <div class="plan-main">
+        <div class="plan-overview">
+          <section class="plan-card">
+            <h3><svg aria-hidden="true"><use href="#plan-target"/></svg> Objetivo General</h3>
+            <p>Formar profesionales en Teología altamente capacitados, con principios y valores cristianos, conocedores de las doctrinas y enseñanzas de Dios contenidas en las Sagradas Escrituras, con idoneidad para investigar, comprender la naturaleza de Dios y de sus propósitos, y orientar a la Iglesia y a la sociedad en la solución de los problemas espirituales, morales y sociales de nuestro tiempo.</p>
+          </section>
+          <section class="plan-card">
+            <h3><svg aria-hidden="true"><use href="#plan-person"/></svg> Perfil del Egresado</h3>
+            <p><strong>El Licenciado en Teología será capaz de:</strong></p>
+            <ul>
+              <li>Interpretar y enseñar correctamente las Sagradas Escrituras.</li>
+              <li>Predicar y comunicar la doctrina cristiana.</li>
+              <li>Dirigir y acompañar grupos de trabajo en la iglesia.</li>
+              <li>Brindar consejería y orientación pastoral.</li>
+              <li>Desarrollar proyectos de evangelización y servicio.</li>
+              <li>Administrar recursos e instituciones de carácter religioso.</li>
+            </ul>
+          </section>
+          <section class="plan-card">
+            <h3><svg aria-hidden="true"><use href="#plan-work"/></svg> Campo Laboral</h3>
+            <ul>
+              <li>Ministerio pastoral y enseñanza bíblica.</li>
+              <li>Instituciones educativas y de formación cristiana.</li>
+              <li>Consejería familiar, juvenil y comunitaria.</li>
+              <li>Organizaciones sociales y proyectos de servicio.</li>
+              <li>Administración de instituciones religiosas.</li>
+              <li>Producción de contenidos bíblicos y educativos.</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="plan-curriculum">
+          <h2 id="plan-titulo"><svg aria-hidden="true"><use href="#plan-book"/></svg> Plan de estudios</h2>
+          <div class="plan-terms">
+    <section class="plan-term">
+      <h3>I Cuatrimestre</h3>
       <ul><li>Introducción a la Filosofía</li>
 <li>Métodos de Estudio Bíblico</li>
 <li>Hermenéutica</li>
@@ -175,10 +276,10 @@
 <li>Lógica y Filosofía del Lenguaje</li>
 <li>Metafísica I</li>
 <li>Historia de la Filosofía: Edad Media</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">II</span><span>2.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>II Cuatrimestre</h3>
       <ul><li>Antropología Teológica: Creación y Pecado</li>
 <li>Antropología Filosófica</li>
 <li>Historia de la Filosofía: Edad Moderna</li>
@@ -186,10 +287,10 @@
 <li>Historia de la Iglesia</li>
 <li>Evangelismo y Misiones</li>
 <li>Libros Proféticos</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">III</span><span>3.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>III Cuatrimestre</h3>
       <ul><li>Antropología Teológica: Gracia, Vida Espiritual y Escatología</li>
 <li>Historia de la Iglesia Contemporánea</li>
 <li>Consejería Pastoral</li>
@@ -197,21 +298,21 @@
 <li>Historia de la Filosofía del Cristianismo</li>
 <li>Introducción a la Teología</li>
 <li>Introducción a la Psicología</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">IV</span><span>4.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>IV Cuatrimestre</h3>
       <ul><li>Teología Sistemática I</li>
 <li>Teología Trinitaria</li>
 <li>Pneumatología</li>
 <li>Cristología</li>
 <li>Eclesiología</li>
-<li>Inglés</li>
+<li>Inglés IV</li>
 <li>Ética Cristiana</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">V</span><span>5.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>V Cuatrimestre</h3>
       <ul><li>Filosofía de la Educación Cristiana</li>
 <li>Hebreo I</li>
 <li>Inglés I</li>
@@ -219,10 +320,10 @@
 <li>Epístolas Paulinas</li>
 <li>Apologética</li>
 <li>Desarrollo y Evolución del Cristianismo</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">VI</span><span>6.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>VI Cuatrimestre</h3>
       <ul><li>Historia de las Religiones</li>
 <li>Ética Bíblica</li>
 <li>Teología Pastoral</li>
@@ -230,10 +331,10 @@
 <li>Estudio de los Salmos</li>
 <li>Sociología I</li>
 <li>Liderazgo Cristiano</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">VII</span><span>7.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>VII Cuatrimestre</h3>
       <ul><li>Teología Bíblica</li>
 <li>Teología Contemporánea</li>
 <li>La Iglesia y su Sustentabilidad</li>
@@ -241,20 +342,56 @@
 <li>Inglés III</li>
 <li>Sociología II</li>
 <li>Movimiento Sectario</li></ul>
-    </details>
+    </section>
 
-    <details class="term">
-      <summary><span class="term-number">VIII</span><span>8.º cuatrimestre</span><span class="term-toggle" aria-hidden="true"></span></summary>
+    <section class="plan-term">
+      <h3>VIII Cuatrimestre</h3>
       <ul><li>Seminario de Tesis</li>
 <li>Práctica Ministerial</li>
-<li>Inglés</li>
+<li>Inglés IV</li>
 <li>Principios de Administración</li>
 <li>Derecho Canónico</li>
 <li>Ética Pastoral</li></ul>
-    </details></div>
-      <p class="plan-note">Consulta con el Campus el nivel de inglés de los cuatrimestres IV y VIII.</p>
-      <a class="poster-plan-link" href="assets/campus-vida-plena.webp">Ver cartel del plan de estudios</a>
-    </div>
+    </section></div>
+        </div>
+      </div>
+
+      <div class="plan-enrollment">
+        <section class="plan-card">
+          <h3><svg aria-hidden="true"><use href="#plan-list"/></svg> Proceso de Admisión</h3>
+          <ul>
+            <li>Entrevista inicial</li>
+            <li>Acta de nacimiento</li>
+            <li>CURP</li>
+            <li>Copia de INE</li>
+            <li>Certificado de estudios de bachillerato (original)</li>
+          </ul>
+        </section>
+        <section class="plan-card">
+          <h3><svg aria-hidden="true"><use href="#plan-cap"/></svg> Opciones de Titulación</h3>
+          <ul>
+            <li>Titulación automática por excelencia académica (promedio general de 9.0).</li>
+            <li>Elaboración de tesis o tesina (individual o binaria).</li>
+            <li>Acreditación del 50% de créditos de un programa institucional de Maestría.</li>
+          </ul>
+        </section>
+        <div class="plan-contact">
+          <h3>¡Inscríbete Hoy!</h3>
+          <p>Informes e inscripciones</p>
+          <a href="https://wa.me/529613304975?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20la%20Licenciatura%20en%20Teolog%C3%ADa%20de%20Campus%20M%C3%B3vil%20Vida%20Plena." aria-label="WhatsApp 961 330 4975"><svg aria-hidden="true"><use href="#plan-whatsapp"/></svg>961 330 4975</a>
+          <p class="plan-location"><svg aria-hidden="true"><use href="#plan-location"/></svg>Tuxtla Gutiérrez, Chiapas</p>
+        </div>
+      </div>
+
+      <footer class="plan-footer">
+        <div class="plan-start">
+          <svg aria-hidden="true"><use href="#plan-calendar"/></svg>
+          <p>Inicio de Clases<strong>9 de Enero</strong></p>
+        </div>
+        <p class="plan-call">¡Tu llamado, nuestra misión!</p>
+      </footer>
+    </article>
+    <p class="plan-clarification">El cartel indica Inglés IV en los cuatrimestres IV y VIII. Confirma ambos niveles con el Campus.</p>
   </section>
 
   <section class="shell section admission" id="admision" aria-labelledby="admision-titulo">
