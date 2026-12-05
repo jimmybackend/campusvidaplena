@@ -42,13 +42,13 @@
   ],
   "plan": [
     {"cuatrimestre": 1, "materias": ["Introducción a la Filosofía", "Métodos de Estudio Bíblico", "Hermenéutica", "Pentateuco e Históricos", "Lógica y Filosofía del lenguaje", "Metafísica I", "Historia de la Filosofía: Edad Media"]},
-    {"cuatrimestre": 2, "materias": ["Antropología Teológica: Creación y Pecado", "Antropología Filosófica", "Evangelismo y Misiones", "Libros Proféticos", "Historia de la iglesia", "Metafísica II", "Historia de la Filosofía: Edad Moderna"]},
-    {"cuatrimestre": 3, "materias": ["Antropología Teológica: Gracia, Vida Espiritual y Escatología", "Consejería Pastoral", "Evangelio y Hechos", "Historia de la Filosofía del cristianismo", "Historia de la iglesia contemporánea", "Introducción a la Teología", "Introducción a la Psicología"]},
+    {"cuatrimestre": 2, "materias": ["Antropología Teológica: Creación y Pecado", "Antropología Filosófica", "Historia de la Filosofía: Edad Moderna", "Metafísica II", "Historia de la iglesia", "Evangelismo y Misiones", "Libros Proféticos"]},
+    {"cuatrimestre": 3, "materias": ["Antropología Teológica: Gracia, Vida Espiritual y Escatología", "Historia de la iglesia contemporánea", "Consejería Pastoral", "Evangelio y Hechos", "Historia de la Filosofía del cristianismo", "Introducción a la Teología", "Introducción a la Psicología"]},
     {"cuatrimestre": 4, "materias": ["Comunicación Oral y Escrita", "Psicopedagogía y Didáctica de la Religión", "Principios de Exégesis", "Doctrinas de la Persona de Dios y su Revelación", "Filosofía de la religión", "Epístolas Generales y Apocalipsis", "Hebreo I"]},
-    {"cuatrimestre": 5, "materias": ["Filosofía de la Educación Cristiana", "Antiguo Testamento", "Epístolas Paulinas", "Apologética", "Desarrollo y Evolución del Cristianismo", "Inglés I", "Hebreo II"]},
-    {"cuatrimestre": 6, "materias": ["Historia de las religiones", "Ética bíblica", "Teología Pastoral", "Estudio de los salmos", "Sociología I", "Inglés II", "Liderazgo cristiano"]},
-    {"cuatrimestre": 7, "materias": ["Teología Bíblica", "Teología Contemporánea", "La Iglesia y su sustentabilidad", "Doctrina Social de la Iglesia", "Sociología II", "Inglés III", "Movimiento sectario"]},
-    {"cuatrimestre": 8, "materias": ["Seminario de Tesis", "Práctica Ministerial", "Principios de administración", "Derecho Canónico", "Ética pastoral", "Inglés IV"]}
+    {"cuatrimestre": 5, "materias": ["Filosofía de la Educación Cristiana", "Hebreo II", "Inglés I", "Antiguo Testamento", "Epístolas Paulinas", "Apologética", "Desarrollo y Evolución del Cristianismo"]},
+    {"cuatrimestre": 6, "materias": ["Historia de las religiones", "Ética bíblica", "Teología Pastoral", "Inglés II", "Estudio de los salmos", "Sociología I", "Liderazgo cristiano"]},
+    {"cuatrimestre": 7, "materias": ["Teología Bíblica", "Teología Contemporánea", "La Iglesia y su sustentabilidad", "Doctrina Social de la Iglesia", "Inglés III", "Sociología II", "Movimiento sectario"]},
+    {"cuatrimestre": 8, "materias": ["Seminario de Tesis", "Práctica Ministerial", "Inglés IV", "Principios de administración", "Derecho Canónico", "Ética pastoral"]}
   ],
   "notaPlan": ""
 }
