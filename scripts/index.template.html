@@ -10,50 +10,33 @@
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
-<header class="site-header">
-  <div class="shell header-inner">
-    <a href="#inicio" class="wordmark" aria-label="{{campus}}, inicio">
-      <span class="wordmark-top">Campus Móvil</span>
-      <span class="wordmark-name">Vida Plena</span>
-    </a>
-    <nav aria-label="Navegación principal">
-      <a href="#programa">Programa</a>
-      <a href="#plan">Plan de estudios</a>
-      <a href="#admision">Admisión</a>
-    </nav>
-    <a class="button button-header" href="{{contacto}}">Solicitar informes <span aria-hidden="true">↗</span></a>
-  </div>
-</header>
 <main id="contenido">
-  <section class="hero" id="inicio" aria-labelledby="titulo">
-    <div class="hero-photo" aria-hidden="true"><img src="assets/campus-vida-plena.webp" alt="" width="1125" height="1455" fetchpriority="high"></div>
-    <div class="shell hero-inner">
-      <div class="hero-copy">
-        <p class="eyebrow hero-eyebrow">Formación cristocéntrica</p>
-        <h1 id="titulo">Licenciatura<br>en <em>Teología</em></h1>
-        <p class="hero-text">Fórmate en las Escrituras para servir a Jesucristo, a la Iglesia y a la sociedad.</p>
-        <div class="hero-actions">
-          <a class="button button-gold" href="{{contacto}}">Solicitar informes <span aria-hidden="true">↗</span></a>
-          <a class="hero-link" href="#plan">Ver plan de estudios <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
+  <section class="poster-stage" id="inicio" aria-labelledby="titulo">
+    <h1 class="sr-only" id="titulo">{{campus}}. {{programa}}</h1>
+    <div class="poster">
+      <img class="poster-image" src="assets/cartel-principal.jpg" width="617" height="796" alt="Cartel de Campus Móvil Vida Plena. Licenciatura en Teología, ocho cuatrimestres, modalidad presencial y en línea. Tuxtla Gutiérrez, Chiapas." fetchpriority="high">
+      <a class="poster-contact" href="{{contacto}}" aria-label="Informes e inscripciones por WhatsApp, {{whatsapp}}"></a>
+    </div>
+    <div class="poster-notes" id="informacion-del-cartel">
+      <p>Confirma con el Campus el año del inicio anunciado y los datos del RVOE.</p>
     </div>
   </section>
 
-  <section class="facts" aria-label="Datos del programa">
-    <dl class="shell facts-inner">
-      <div><dt>Duración</dt><dd>{{cuatrimestres}} cuatrimestres</dd><small>{{duracion}}</small></div>
-      <div><dt>Ciclo académico</dt><dd>{{semanas}} semanas</dd><small>Por cuatrimestre</small></div>
-      <div><dt>Modalidad mixta</dt><dd>Presencial y en línea</dd><small>Clases presenciales sabatinas</small></div>
-      <div><dt>Sede</dt><dd>Tuxtla Gutiérrez</dd><small>Chiapas, México</small></div>
-    </dl>
-  </section>
+  <nav class="program-nav" aria-label="Información del programa">
+    <a href="#programa">Programa</a>
+    <a href="#plan">Plan de estudios</a>
+    <a href="#admision">Admisión</a>
+  </nav>
 
   <section class="shell section intro" id="programa" aria-labelledby="programa-titulo">
     <div>
       <p class="eyebrow">El programa</p>
       <h2 id="programa-titulo">Formación para la vida y el servicio</h2>
       <p class="section-copy">{{objetivo}}</p>
+      <ul class="program-facts">
+        <li><strong>{{cuatrimestres}} cuatrimestres</strong> · {{duracion}}</li>
+        <li><strong>{{semanas}} semanas</strong> por ciclo</li>
+      </ul>
       <div class="study-options">{{modalidades}}</div>
     </div>
     <aside class="profile">
@@ -71,6 +54,7 @@
       </div>
       <div class="terms">{{plan}}</div>
       <p class="plan-note">{{notaPlan}}</p>
+      <a class="poster-plan-link" href="assets/campus-vida-plena.webp">Ver cartel del plan de estudios</a>
     </div>
   </section>
 
