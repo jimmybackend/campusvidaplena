@@ -10,10 +10,9 @@ Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamen
 
 Para editar los textos del cartel, abre `scripts/index.template.html`. Los valores de duración provienen del catálogo JSON y las tipografías, los colores y los ornamentos del cartel se ajustan en `public/assets/cartel.css`. El diseño del cartel académico está en `public/assets/plan.css` y sus materias provienen del catálogo JSON. Ejecuta nuevamente el generador si cambias la plantilla o el JSON.
 
-El sitio publicado se sirve como archivos estáticos y funciona sin Node.js ni JavaScript en el navegador. La futura aplicación puede consultar el mismo contenido desde `/api/v1/programas/teologia.json`.
+El sitio publicado se sirve como archivos estáticos, sin Node.js en el servidor. El JavaScript del navegador permite abrir WhatsApp al pulsar en cualquier parte de los recuadros de inscripción. La futura aplicación puede consultar el mismo contenido desde `/api/v1/programas/teologia.json`.
 
 ## Datos a confirmar con el Campus
 
 - Año y fecha de la próxima convocatoria.
 - Datos del convenio académico: nombre de la institución titular, número de RVOE, autoridad y responsable de expedir el título.
-- Nivel de inglés del cuarto y octavo cuatrimestre. Ambos aparecen como Inglés IV en el material de origen.

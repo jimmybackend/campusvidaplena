@@ -21,7 +21,6 @@ const fields = {
   campo: items(data.campoLaboral),
   admision: items(data.admision),
   titulacion: items(data.titulacion),
-  notaPlan: escape(data.notaPlan),
   modalidades: data.opciones.map(({ nombre, detalle }) => `
     <div class="study-option"><h3>${escape(nombre)}</h3><p>${escape(detalle)}</p></div>`).join('\n'),
   plan: data.plan.map(({ cuatrimestre, materias }) => `
