@@ -41,7 +41,6 @@ li + li { margin-top: .35rem; }
 .eyebrow { color: var(--dark-gold); font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .135em; }
 .program-facts { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding: 0; margin: 1rem 0 0; list-style: none; color: var(--navy); }
 .program-facts li { margin: 0; }
-.poster-plan-link { display: inline-block; padding-block: .35rem; margin-top: .45rem; text-underline-offset: .2em; }
 
 .section { padding-block: clamp(3rem, 7vw, 6rem); }
 .intro, .admission { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.75rem, 7vw, 6rem); }
@@ -55,20 +54,6 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
 .profile ul, .degree ul { margin-bottom: .85rem; }
 .field { padding-top: .65rem; border-top: 1px solid var(--line); }
 .field summary, .degree summary { font-weight: 700; cursor: pointer; padding-block: .35rem; }
-
-.plan { background: var(--paper); border-block: 1px solid var(--line); }
-.section-heading { display: flex; justify-content: space-between; align-items: end; gap: .75rem 2rem; margin-bottom: 1.7rem; }
-.section-heading > p, .plan-note { color: var(--muted); font-size: .91rem; }
-.plan-note { margin-top: 1.15rem; }
-.terms { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: .7rem; }
-.term { background: var(--white); border: 1px solid var(--line); border-radius: .45rem; }
-.term summary { min-height: 62px; display: flex; align-items: center; gap: .78rem; padding: .62rem .85rem; font-weight: 700; cursor: pointer; list-style: none; }
-.term summary::-webkit-details-marker { display: none; }
-.term summary:hover { background: #f9f0de; }
-.term-number { display: grid; place-items: center; flex: 0 0 2.45rem; height: 2.1rem; background: #f4ead3; border-radius: .25rem; color: #69501e; font-family: var(--serif); }
-.term-toggle { width: .7rem; height: .7rem; margin-inline: auto .25rem; border: solid var(--dark-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.term[open] .term-toggle { transform: rotate(225deg); }
-.term ul { border-top: 1px solid var(--line); margin: 0; padding: .9rem 1rem 1rem 2.25rem; font-size: .94rem; }
 
 .requirements { margin-bottom: 0; }
 .admission-side { align-self: start; }
@@ -86,9 +71,7 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
 
 @media (max-width: 650px) {
   .shell { width: calc(100% - 2.2rem); }
-  .intro, .admission, .terms { grid-template-columns: 1fr; }
-  .section-heading { display: block; }
-  .section-heading > p { margin-top: .55rem; }
+  .intro, .admission { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
