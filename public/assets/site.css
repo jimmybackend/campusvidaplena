@@ -132,30 +132,34 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
 .flyer-scene {
   position: relative;
   display: grid;
-  align-items: center;
-  min-height: max(91px, 23cqw);
-  padding: 1.3cqw 4.8cqw 2.8cqw;
+  align-items: start;
+  min-height: max(95px, 23.4cqw);
+  margin-top: -1.8cqw;
+  padding: .45cqw 4.8cqw 2.6cqw;
 }
 
 .flyer-photo-frame {
   position: absolute;
   z-index: -2;
-  inset: 15cqw 0 0 auto;
+  inset: 0 0 0 auto;
   width: 79%;
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 33%);
 }
 
 .flyer-photo {
+  position: absolute;
+  inset: -10.4cqw 0 auto;
   display: block;
   width: 100%;
   height: auto;
 }
 
 .flyer-waves {
-  --wave-edge: polygon(0 0, 100% 0, 100% 52%, 98% 58%, 95% 64%, 92% 70%,
-    88% 75%, 84% 80%, 80% 84%, 76% 88%, 72% 92%, 67% 94%, 60% 95%, 51% 95%,
-    43% 96%, 34% 100%, 0 100%);
+  --wave-edge: polygon(0 0, 100% 0, 100% 15%, 98.5% 23%, 97% 30%, 95% 38%,
+    93% 44%, 90.5% 51%, 88% 57%, 85% 63%, 82% 68%, 79% 73%, 76% 78%,
+    73% 82%, 70% 86%, 67% 88%, 63% 89%, 58% 89%, 52% 88.5%, 45% 88.5%,
+    39% 89%, 34% 90%, 28% 92%, 20% 94%, 0 99%);
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
@@ -171,13 +175,15 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
   clip-path: var(--wave-edge);
 }
 
-/* The upper panel covers the top of the single photo. The exposed edge is the ribbon. */
+/* The blue panel masks the upper photo area. Its lower edge carries the gold ribbon. */
 .flyer-waves::before {
-  background: linear-gradient(90deg, #06213d 0 47%, #98702b 56%, #fff4ac 67%, #d79819 79%, #fff0a1 92%, #e5a620);
+  background: radial-gradient(ellipse at 47% 88%, #fffbe0 0, transparent 19%),
+    linear-gradient(90deg, #06213d 0 25%, #9a7135 30%, #f6d06c 42%, #ffdc74 52%,
+      #bc811f 65%, #efbd3e 82%, #fff2a0 94%, #e6ae2e);
 }
 
 .flyer-waves::after {
-  bottom: 1cqw;
+  bottom: .88cqw;
   background: radial-gradient(ellipse at 15% 10%, #145388 0, #0a3157 24%, transparent 63%),
     linear-gradient(155deg, #062440, #041428 80%);
 }
@@ -222,7 +228,6 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
   width: max-content;
   max-width: 100%;
   margin: .16cqw auto 0;
-  padding-bottom: 1.12cqw;
   transform: scaleX(.95);
 }
 
@@ -241,30 +246,6 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 .33cqw .17cqw #120b01) drop-shadow(0 0 .48cqw #b87723);
 }
-.flyer-faith-mark::before,
-.flyer-faith-mark::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.flyer-faith-mark::before {
-  bottom: .1cqw;
-  width: 91%;
-  height: max(1px, .22cqw);
-  background: linear-gradient(90deg, transparent 0%, #ab741b 13%, #ffd358 35%, #fffde2 50%, #ffd358 65%, #ab741b 87%, transparent 100%);
-  box-shadow: 0 .12cqw .36cqw -0.08cqw #cf901e;
-}
-
-.flyer-faith-mark::after {
-  bottom: -.65cqw;
-  width: 34%;
-  height: 1.75cqw;
-  background: radial-gradient(ellipse, #fffdeb 0%, #ffe48a 15%, #ffbe35a6 36%, transparent 73%);
-}
-
 .laurel {
   position: absolute;
   z-index: 2;
@@ -322,7 +303,7 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
 .laurel i:nth-child(10) { --x: 32%; --y: 66%; --r: -73deg; --s: 1.05; }
 .laurel i:nth-child(11) { --x: 53%; --y: 69%; --r: 63deg; --s: 1.08; }
 
-.flyer-program { position: relative; width: 53%; }
+.flyer-program { position: relative; width: 56%; }
 .flyer-study {
   display: table;
   padding: .05em .8em .09em;
@@ -330,14 +311,23 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
   color: #091626;
   clip-path: polygon(2% 9%, 100% 0, 96% 29%, 100% 38%, 96% 56%, 100% 69%, 95% 89%, 1% 100%, 3% 81%, 0 74%, 3% 59%, 0 47%, 3% 32%, 0 24%);
   transform: rotate(-2deg);
-  font-size: clamp(11px, 2.86cqw, 30px);
+  font-size: clamp(12px, 3.58cqw, 37px);
+  letter-spacing: .025em;
   font-weight: 950;
   font-style: italic;
   line-height: 1.2;
   text-transform: uppercase;
 }
-.flyer-program h1 { margin-top: .62cqw; font-size: clamp(16px, 5.05cqw, 55px); line-height: .94; letter-spacing: -.055em; font-weight: 950; text-transform: uppercase; text-shadow: 0 .28cqw .3cqw #03101b; }
-.flyer-program h1 span { display: block; color: #ffd749; }
+.flyer-program h1 {
+  margin-top: .72cqw;
+  font-size: clamp(17px, 5.85cqw, 61px);
+  line-height: 1.03;
+  letter-spacing: .005em;
+  font-weight: 950;
+  text-transform: uppercase;
+  text-shadow: 0 .28cqw .3cqw #03101b;
+}
+.flyer-program h1 span { display: block; margin-top: .16cqw; color: #ffd749; }
 .flyer-subtitle { margin: .8cqw 0 0 1.1cqw; max-width: 90%; font-size: clamp(8px, 1.84cqw, 20px); font-weight: 520; line-height: 1.04; text-shadow: 0 .2cqw .35cqw #000; }
 
 .flyer-paper {
@@ -352,8 +342,9 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
   position: absolute;
   z-index: 1;
   top: -3.2cqw;
-  width: 7.6cqw;
-  height: 24.5cqw;
+  width: 8.5cqw;
+  height: 25cqw;
+  filter: drop-shadow(.11cqw .16cqw .14cqw #20330c3b);
   pointer-events: none;
 }
 .paper-laurel-left { left: -.9cqw; }
@@ -372,12 +363,22 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: 39%;
-  height: 18%;
+  width: 47%;
+  height: 20%;
   transform: rotate(var(--r));
   transform-origin: 24% 83%;
   clip-path: polygon(65% 0, 81% 14%, 93% 33%, 91% 53%, 78% 73%, 54% 88%, 10% 100%, 5% 78%, 13% 54%, 28% 34%, 44% 17%);
-  background: linear-gradient(109deg, #314b0f 6%, #679827 35%, #b9d577 47%, #436b18 52%, #6b992b 73%, #26480d);
+  background: radial-gradient(ellipse at 65% 24%, #e0ee9f65, transparent 48%),
+    linear-gradient(104deg, #1f3d0a 0%, #426618 23%, #91b548 48%, #527921 76%, #28450f);
+}
+
+.paper-laurel i::after {
+  content: '';
+  position: absolute;
+  inset: 5% 8% 5% 10%;
+  background: linear-gradient(#eef5b4c2, #c1d675ab 66%, #627d2980);
+  clip-path: polygon(62% 1%, 63% 16%, 48% 47%, 15% 98%, 45% 45%, 22% 25%,
+    48% 41%, 71% 32%, 50% 50%, 39% 70%, 57% 64%, 35% 76%, 15% 98%, 37% 64%, 25% 49%, 42% 58%);
 }
 
 .paper-laurel i:nth-child(1) { --x: 30%; --y: 1%; --r: 5deg; }
@@ -392,7 +393,7 @@ h3 { color: var(--navy); font: 700 1.42rem/1.2 var(--serif); }
 .paper-laurel i:nth-child(10) { --x: 7%; --y: 68%; --r: -60deg; }
 .paper-laurel i:nth-child(11) { --x: 18%; --y: 76%; --r: 72deg; }
 
-.flyer-message { position: relative; z-index: 2; font: bold clamp(11px, 3.47cqw, 36px)/1.02 var(--flyer-serif); letter-spacing: -.027em; }
+.flyer-message { position: relative; z-index: 2; max-width: 94%; margin-inline: auto; font: bold clamp(11px, 3.47cqw, 36px)/1.02 var(--flyer-serif); letter-spacing: -.027em; }
 .flyer-message em { display: inline-block; margin-top: .04em; font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, cursive; font-size: 1.32em; font-weight: 600; color: #86540c; }
 
 .life-ribbon {
