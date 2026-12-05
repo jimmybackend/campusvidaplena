@@ -16,11 +16,20 @@ function campusFindUser(string $column, int|string $value): ?array
     $filter = $column === 'id' ? 'u.id = ?' : 'u.email = ?';
     $users = campusQuery(
         "SELECT u.id, u.firstname, u.lastname, u.email, u.password, u.role
-         FROM Users u JOIN UserSchools us ON us.UserId = u.id
-         JOIN Schools s ON s.id = us.SchoolId
-         WHERE us.SchoolId = ? AND s.school_status = 'Activo' AND u.userstatus = 'Activo'
-           AND u.role IN ('Alumno', 'Docente', 'Administración') AND $filter LIMIT 2",
-        [campusSchool(), $value]
+         FROM Users u
+         WHERE u.userstatus = 'Activo' AND $filter
+           AND (
+               u.role = 'Administración'
+               OR (
+                   u.role IN ('Alumno', 'Docente')
+                   AND EXISTS (
+                       SELECT 1 FROM UserSchools us JOIN Schools s ON s.id = us.SchoolId
+                       WHERE us.UserId = u.id AND us.SchoolId = ? AND s.id > 0 AND s.school_status = 'Activo'
+                   )
+               )
+           )
+         LIMIT 2",
+        [$value, campusSchool()]
     )->fetchAll(PDO::FETCH_ASSOC);
     return count($users) === 1 ? $users[0] : null;
 }
@@ -69,6 +78,9 @@ function campusInvitation(string $hash, string $email, string $role, bool $lock 
 
 function campusRegister(): void
 {
+    if (campusSchool() === 0) {
+        throw new CampusError('El registro estará disponible cuando el Campus configure su escuela.', 503);
+    }
     campusRateLimit('register-ip', campusClient(), 20, 3600);
     $email = campusEmail(campusPost('email'));
     $first = trim(campusPost('firstname'));
@@ -201,7 +213,8 @@ function campusVerify(): void
             unset($_SESSION['pending']);
             throw new CampusError('Tu invitación venció o ya fue utilizada. Solicita otra al Campus.');
         }
-        if (!campusQuery("SELECT 1 FROM Schools WHERE id = ? AND school_status = 'Activo' LOCK IN SHARE MODE", [campusSchool()])->fetchColumn()) {
+        if (campusSchool() === 0
+            || !campusQuery("SELECT 1 FROM Schools WHERE id = ? AND school_status = 'Activo' LOCK IN SHARE MODE", [campusSchool()])->fetchColumn()) {
             throw new RuntimeException('La escuela configurada no está activa.');
         }
         campusQuery(
