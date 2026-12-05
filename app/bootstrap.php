@@ -7,11 +7,21 @@ function campusConfig(): array
 {
     static $config;
     if ($config === null) {
-        $path = getenv('CAMPUS_CONFIG') ?: '/etc/campusvidaplena/config.php';
-        $config = require $path;
-        if (!is_array($config) || (int) ($config['school_id'] ?? 0) < 1) {
+        $path = getenv('CAMPUS_CONFIG');
+        if ($path === false || $path === '') {
+            $path = '/etc/campusvidaplena/dbcvp.php';
+            if (!is_file($path)) {
+                $path = '/etc/campusvidaplena/config.php';
+            }
+        }
+        if (!is_readable($path)) {
+            throw new RuntimeException('Falta el archivo local de conexión del Campus.');
+        }
+        $settings = require $path;
+        if (!is_array($settings) || (int) ($settings['school_id'] ?? 0) < 1) {
             throw new RuntimeException('Configura el ID real de la escuela.');
         }
+        $config = $settings;
     }
     return $config;
 }

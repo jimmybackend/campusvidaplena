@@ -20,7 +20,9 @@
   <details class="portal-menu">
     <summary aria-label="Menú principal"><span class="portal-menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="Menú principal">
-      <a href="#plan" data-plan-link>Plan de estudios</a>
+      <a href="#inicio" data-portal-section>Inicio</a>
+      <a href="#plan" data-portal-section>Plan de estudios</a>
+      <a href="campus.php?vista=panel">Mi panel</a>
       <button type="button" data-dialog="acceso">Iniciar sesión</button>
       <button type="button" data-dialog="registro">Registrarme</button>
     </nav>
@@ -76,7 +78,7 @@
   <button type="button" class="portal-text-button" data-dialog="acceso">Ya tengo cuenta</button>
 </dialog>
 <main id="contenido">
-  <header class="flyer-stage" id="inicio">
+  <header class="flyer-stage" id="inicio" tabindex="-1">
     <div class="flyer">
       <div class="flyer-top">
         <div class="flyer-photo-frame">

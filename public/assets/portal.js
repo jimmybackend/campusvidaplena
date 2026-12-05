@@ -1,5 +1,6 @@
 const menu = document.querySelector('.portal-menu');
 const plan = document.querySelector('#plan');
+const home = document.querySelector('#inicio');
 const role = document.querySelector('#register-role');
 const inviteWrap = document.querySelector('#register-invite-wrap');
 const invite = document.querySelector('#register-invite');
@@ -13,20 +14,27 @@ function openDialog(id) {
   next.showModal();
 }
 
-function showPlan() {
+function showSection() {
   if (location.hash === '#plan') {
     menu.open = false;
     plan.focus({ preventScroll: true });
     plan.scrollIntoView();
+  } else if (location.hash === '#inicio') {
+    menu.open = false;
+    home.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  } else if (location.hash === '#acceso') {
+    openDialog('acceso');
   }
 }
-window.addEventListener('hashchange', showPlan);
-showPlan();
-if (location.hash === '#acceso') openDialog('acceso');
+window.addEventListener('hashchange', showSection);
+showSection();
 
-document.querySelector('[data-plan-link]').addEventListener('click', () => {
-  if (location.hash === '#plan') showPlan();
-});
+for (const link of document.querySelectorAll('[data-portal-section]')) {
+  link.addEventListener('click', () => {
+    if (location.hash === link.hash) showSection();
+  });
+}
 for (const dialog of document.querySelectorAll('.portal-dialog')) {
   dialog.addEventListener('close', () => {
     if (!document.querySelector('.portal-dialog[open]')) menu.querySelector('summary').focus();
