@@ -1,12 +1,14 @@
 # Campus Móvil Vida Plena
 
-Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamente el directorio `public/`. La portada muestra el cartel original a ancho completo en teléfonos, sin recortes ni filtros. La zona de informes del cartel abre WhatsApp. Debajo están el contenido en texto y el plan de estudios para consulta.
+Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamente el directorio `public/`. La portada reproduce la composición del cartel del Campus con texto en HTML y ornamentos en CSS. La fotografía ilustrativa de los estudiantes es un recurso separado. Debajo están el contenido del programa, el plan de estudios y el enlace de informes por WhatsApp.
 
 ## Editar y previsualizar
 
 1. Edita `public/api/v1/programas/teologia.json` para actualizar la oferta académica y los datos de contacto.
 2. Ejecuta `node scripts/build.mjs` desde la raíz y guarda el HTML generado junto al JSON.
 3. Para previsualizar la página, ejecuta `python3 -m http.server 8080 --directory public` y abre `http://localhost:8080`.
+
+Para editar los textos del encabezado, abre `scripts/index.template.html`. Los valores de duración provienen del catálogo JSON y las tipografías y los colores se ajustan en `public/assets/site.css`. Ejecuta nuevamente el generador si cambias la plantilla o el JSON.
 
 El sitio publicado se sirve como archivos estáticos y funciona sin Node.js ni JavaScript en el navegador. La futura aplicación puede consultar el mismo contenido desde `/api/v1/programas/teologia.json`.
 
