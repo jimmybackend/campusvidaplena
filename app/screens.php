@@ -59,6 +59,10 @@ function campusConfirmScreen(string $notice = '', bool $error = false): void
 function campusPanelData(array $user): array
 {
     $id = (int) $user['id'];
+    if ($user['role'] === 'Administración' && campusSchool() === 0) {
+        return ['Cuentas activas del Campus', [], 'Configura el ID de la escuela para consultar sus cuentas.'];
+    }
+
     return match ($user['role']) {
         'Alumno' => [
             'Inscripciones activas',
@@ -89,7 +93,8 @@ function campusPanelData(array $user): array
             campusQuery(
                 "SELECT u.role AS Perfil, COUNT(*) AS Cuentas
                  FROM UserSchools us JOIN Users u ON u.id = us.UserId
-                 WHERE us.SchoolId = ? AND u.userstatus = 'Activo'
+                 JOIN Schools s ON s.id = us.SchoolId
+                 WHERE us.SchoolId = ? AND s.school_status = 'Activo' AND u.userstatus = 'Activo'
                    AND u.role IN ('Alumno', 'Docente', 'Administración')
                  GROUP BY u.role ORDER BY u.role",
                 [campusSchool()]

@@ -18,8 +18,8 @@ function campusConfig(): array
             throw new RuntimeException('Falta el archivo local de conexión del Campus.');
         }
         $settings = require $path;
-        if (!is_array($settings) || (int) ($settings['school_id'] ?? 0) < 1) {
-            throw new RuntimeException('Configura el ID real de la escuela.');
+        if (!is_array($settings)) {
+            throw new RuntimeException('Revisa el archivo local de conexión del Campus.');
         }
         $config = $settings;
     }
@@ -53,7 +53,7 @@ function campusQuery(string $sql, array $parameters = []): PDOStatement
 
 function campusSchool(): int
 {
-    return (int) campusConfig()['school_id'];
+    return max(0, (int) (campusConfig()['school_id'] ?? 0));
 }
 
 function campusSession(): void
