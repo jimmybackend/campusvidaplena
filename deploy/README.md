@@ -108,13 +108,18 @@ id campusphp >/dev/null 2>&1 ||
 sudo install -d -m 0750 -o root -g campusphp /etc/campusvidaplena
 sudo install -d -m 0700 -o campusphp -g campusphp /var/lib/campusvidaplena/sessions
 
-sudo test -e /etc/campusvidaplena/config.php ||
-  sudo install -m 0640 -o root -g campusphp deploy/config.example.php /etc/campusvidaplena/config.php
+if ! sudo test -e /etc/campusvidaplena/dbcvp.php; then
+  origen=deploy/dbcvp.php.example
+  if sudo test -f /etc/campusvidaplena/config.php; then
+    origen=/etc/campusvidaplena/config.php
+  fi
+  sudo install -m 0640 -o root -g campusphp "$origen" /etc/campusvidaplena/dbcvp.php
+fi
 
-sudoedit /etc/campusvidaplena/config.php
+sudoedit /etc/campusvidaplena/dbcvp.php
 ```
 
-Completa el DSN, usuario, contraseña, `school_id` y credenciales SMTP. Usa el remitente autorizado por tu proveedor y un puerto con TLS, por ejemplo 587 con STARTTLS. Para una base remota configura TLS con la CA del servidor MySQL y restringe las conexiones al origen autorizado. Mantén la configuración fuera de Git y del directorio público.
+Completa el DSN, usuario, contraseña, `school_id` y credenciales SMTP. Usa el remitente autorizado por tu proveedor y un puerto con TLS, por ejemplo 587 con STARTTLS. Para una base remota configura TLS con la CA del servidor MySQL y restringe las conexiones al origen autorizado. El archivo real vive en `/etc/campusvidaplena/dbcvp.php`, fuera de `/var/www/campusvidaplena/public` y del repositorio. El grupo `campusphp` tiene permiso de lectura y solo root puede editarlo. Las instalaciones anteriores pueden seguir leyendo `/etc/campusvidaplena/config.php` hasta copiar su configuración al nuevo nombre.
 
 El servicio SMTP debe permitir enviar al correo de destino. Si usas Amazon SES en entorno aislado, verifica el remitente y el destinatario de pruebas o solicita acceso a producción antes de abrir el registro.
 

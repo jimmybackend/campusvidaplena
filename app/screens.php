@@ -121,7 +121,12 @@ function campusPanelScreen(array $user): void
     <?php campusCsrfField(); ?>
     <button type="submit">Cerrar sesión</button>
   </form>
-  <a href="./">Ir a la portada</a>
+  <nav class="portal-panel-links" aria-label="Sitio del Campus">
+    <a href="./#inicio">Inicio</a>
+    <?php if ($user['role'] === 'Administración') { ?>
+    <a href="./#plan">Plan de estudios</a>
+    <?php } ?>
+  </nav>
         <?php
     });
 }

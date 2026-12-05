@@ -64,6 +64,7 @@
 .portal-menu nav :is(a, button):is(:hover, :focus-visible) { background: #edf4fa; }
 
 #plan:not(:target) { display: none; }
+#inicio,
 #plan { scroll-margin-top: 4.75rem; }
 .portal-page { margin: 0; background: #f1f5f8; line-height: 1.5; }
 .portal-content {
@@ -147,6 +148,7 @@
 }
 .portal-notice { margin: .25rem 0; padding: .5rem; background: #eaf3fb; }
 .portal-notice[role="alert"] { background: #fbe9e7; color: #772922; }
+.portal-panel-links { display: flex; flex-wrap: wrap; gap: 1rem; }
 .portal-table { overflow-x: auto; }
 .portal-table table { width: 100%; border-collapse: collapse; }
 .portal-table :is(th, td) { border-bottom: 1px solid #cbd6df; padding: .55rem; text-align: left; }
