@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "campus": "Campus Móvil Vida Plena",
+  "programa": "Licenciatura en Teología",
+  "duracion": {
+    "cuatrimestres": 8,
+    "semanasPorCiclo": 16,
+    "texto": "2 años y 8 meses"
+  },
+  "modalidad": "Mixta",
+  "opciones": [
+    {"nombre": "Presencial", "detalle": "Clases sabatinas, interacción con docentes, actividades prácticas y acompañamiento académico."},
+    {"nombre": "En línea", "detalle": "Clases en vivo y grabadas, materiales digitales, acompañamiento docente y flexibilidad de horarios."}
+  ],
+  "ubicacion": "Tuxtla Gutiérrez, Chiapas",
+  "whatsapp": {"texto": "961 330 4975", "numero": "529613304975"},
+  "admision": [
+    "Entrevista inicial y solicitud de inscripción.",
+    "Acta de nacimiento actualizada y CURP.",
+    "Copia de identificación oficial (INE).",
+    "Certificado original de bachillerato o equivalente. Consulta si requiere legalización.",
+    "Dos fotografías y comprobante de domicilio.",
+    "Pago correspondiente a la inscripción."
+  ],
+  "objetivo": "Formar profesionales en Teología con principios y valores cristianos, capaces de estudiar las Sagradas Escrituras y orientar a la Iglesia y a la sociedad ante problemas espirituales, morales y sociales.",
+  "egreso": [
+    "Interpretar y enseñar las Sagradas Escrituras.",
+    "Predicar y comunicar la doctrina cristiana.",
+    "Dirigir grupos y brindar orientación pastoral.",
+    "Desarrollar proyectos de evangelización y servicio."
+  ],
+  "campoLaboral": [
+    "Ministerio pastoral y enseñanza bíblica.",
+    "Instituciones educativas y de formación cristiana.",
+    "Consejería familiar, juvenil y comunitaria.",
+    "Organizaciones sociales, proyectos de servicio y producción de contenidos bíblicos."
+  ],
+  "titulacion": [
+    "Titulación por excelencia académica con promedio general de 9.0.",
+    "Tesis o tesina, individual o en pareja.",
+    "Acreditación del 50 % de los créditos de un programa institucional de maestría."
+  ],
+  "plan": [
+    {"cuatrimestre": 1, "materias": ["Introducción a la Filosofía", "Métodos de Estudio Bíblico", "Hermenéutica", "Pentateuco e Históricos", "Lógica y Filosofía del Lenguaje", "Metafísica I", "Historia de la Filosofía: Edad Media"]},
+    {"cuatrimestre": 2, "materias": ["Antropología Teológica: Creación y Pecado", "Antropología Filosófica", "Historia de la Filosofía: Edad Moderna", "Metafísica II", "Historia de la Iglesia", "Evangelismo y Misiones", "Libros Proféticos"]},
+    {"cuatrimestre": 3, "materias": ["Antropología Teológica: Gracia, Vida Espiritual y Escatología", "Historia de la Iglesia Contemporánea", "Consejería Pastoral", "Evangelio y Hechos", "Historia de la Filosofía del Cristianismo", "Introducción a la Teología", "Introducción a la Psicología"]},
+    {"cuatrimestre": 4, "materias": ["Teología Sistemática I", "Teología Trinitaria", "Pneumatología", "Cristología", "Eclesiología", "Inglés", "Ética Cristiana"]},
+    {"cuatrimestre": 5, "materias": ["Filosofía de la Educación Cristiana", "Hebreo I", "Inglés I", "Antiguo Testamento", "Epístolas Paulinas", "Apologética", "Desarrollo y Evolución del Cristianismo"]},
+    {"cuatrimestre": 6, "materias": ["Historia de las Religiones", "Ética Bíblica", "Teología Pastoral", "Inglés II", "Estudio de los Salmos", "Sociología I", "Liderazgo Cristiano"]},
+    {"cuatrimestre": 7, "materias": ["Teología Bíblica", "Teología Contemporánea", "La Iglesia y su Sustentabilidad", "Doctrina Social de la Iglesia", "Inglés III", "Sociología II", "Movimiento Sectario"]},
+    {"cuatrimestre": 8, "materias": ["Seminario de Tesis", "Práctica Ministerial", "Inglés", "Principios de Administración", "Derecho Canónico", "Ética Pastoral"]}
+  ],
+  "notaPlan": "Consulta con el Campus el nivel de inglés de los cuatrimestres IV y VIII."
+}

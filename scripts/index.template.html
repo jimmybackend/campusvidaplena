@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conoce la Licenciatura en Teología de Campus Móvil Vida Plena en Tuxtla Gutiérrez, Chiapas. Consulta el plan de estudios, modalidades y requisitos de admisión.">
+  <meta name="theme-color" content="#10243e">
+  <title>{{programa}} | {{campus}}</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Ir al contenido</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a href="#inicio" class="wordmark" aria-label="{{campus}}, inicio">
+      <span class="wordmark-top">Campus Móvil</span>
+      <span class="wordmark-name">Vida Plena</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a href="#programa">Programa</a>
+      <a href="#plan">Plan de estudios</a>
+      <a href="#admision">Admisión</a>
+    </nav>
+    <a class="button button-header" href="{{contacto}}">Solicitar informes <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="contenido">
+  <section class="hero" id="inicio" aria-labelledby="titulo">
+    <div class="hero-photo" aria-hidden="true"><img src="assets/campus-vida-plena.webp" alt="" width="1125" height="1455" fetchpriority="high"></div>
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow">Formación cristocéntrica</p>
+        <h1 id="titulo">Licenciatura<br>en <em>Teología</em></h1>
+        <p class="hero-text">Fórmate en las Escrituras para servir a Jesucristo, a la Iglesia y a la sociedad.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="{{contacto}}">Solicitar informes <span aria-hidden="true">↗</span></a>
+          <a class="hero-link" href="#plan">Ver plan de estudios <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Datos del programa">
+    <dl class="shell facts-inner">
+      <div><dt>Duración</dt><dd>{{cuatrimestres}} cuatrimestres</dd><small>{{duracion}}</small></div>
+      <div><dt>Ciclo académico</dt><dd>{{semanas}} semanas</dd><small>Por cuatrimestre</small></div>
+      <div><dt>Modalidad mixta</dt><dd>Presencial y en línea</dd><small>Clases presenciales sabatinas</small></div>
+      <div><dt>Sede</dt><dd>Tuxtla Gutiérrez</dd><small>Chiapas, México</small></div>
+    </dl>
+  </section>
+
+  <section class="shell section intro" id="programa" aria-labelledby="programa-titulo">
+    <div>
+      <p class="eyebrow">El programa</p>
+      <h2 id="programa-titulo">Formación para la vida y el servicio</h2>
+      <p class="section-copy">{{objetivo}}</p>
+      <div class="study-options">{{modalidades}}</div>
+    </div>
+    <aside class="profile">
+      <h3>Perfil de egreso</h3>
+      <ul>{{egreso}}</ul>
+      <details class="field"><summary>Campo laboral</summary><ul>{{campo}}</ul></details>
+    </aside>
+  </section>
+
+  <section class="plan section" id="plan" aria-labelledby="plan-titulo">
+    <div class="shell">
+      <div class="section-heading">
+        <div><p class="eyebrow">Licenciatura en Teología</p><h2 id="plan-titulo">Plan de estudios</h2></div>
+        <p>Abre cada cuatrimestre para consultar sus materias.</p>
+      </div>
+      <div class="terms">{{plan}}</div>
+      <p class="plan-note">{{notaPlan}}</p>
+    </div>
+  </section>
+
+  <section class="shell section admission" id="admision" aria-labelledby="admision-titulo">
+    <div>
+      <p class="eyebrow">Admisión</p>
+      <h2 id="admision-titulo">Requisitos de inscripción</h2>
+      <p class="section-copy">Para ingresar necesitas haber concluido el bachillerato o su equivalente.</p>
+      <ul class="requirements">{{admision}}</ul>
+    </div>
+    <div class="admission-side">
+      <div class="contact-card">
+        <h3>Informes e inscripciones</h3>
+        <p>Consulta la fecha de inicio, los costos y los datos del programa directamente con el Campus.</p>
+        <a href="{{contacto}}" class="button button-gold">WhatsApp {{whatsapp}} <span aria-hidden="true">↗</span></a>
+      </div>
+      <details class="degree"><summary>Opciones de titulación</summary><ul>{{titulacion}}</ul></details>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="shell footer-inner">
+    <a href="#inicio" class="wordmark" aria-label="{{campus}}, volver al inicio"><span class="wordmark-top">Campus Móvil</span><span class="wordmark-name">Vida Plena</span></a>
+    <p>{{ubicacion}}</p>
+    <a href="{{contacto}}">WhatsApp {{whatsapp}} <span aria-hidden="true">↗</span></a>
+  </div>
+</footer>
+</body>
+</html>
