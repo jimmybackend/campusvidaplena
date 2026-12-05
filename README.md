@@ -1,6 +1,6 @@
 # Campus Móvil Vida Plena
 
-Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamente el directorio `public/`. La página, sus estilos y la fotografía se sirven desde el mismo dominio.
+Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamente el directorio `public/`. La portada muestra el cartel original a ancho completo en teléfonos, sin recortes ni filtros. La zona de informes del cartel abre WhatsApp. Debajo están el contenido en texto y el plan de estudios para consulta.
 
 ## Editar y previsualizar
 
