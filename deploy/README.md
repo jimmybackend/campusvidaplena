@@ -141,3 +141,14 @@ cd /var/www/campusvidaplena
 sudo -u campusphp php scripts/invitar.php correo-docente@dominio.example Docente
 sudo -u campusphp php scripts/invitar.php correo-admin@dominio.example 'Administración'
 ```
+
+## Comprobar el estado del acceso
+
+Abre [Estado del acceso](https://campusvidaplena.com.mx/campus.php?vista=estado) para comprobar PHP, la conexión PDO y la lectura de las tablas del inicio de sesión.
+
+| Resultado | Qué revisar |
+| --- | --- |
+| Nginx devuelve 502 | El servicio PHP-FPM y el socket del pool de Campus. |
+| MySQL indica «Sin conexión» | El DSN, las credenciales de MySQL, la CA y la autorización de la IP de la EC2 en el proveedor. |
+| MySQL conecta y la lectura indica «No disponible» | Que la base EDU tenga la tabla de usuarios y la migración `database/campus-auth.sql`, y que la cuenta de MySQL pueda leer ambas tablas. |
+| Las tres comprobaciones están disponibles | La conexión y la lectura funcionan. Si persiste un error al iniciar sesión, revisa los permisos de escritura de la tabla de límites y la cuenta de EDU. |
