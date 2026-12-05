@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/cartel.css">
   <link rel="stylesheet" href="assets/plan.css">
+  <script src="assets/inscripcion.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -98,7 +99,7 @@
 
       <div class="flyer-bottom">
         <img class="flyer-bible" src="assets/biblia-en-mesa.webp" alt="" width="480" height="477">
-        <section class="flyer-contact" aria-labelledby="cartel-contacto">
+        <section class="flyer-contact" data-whatsapp-card aria-labelledby="cartel-contacto">
           <h2 id="cartel-contacto">¡Inscríbete <em>hoy!</em></h2>
           <p>Informes e inscripciones</p>
           <a href="{{contacto}}" aria-label="WhatsApp {{whatsapp}}">
@@ -275,7 +276,7 @@
             <li>Acreditación del 50% de créditos de un programa institucional de Maestría.</li>
           </ul>
         </section>
-        <div class="plan-contact">
+        <div class="plan-contact" data-whatsapp-card>
           <h3>¡Inscríbete Hoy!</h3>
           <p>Informes e inscripciones</p>
           <a href="{{contacto}}" aria-label="WhatsApp {{whatsapp}}"><svg aria-hidden="true"><use href="#plan-whatsapp"/></svg>{{whatsapp}}</a>
@@ -291,7 +292,6 @@
         <p class="plan-call">¡Tu llamado, nuestra misión!</p>
       </footer>
     </article>
-    <p class="plan-clarification">{{notaPlan}}</p>
   </section>
 
   <section class="shell section admission" id="admision" aria-labelledby="admision-titulo">
@@ -314,7 +314,7 @@
 </main>
 <footer class="footer">
   <div class="shell footer-inner">
-    <a href="#inicio" class="wordmark" aria-label="{{campus}}, volver al inicio"><span class="wordmark-top">Campus Móvil</span><span class="wordmark-name">Vida Plena</span></a>
+    <a class="footer-domain" href="https://campusvidaplena.com.mx">https://campusvidaplena.com.mx</a>
     <p>{{ubicacion}}</p>
     <a href="{{contacto}}">WhatsApp {{whatsapp}} <span aria-hidden="true">↗</span></a>
   </div>

@@ -44,11 +44,11 @@
     {"cuatrimestre": 1, "materias": ["Introducción a la Filosofía", "Métodos de Estudio Bíblico", "Hermenéutica", "Pentateuco e Históricos", "Lógica y Filosofía del Lenguaje", "Metafísica I", "Historia de la Filosofía: Edad Media"]},
     {"cuatrimestre": 2, "materias": ["Antropología Teológica: Creación y Pecado", "Antropología Filosófica", "Historia de la Filosofía: Edad Moderna", "Metafísica II", "Historia de la Iglesia", "Evangelismo y Misiones", "Libros Proféticos"]},
     {"cuatrimestre": 3, "materias": ["Antropología Teológica: Gracia, Vida Espiritual y Escatología", "Historia de la Iglesia Contemporánea", "Consejería Pastoral", "Evangelio y Hechos", "Historia de la Filosofía del Cristianismo", "Introducción a la Teología", "Introducción a la Psicología"]},
-    {"cuatrimestre": 4, "materias": ["Teología Sistemática I", "Teología Trinitaria", "Pneumatología", "Cristología", "Eclesiología", "Inglés IV", "Ética Cristiana"]},
-    {"cuatrimestre": 5, "materias": ["Filosofía de la Educación Cristiana", "Hebreo I", "Inglés I", "Antiguo Testamento", "Epístolas Paulinas", "Apologética", "Desarrollo y Evolución del Cristianismo"]},
-    {"cuatrimestre": 6, "materias": ["Historia de las Religiones", "Ética Bíblica", "Teología Pastoral", "Inglés II", "Estudio de los Salmos", "Sociología I", "Liderazgo Cristiano"]},
-    {"cuatrimestre": 7, "materias": ["Teología Bíblica", "Teología Contemporánea", "La Iglesia y su Sustentabilidad", "Doctrina Social de la Iglesia", "Inglés III", "Sociología II", "Movimiento Sectario"]},
-    {"cuatrimestre": 8, "materias": ["Seminario de Tesis", "Práctica Ministerial", "Inglés IV", "Principios de Administración", "Derecho Canónico", "Ética Pastoral"]}
+    {"cuatrimestre": 4, "materias": ["Teología Sistemática I", "Teología Trinitaria", "Pneumatología", "Cristología", "Eclesiología", "Inglés I", "Ética Cristiana"]},
+    {"cuatrimestre": 5, "materias": ["Filosofía de la Educación Cristiana", "Hebreo I", "Inglés II", "Antiguo Testamento", "Epístolas Paulinas", "Apologética", "Desarrollo y Evolución del Cristianismo"]},
+    {"cuatrimestre": 6, "materias": ["Historia de las Religiones", "Ética Bíblica", "Teología Pastoral", "Inglés III", "Estudio de los Salmos", "Sociología I", "Liderazgo Cristiano"]},
+    {"cuatrimestre": 7, "materias": ["Teología Bíblica", "Teología Contemporánea", "La Iglesia y su Sustentabilidad", "Doctrina Social de la Iglesia", "Inglés IV", "Sociología II", "Movimiento Sectario"]},
+    {"cuatrimestre": 8, "materias": ["Seminario de Tesis", "Práctica Ministerial", "Inglés V", "Principios de Administración", "Derecho Canónico", "Ética Pastoral"]}
   ],
-  "notaPlan": "El cartel indica Inglés IV en los cuatrimestres IV y VIII. Confirma ambos niveles con el Campus."
+  "notaPlan": ""
 }

@@ -321,13 +321,6 @@
   transform: rotate(-2deg);
 }
 
-.plan-clarification {
-  width: min(100% - 2rem, 920px);
-  margin: .55rem auto 0;
-  color: var(--muted);
-  font-size: .84rem;
-}
-
 @media (max-width: 600px) {
   .plan-main { padding-inline: 1.5cqw; grid-template-columns: 1fr; gap: 1.45cqw; }
   .plan-overview { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }

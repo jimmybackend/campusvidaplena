@@ -27,10 +27,9 @@ li + li { margin-top: .35rem; }
 .skip { position: absolute; z-index: 4; top: 1rem; left: 1rem; padding: .5rem 1rem; background: var(--white); transform: translateY(-200%); }
 .skip:focus { transform: translateY(0); }
 
-.wordmark { display: inline-grid; width: max-content; text-decoration: none; font-family: var(--serif); line-height: 1; }
-.wordmark-top { font-size: 1rem; font-style: italic; }
-.wordmark-name { color: var(--gold); font-size: 1.85rem; font-weight: bold; }
-.footer a:not(.wordmark) { font-size: .89rem; text-decoration: none; }
+[data-whatsapp-card] { cursor: pointer; }
+.footer a { font-size: .89rem; text-decoration: none; }
+.footer .footer-domain { color: var(--gold); font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
 .footer a:hover { text-decoration: underline; text-underline-offset: .3em; }
 .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .9rem; padding: .6rem 1.1rem; border: 1px solid transparent; border-radius: .35rem; text-align: center; text-decoration: none; font-size: .91rem; font-weight: 700; }
 .button-gold { background: var(--gold); color: var(--midnight); }
