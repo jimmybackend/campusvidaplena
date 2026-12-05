@@ -70,7 +70,10 @@ function campusPanelData(array $user): array
                 "SELECT DISTINCT p.name AS Programa, c.grade AS Grado, c.group_abc AS Grupo
                  FROM AssignStudentsToClassroom a JOIN Programs p ON p.id = a.program_id
                  JOIN Classrooms c ON c.id = a.classroom_id
-                 WHERE a.student_id = ? AND p.school_id = ? AND a.estado = 'Activo'
+                 JOIN UserSchools us ON us.UserId = a.student_id AND us.SchoolId = p.school_id
+                 JOIN Schools s ON s.id = us.SchoolId
+                 WHERE a.student_id = ? AND s.id = ? AND s.id > 0
+                   AND s.school_status = 'Activo' AND a.estado = 'Activo'
                  ORDER BY p.name, c.grade, c.group_abc LIMIT 100",
                 [$id, campusSchool()]
             )->fetchAll(PDO::FETCH_ASSOC),
@@ -79,11 +82,13 @@ function campusPanelData(array $user): array
         'Docente' => [
             'Materias asignadas',
             campusQuery(
-                'SELECT DISTINCT p.name AS Programa, m.name AS Materia, a.assigned_hours AS Horas
+                "SELECT DISTINCT p.name AS Programa, m.name AS Materia, a.assigned_hours AS Horas
                  FROM AssignSubjectToTeachers a JOIN Programs p ON p.id = a.program_id
                  JOIN CourseSubjects m ON m.id = a.course_id AND m.program_id = p.id
-                 WHERE a.user_teacher_id = ? AND p.school_id = ?
-                 ORDER BY p.name, m.name LIMIT 100',
+                 JOIN UserSchools us ON us.UserId = a.user_teacher_id AND us.SchoolId = p.school_id
+                 JOIN Schools s ON s.id = us.SchoolId
+                 WHERE a.user_teacher_id = ? AND s.id = ? AND s.id > 0 AND s.school_status = 'Activo'
+                 ORDER BY p.name, m.name LIMIT 100",
                 [$id, campusSchool()]
             )->fetchAll(PDO::FETCH_ASSOC),
             'Todavía no tienes materias asignadas en el Campus.',

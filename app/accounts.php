@@ -18,18 +18,9 @@ function campusFindUser(string $column, int|string $value): ?array
         "SELECT u.id, u.firstname, u.lastname, u.email, u.password, u.role
          FROM Users u
          WHERE u.userstatus = 'Activo' AND $filter
-           AND (
-               u.role = 'Administración'
-               OR (
-                   u.role IN ('Alumno', 'Docente')
-                   AND EXISTS (
-                       SELECT 1 FROM UserSchools us JOIN Schools s ON s.id = us.SchoolId
-                       WHERE us.UserId = u.id AND us.SchoolId = ? AND s.id > 0 AND s.school_status = 'Activo'
-                   )
-               )
-           )
+           AND u.role IN ('Alumno', 'Docente', 'Administración')
          LIMIT 2",
-        [$value, campusSchool()]
+        [$value]
     )->fetchAll(PDO::FETCH_ASSOC);
     return count($users) === 1 ? $users[0] : null;
 }

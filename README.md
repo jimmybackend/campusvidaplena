@@ -14,7 +14,7 @@ La portada y el catálogo se sirven como archivos estáticos. El acceso al Campu
 
 ## Portal del Campus
 
-El menú de la portada abre el plan de estudios, el inicio de sesión y el registro. El correo electrónico sirve como usuario. El esquema EDU exige CURP y género al crear una cuenta. Docentes y personal administrativo se registran con una invitación del Campus. Tras confirmar el correo, cada cuenta nueva abre su panel según el rol guardado. Las cuentas activas existentes pueden ingresar con su correo y una contraseña compatible con `password_verify()`. El rol Administración en `Users` habilita el panel administrativo sin exigir un vínculo en `UserSchools`. Los perfiles Alumno y Docente requieren un vínculo con la escuela activa configurada.
+El menú de la portada abre el plan de estudios, el inicio de sesión y el registro. El correo electrónico sirve como usuario. El esquema EDU exige CURP y género al crear una cuenta. Docentes y personal administrativo se registran con una invitación del Campus. Tras confirmar el correo, cada cuenta nueva abre su panel según el rol guardado. Las cuentas activas de Alumno, Docente y Administración ingresan con su correo y una contraseña compatible con `password_verify()`. El rol de `Users` determina su panel. Las inscripciones y materias se muestran cuando la cuenta está vinculada a la escuela activa configurada.
 
 Consulta la [guía de despliegue para la EC2](deploy/README.md) para preparar la base, el correo y el servidor.
 
