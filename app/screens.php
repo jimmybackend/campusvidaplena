@@ -23,6 +23,45 @@ function campusScreen(string $title, callable $content): void
     <?php
 }
 
+function campusStatusScreen(): void
+{
+    $connected = false;
+    $tablesAccessible = false;
+    try {
+        $db = campusDb(3);
+        $db->query('SELECT 1')->fetchColumn();
+        $connected = true;
+        $db->query('SELECT id, firstname, lastname, email, password, role, userstatus FROM Users LIMIT 0');
+        $db->query('SELECT bucket, attempts, expires_at FROM CampusAuthRateLimits LIMIT 0');
+        $tablesAccessible = true;
+    } catch (Throwable) {
+        // La página pública solo muestra el resultado de cada comprobación.
+    }
+
+    header('X-Robots-Tag: noindex, nofollow');
+    if (!$tablesAccessible) {
+        http_response_code(503);
+    }
+    campusScreen('Estado del acceso al Campus', static function () use ($connected, $tablesAccessible): void {
+        ?>
+  <ul>
+    <li><strong>PHP</strong> · Disponible</li>
+    <li><strong>Conexión a MySQL</strong> · <?= $connected ? 'Disponible' : 'Sin conexión' ?></li>
+    <li><strong>Lectura de tablas de inicio de sesión</strong> · <?= $tablesAccessible
+        ? 'Disponible'
+        : ($connected ? 'No disponible' : 'Sin comprobar') ?></li>
+  </ul>
+  <?php if ($tablesAccessible) { ?>
+    <p>La prueba confirma la conexión y la lectura de tablas. Las credenciales de cada cuenta se validan al iniciar sesión.</p>
+  <?php } ?>
+  <nav class="portal-panel-links" aria-label="Acceso al Campus">
+    <a href="campus.php?vista=estado">Volver a comprobar</a>
+    <a href="./#acceso">Iniciar sesión</a>
+  </nav>
+        <?php
+    });
+}
+
 function campusCsrfField(): void
 {
     ?><input type="hidden" name="csrf" value="<?= campusEscape($_SESSION['csrf']) ?>"><?php

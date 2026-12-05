@@ -27,6 +27,10 @@ function campusRedirect(string $target): never
 }
 
 try {
+    if ($method === 'GET' && $view === 'estado') {
+        campusStatusScreen();
+        exit;
+    }
     campusSession();
     if ($method === 'GET' && $view === 'token') {
         campusJson(['csrf' => $_SESSION['csrf'], 'signedIn' => isset($_SESSION['user_id'])]);

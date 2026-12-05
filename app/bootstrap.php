@@ -26,7 +26,7 @@ function campusConfig(): array
     return $config;
 }
 
-function campusDb(): PDO
+function campusDb(?int $connectionTimeout = null): PDO
 {
     static $db;
     if ($db === null) {
@@ -35,6 +35,9 @@ function campusDb(): PDO
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
+        if ($connectionTimeout !== null) {
+            $options[PDO::ATTR_TIMEOUT] = $connectionTimeout;
+        }
         if (!empty($config['db_ca'])) {
             $options[PDO::MYSQL_ATTR_SSL_CA] = $config['db_ca'];
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
