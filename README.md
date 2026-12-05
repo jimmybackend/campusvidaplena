@@ -1,6 +1,6 @@
 # Campus Móvil Vida Plena
 
-Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamente el directorio `public/`. La portada reproduce la composición del cartel del Campus con texto en HTML y ornamentos en CSS. La fotografía de los estudiantes y la imagen de la Biblia son recursos independientes. El enlace central lleva al cartel editable del plan de estudios. Los dos carteles incluyen un enlace de informes por WhatsApp.
+Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamente el directorio `public/`. La portada reproduce la composición del cartel del Campus con texto en HTML y ornamentos en CSS. La fotografía de los estudiantes y la imagen de la Biblia son recursos independientes. El menú principal permite abrir el cartel editable del plan de estudios. Los dos carteles incluyen un enlace de informes por WhatsApp.
 
 ## Editar y previsualizar
 
@@ -10,7 +10,13 @@ Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamen
 
 Para editar los textos del cartel, abre `scripts/index.template.html`. Los valores de duración provienen del catálogo JSON y las tipografías, los colores y los ornamentos del cartel se ajustan en `public/assets/cartel.css`. El diseño del cartel académico está en `public/assets/plan.css` y sus materias provienen del catálogo JSON. Ejecuta nuevamente el generador si cambias la plantilla o el JSON.
 
-El sitio publicado se sirve como archivos estáticos, sin Node.js en el servidor. El JavaScript del navegador permite abrir WhatsApp al pulsar en cualquier parte de los recuadros de inscripción. La futura aplicación puede consultar el mismo contenido desde `/api/v1/programas/teologia.json`.
+La portada y el catálogo se sirven como archivos estáticos. El acceso al Campus requiere PHP 8.3 o superior, PDO MySQL y SMTP. La futura aplicación puede consultar la oferta académica desde `/api/v1/programas/teologia.json`.
+
+## Portal del Campus
+
+El menú de la portada abre el plan de estudios, el inicio de sesión y el registro. El correo electrónico sirve como usuario. El esquema EDU exige CURP y género al crear una cuenta. Docentes y personal administrativo se registran con una invitación del Campus. Tras confirmar el correo, cada cuenta nueva abre su panel según el rol guardado. Las cuentas activas existentes pueden ingresar con su contraseña compatible con `password_verify()` si ya tienen un vínculo con la escuela configurada en `UserSchools`.
+
+Consulta la [guía de despliegue para la EC2](deploy/README.md) para preparar la base, el correo y el servidor.
 
 ## Datos a confirmar con el Campus
 

@@ -1,0 +1,138 @@
+# Actualizar Campus Vida Plena en la EC2
+
+El despliegue usa Amazon Linux 2023 y el Nginx que ya atiende campusvidaplena.com.mx con Certbot. Ejecuta los comandos de Git y Composer como el usuario que clonó el repositorio.
+
+## 1. Preparar la base EDU
+
+Usa una base MySQL 8 con las tablas del dump `adbbmis1_edu.sql`. Si la base ya existe, haz un respaldo y aplica únicamente la migración del Campus. Para una instalación nueva, copia el dump a la EC2 por un canal privado e impórtalo en una base vacía. Ajusta la ruta al lugar donde guardaste tu archivo.
+
+```bash
+mysql -u root -p -e 'CREATE DATABASE adbbmis1_edu CHARACTER SET utf8mb4;'
+mysql -u root -p adbbmis1_edu < ~/adbbmis1_edu.sql
+```
+
+En MySQL, identifica la escuela activa en el catálogo. El dump del proyecto contiene la estructura. Si el Campus todavía no tiene fila en la base que vas a usar, registra su ficha antes del despliegue.
+
+```sql
+SELECT id, name, website, school_status FROM Schools ORDER BY id;
+```
+
+Solo si falta la fila del Campus, puedes darla de alta con los datos mínimos.
+
+```sql
+INSERT INTO Schools (name, website, school_status)
+VALUES ('Campus Móvil Vida Plena', 'https://campusvidaplena.com.mx/', 'Activo');
+SELECT LAST_INSERT_ID() AS school_id;
+```
+
+La aplicación usa `Users` y `UserSchools` para las cuentas y el vínculo con la escuela. Como `Users.email` carece de índice único en el dump, el portal serializa sus altas por correo y rechaza el acceso ambiguo. Si hay otro sistema que escribe simultáneamente en `Users`, concilia duplicados y acuerda una restricción de unicidad con el administrador de EDU antes de habilitar el alta pública en ambos sistemas.
+
+## 2. Actualizar el repositorio y preparar PHP
+
+En la EC2, revisa primero si ya hay PHP-FPM para otros dominios.
+
+```bash
+cd /var/www/campusvidaplena
+git switch main
+git fetch origin main
+
+php -v
+rpm -qa 'php*-fpm'
+```
+
+Si esta EC2 aún carece de PHP, instala los paquetes. Si ya usa PHP 8.3 o posterior, usa esa misma versión y confirma que dispone de `pdo_mysql`, `mbstring` y `openssl`.
+
+```bash
+sudo dnf install -y php8.3-cli php8.3-fpm php8.3-mysqlnd php8.3-mbstring
+php -m | grep -E '^(pdo_mysql|mbstring|openssl)$'
+```
+
+Antes de actualizar la copia pública, instala el bloque PHP de Nginx desde la rama descargada.
+
+```bash
+sudo install -d -m 0755 /etc/nginx/snippets
+git show origin/main:deploy/campus-nginx.inc |
+  sudo tee /etc/nginx/snippets/campusvidaplena-php.conf >/dev/null
+sudo cp -an /etc/nginx/conf.d/campusvidaplena.conf /etc/nginx/conf.d/campusvidaplena.conf.pre-portal
+sudoedit /etc/nginx/conf.d/campusvidaplena.conf
+```
+
+Dentro del bloque `server` que escucha en 443 para `campusvidaplena.com.mx` y tiene `root /var/www/campusvidaplena/public;`, añade esta línea junto a `location /`. Conserva las directivas de Certbot y la redirección HTTP.
+
+```nginx
+include /etc/nginx/snippets/campusvidaplena-php.conf;
+```
+
+```bash
+sudo nginx -t &&
+  sudo systemctl reload nginx &&
+  git pull --ff-only origin main
+```
+
+Con [Composer instalado](https://getcomposer.org/download/), descarga las dependencias desde la raíz del repositorio.
+
+```bash
+composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+```
+
+Ejecuta la migración con el cliente MySQL y un usuario con permisos de DDL. Para una base remota, añade `-h` y los parámetros TLS de tu proveedor. Cambia el nombre de base o usuario si tu instalación usa otros.
+
+```bash
+mysql -u root -p adbbmis1_edu < database/campus-auth.sql
+```
+
+Crea un usuario de base exclusivo para el portal y limita sus permisos. Ejemplo para una base en la misma EC2 y una conexión desde localhost. Sustituye la contraseña y el origen de la cuenta por los de tu instalación.
+
+```sql
+CREATE USER 'campus_app'@'localhost' IDENTIFIED BY 'REEMPLAZA_POR_UN_SECRETO';
+GRANT SELECT, INSERT ON adbbmis1_edu.Users TO 'campus_app'@'localhost';
+GRANT SELECT, INSERT ON adbbmis1_edu.UserSchools TO 'campus_app'@'localhost';
+GRANT SELECT ON adbbmis1_edu.Schools TO 'campus_app'@'localhost';
+GRANT SELECT ON adbbmis1_edu.Programs TO 'campus_app'@'localhost';
+GRANT SELECT ON adbbmis1_edu.Classrooms TO 'campus_app'@'localhost';
+GRANT SELECT ON adbbmis1_edu.CourseSubjects TO 'campus_app'@'localhost';
+GRANT SELECT ON adbbmis1_edu.AssignStudentsToClassroom TO 'campus_app'@'localhost';
+GRANT SELECT ON adbbmis1_edu.AssignSubjectToTeachers TO 'campus_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON adbbmis1_edu.CampusAuthInvitations TO 'campus_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON adbbmis1_edu.CampusAuthRateLimits TO 'campus_app'@'localhost';
+```
+
+## 3. Configurar la escuela y SMTP
+
+Crea la identidad del proceso PHP y una carpeta privada para sus sesiones. El pool empaquetado supone que Nginx usa el usuario `nginx`. Si tu instalación usa otro usuario de Nginx, ajusta el propietario y grupo del socket en el archivo del pool.
+
+```bash
+id campusphp >/dev/null 2>&1 ||
+  sudo useradd --system --user-group --no-create-home --shell /sbin/nologin campusphp
+
+sudo install -d -m 0750 -o root -g campusphp /etc/campusvidaplena
+sudo install -d -m 0700 -o campusphp -g campusphp /var/lib/campusvidaplena/sessions
+
+sudo test -e /etc/campusvidaplena/config.php ||
+  sudo install -m 0640 -o root -g campusphp deploy/config.example.php /etc/campusvidaplena/config.php
+
+sudoedit /etc/campusvidaplena/config.php
+```
+
+Completa el DSN, usuario, contraseña, `school_id` y credenciales SMTP. Usa el remitente autorizado por tu proveedor y un puerto con TLS, por ejemplo 587 con STARTTLS. Para una base remota configura TLS con la CA del servidor MySQL y restringe las conexiones al origen autorizado. Mantén la configuración fuera de Git y del directorio público.
+
+El servicio SMTP debe permitir enviar al correo de destino. Si usas Amazon SES en entorno aislado, verifica el remitente y el destinatario de pruebas o solicita acceso a producción antes de abrir el registro.
+
+## 4. Activar PHP-FPM y probar el acceso
+
+```bash
+sudo install -m 0644 deploy/campus-php-fpm.conf /etc/php-fpm.d/campusvidaplena.conf
+sudo php-fpm -t &&
+  sudo systemctl enable --now php-fpm &&
+  sudo systemctl reload php-fpm
+
+curl -fsS https://campusvidaplena.com.mx/campus.php?vista=token
+```
+
+La respuesta JSON con una clave `csrf` confirma que Nginx está ejecutando PHP. Desde el navegador registra un alumno con un correo de pruebas, confirma el código recibido y abre su panel. Para personal, genera una invitación de un solo uso válida 48 horas y entrégala únicamente a la persona autorizada. El comando imprime el código, sin enviar correos por su cuenta.
+
+```bash
+cd /var/www/campusvidaplena
+sudo -u campusphp php scripts/invitar.php correo-docente@dominio.example Docente
+sudo -u campusphp php scripts/invitar.php correo-admin@dominio.example 'Administración'
+```

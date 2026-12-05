@@ -1,0 +1,12 @@
+{
+    "name": "jimmybackend/campusvidaplena",
+    "description": "Portal de Campus Móvil Vida Plena",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo_mysql": "*",
+        "phpmailer/phpmailer": "^7.4"
+    }
+}
