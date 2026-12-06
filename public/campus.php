@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/screens.php';
 require_once __DIR__ . '/../app/schools.php';
 require_once __DIR__ . '/../app/programs.php';
 require_once __DIR__ . '/../app/study-programs.php';
+require_once __DIR__ . '/../app/education-catalogs.php';
 require_once __DIR__ . '/../app/cycles.php';
 require_once __DIR__ . '/../app/classrooms.php';
 require_once __DIR__ . '/../app/updates.php';
@@ -42,23 +43,42 @@ function campusCatalogAjax(): bool
     return ($_SERVER['HTTP_X_CAMPUS_CATALOG'] ?? '') === '1';
 }
 
+function campusIsCatalogWrite(string $view): bool
+{
+    return in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon', 'guardar-programa-estudio'], true)
+        || campusEducationSection($view) !== null;
+}
+
 function campusSaveCatalog(string $view): never
 {
     $user = campusSessionUser();
-    [$section, $url, $idKey, $parseId, $fields, $save, $render, $notice] = match ($view) {
-        'guardar-escuela' => ['escuelas', CAMPUS_SCHOOLS_URL, 'school_id', campusSchoolRecordId(...),
-            array_keys(CAMPUS_SCHOOL_FIELDS), campusSaveSchool(...), campusSchoolsScreen(...), 'school_notice'],
-        'guardar-carrera' => ['carreras', CAMPUS_PROGRAMS_URL, 'program_id', campusProgramId(...),
-            array_merge(array_keys(CAMPUS_PROGRAM_FIELDS), ['description', 'education_level', 'program_status', 'school_id']),
-            campusSaveProgram(...), campusProgramsScreen(...), 'program_notice'],
-        'guardar-ciclo' => ['ciclos', CAMPUS_CYCLES_URL, 'cycle_id', campusCycleId(...),
-            CAMPUS_CYCLE_FIELDS, campusSaveCycle(...), campusCyclesScreen(...), 'cycle_notice'],
-        'guardar-salon' => ['salones', CAMPUS_CLASSROOMS_URL, 'classroom_id', campusClassroomId(...),
-            CAMPUS_CLASSROOM_FIELDS, campusSaveClassroom(...), campusClassroomsScreen(...), 'classroom_notice'],
-        'guardar-programa-estudio' => ['programas', CAMPUS_STUDY_PROGRAMS_URL, 'study_program_id', campusStudyProgramId(...),
-            CAMPUS_STUDY_FIELDS, static fn (?int $id, array $form) => campusSaveStudyProgram($id, $form, (int) $user['id']),
-            campusStudyProgramsScreen(...), 'study_program_notice'],
-    };
+    $education = campusEducationSection($view);
+    if ($education !== null) {
+        [, , $parent, , $educationFields] = CAMPUS_EDUCATION_CATALOGS[$education];
+        $section = $education;
+        $url = campusEducationUrl($section);
+        $idKey = 'record_id';
+        $parseId = campusEducationId(...);
+        $fields = [...array_keys($educationFields), $parent];
+        $save = static fn (?int $id, array $form) => campusSaveEducationRecord($education, $id, $form, (int) $user['id']);
+        $render = static fn (...$args) => campusEducationScreen($education, ...$args);
+        $notice = $section . '_notice';
+    } else {
+        [$section, $url, $idKey, $parseId, $fields, $save, $render, $notice] = match ($view) {
+            'guardar-escuela' => ['escuelas', CAMPUS_SCHOOLS_URL, 'school_id', campusSchoolRecordId(...),
+                array_keys(CAMPUS_SCHOOL_FIELDS), campusSaveSchool(...), campusSchoolsScreen(...), 'school_notice'],
+            'guardar-carrera' => ['carreras', CAMPUS_PROGRAMS_URL, 'program_id', campusProgramId(...),
+                array_merge(array_keys(CAMPUS_PROGRAM_FIELDS), ['description', 'education_level', 'program_status', 'school_id']),
+                campusSaveProgram(...), campusProgramsScreen(...), 'program_notice'],
+            'guardar-ciclo' => ['ciclos', CAMPUS_CYCLES_URL, 'cycle_id', campusCycleId(...),
+                CAMPUS_CYCLE_FIELDS, campusSaveCycle(...), campusCyclesScreen(...), 'cycle_notice'],
+            'guardar-salon' => ['salones', CAMPUS_CLASSROOMS_URL, 'classroom_id', campusClassroomId(...),
+                CAMPUS_CLASSROOM_FIELDS, campusSaveClassroom(...), campusClassroomsScreen(...), 'classroom_notice'],
+            'guardar-programa-estudio' => ['programas', CAMPUS_STUDY_PROGRAMS_URL, 'study_program_id', campusStudyProgramId(...),
+                CAMPUS_STUDY_FIELDS, static fn (?int $id, array $form) => campusSaveStudyProgram($id, $form, (int) $user['id']),
+                campusStudyProgramsScreen(...), 'study_program_notice'],
+        };
+    }
     $title = campusAdminModule($section);
     if ($user === null && campusCatalogAjax()) {
         throw new CampusError('Tu sesión terminó. Vuelve a iniciar sesión antes de guardar.', 403);
@@ -147,7 +167,7 @@ try {
         campusJson(['csrf' => $_SESSION['csrf'], 'signedIn' => isset($_SESSION['user_id'])]);
     }
     if ($method === 'POST') {
-        if (in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon', 'guardar-programa-estudio'], true)) {
+        if (campusIsCatalogWrite($view)) {
             campusSaveCatalog($view);
         }
         if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
@@ -272,6 +292,14 @@ try {
             campusStudyProgramsScreen($admin, $id, $form, $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
             exit;
         }
+        if ($view === 'modulo' && isset(CAMPUS_EDUCATION_CATALOGS[$section])) {
+            $id = array_key_exists('id', $_GET) ? campusEducationId($_GET['id']) : null;
+            $noticeKey = $section . '_notice';
+            $notice = $_SESSION[$noticeKey] ?? '';
+            unset($_SESSION[$noticeKey]);
+            campusEducationScreen($section, $admin, $id, [], $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
+            exit;
+        }
         match ($view) {
             'perfil' => campusAdminProfileScreen($admin),
             'notificaciones' => campusAdminNotificationsScreen($admin),
@@ -299,7 +327,7 @@ try {
     }
     http_response_code($status);
     if ($method === 'POST' && campusCatalogAjax()
-        && in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon', 'guardar-programa-estudio'], true)) {
+        && campusIsCatalogWrite($view)) {
         campusJson(['error' => $message]);
     }
     if ($json && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate') {
