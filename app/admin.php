@@ -7,7 +7,7 @@ const CAMPUS_ADMIN_MODULES = [
     ],
     'Contenido educativo' => [
         'programas' => 'Programas de estudio', 'academias' => 'Academias',
-        'materias' => 'Cursos o materias', 'biblioteca' => 'Biblioteca virtual',
+        'materias' => 'Cursos o materias', 'contenido' => 'Contenido', 'biblioteca' => 'Biblioteca virtual',
     ],
     'Control escolar' => [
         'alumnos' => 'Alumnos', 'docentes' => 'Docentes', 'personal' => 'Administrativos',
