@@ -57,8 +57,24 @@ async function campusRequest(url, options = {}) {
     throw new Error('El acceso al Campus no está disponible en este momento.');
   }
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Inténtalo de nuevo.');
+  if (!response.ok) {
+    throw Object.assign(new Error(result.error || 'Inténtalo de nuevo.'), { status: response.status });
+  }
   return result;
+}
+
+async function submitCampusAuth(form, body) {
+  for (const retry of [false, true]) {
+    const session = await campusRequest('campus.php?vista=token');
+    if (session.signedIn) return 'panel';
+    body.set('csrf', session.csrf);
+    try {
+      const { next } = await campusRequest(form.action, { method: 'POST', body });
+      return next;
+    } catch (error) {
+      if (error.status !== 403 || retry) throw error;
+    }
+  }
 }
 
 for (const form of document.querySelectorAll('[data-auth]')) {
@@ -70,13 +86,7 @@ for (const form of document.querySelectorAll('[data-auth]')) {
     feedback.hidden = true;
     submit.disabled = true;
     try {
-      const session = await campusRequest('campus.php?vista=token');
-      if (session.signedIn) {
-        location.assign('campus.php?vista=panel');
-        return;
-      }
-      body.set('csrf', session.csrf);
-      const { next } = await campusRequest(form.action, { method: 'POST', body });
+      const next = await submitCampusAuth(form, body);
       location.assign(next === 'confirmar' ? 'campus.php?vista=confirmar' : 'campus.php?vista=panel');
     } catch (error) {
       feedback.textContent = error instanceof TypeError ? 'Revisa tu conexión y vuelve a intentarlo.' : error.message;

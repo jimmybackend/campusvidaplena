@@ -1,13 +1,17 @@
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const publicDir = new URL('../public/', import.meta.url);
 const data = JSON.parse(await readFile(new URL('api/v1/programas/teologia.json', publicDir), 'utf8'));
 const template = await readFile(new URL('index.template.html', import.meta.url), 'utf8');
+const portalScript = await readFile(new URL('assets/portal.js', publicDir));
+const portalVersion = createHash('sha256').update(portalScript).digest('hex').slice(0, 12);
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => entities[char]);
 const items = (values) => values.map((value) => `<li>${escape(value)}</li>`).join('\n');
 const fields = {
+  portalVersion,
   campus: escape(data.campus),
   programa: escape(data.programa),
   ubicacion: escape(data.ubicacion),
