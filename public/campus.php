@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../app/accounts.php';
 require_once __DIR__ . '/../app/screens.php';
 require_once __DIR__ . '/../app/schools.php';
+require_once __DIR__ . '/../app/programs.php';
 require_once __DIR__ . '/../app/updates.php';
 
 header('Cache-Control: no-store');
@@ -92,6 +93,22 @@ try {
                 }
                 $_SESSION['school_notice'] = $id === null ? 'Escuela registrada.' : 'Cambios guardados.';
                 campusRedirect(CAMPUS_SCHOOLS_URL);
+            case 'guardar-carrera':
+                $admin = campusRequireAdmin(campusSessionUser());
+                $id = array_key_exists('program_id', $_POST) ? campusProgramId($_POST['program_id']) : null;
+                $form = [];
+                foreach (array_merge(array_keys(CAMPUS_PROGRAM_FIELDS), ['description', 'education_level', 'program_status', 'school_id']) as $field) {
+                    $form[$field] = campusPost($field);
+                }
+                try {
+                    campusSaveProgram($id, $form);
+                } catch (CampusError $error) {
+                    http_response_code($error->getCode() ?: 422);
+                    campusProgramsScreen($admin, $id, $form, $error->getMessage(), true);
+                    exit;
+                }
+                $_SESSION['program_notice'] = $id === null ? 'Carrera registrada.' : 'Cambios guardados.';
+                campusRedirect(CAMPUS_PROGRAMS_URL);
             case 'aprobar-verificacion':
                 $admin = campusRequireReviewAdmin(campusSessionUser());
                 campusApproveReview((int) $admin['id']);
@@ -147,6 +164,14 @@ try {
             $notice = $_SESSION['school_notice'] ?? '';
             unset($_SESSION['school_notice']);
             campusSchoolsScreen($admin, $id, $form, $notice);
+            exit;
+        }
+        if ($view === 'modulo' && $section === 'carreras') {
+            $id = array_key_exists('id', $_GET) ? campusProgramId($_GET['id']) : null;
+            $form = $id === null ? ['program_status' => 'Activo'] : campusProgramRecord($id);
+            $notice = $_SESSION['program_notice'] ?? '';
+            unset($_SESSION['program_notice']);
+            campusProgramsScreen($admin, $id, $form, $notice);
             exit;
         }
         match ($view) {
