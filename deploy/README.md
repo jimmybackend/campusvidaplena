@@ -182,3 +182,19 @@ sudo -u campusphp php scripts/crear-admin-local.php
 ```
 
 El comando pide correo, nombre, apellidos, género y contraseña. La CURP queda pendiente. Guarda el hash de contraseña y el vínculo a la escuela en una transacción. La cuenta inicial permite iniciar sesión sin SMTP. El registro público también funciona sin SMTP. Las confirmaciones pendientes del flujo anterior siguen utilizando su código y SMTP.
+
+## Actualizaciones desde el panel administrativo
+
+Instala el actualizador una vez desde la EC2. El clon debe pertenecer a `ec2-user` y usar `main` y el remoto de Campus en GitHub. PHP-FPM puede invocar dos operaciones fijas como ese usuario. La contraseña del Campus se comprueba en PHP y queda fuera del comando.
+
+```bash
+cd /var/www/campusvidaplena &&
+git pull --ff-only origin main &&
+sudo install -d -m 0755 /usr/local/libexec &&
+sudo install -o root -g root -m 0755 deploy/campus-update /usr/local/libexec/campus-update &&
+sudo visudo -cf deploy/campus-update.sudoers &&
+sudo install -o root -g root -m 0440 deploy/campus-update.sudoers /etc/sudoers.d/campus-update &&
+sudo -u campusphp /usr/bin/sudo -n -u ec2-user -- /usr/local/libexec/campus-update check
+```
+
+En el panel, abre **Actualizaciones**, pulsa **Buscar actualizaciones** y compara la revisión instalada con `main`. Si aparece una actualización disponible, confirma con tu contraseña del Campus. Se aplica un avance rápido. El panel informa cuando hay cambios locales, historiales divergentes o cambios en SQL, Composer o la configuración instalada que requieren intervención en la EC2. El archivo de conexión sigue en `/etc/campusvidaplena`.

@@ -1,0 +1,108 @@
+.campus-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  width: min(100% - 2rem, 74rem);
+  margin: 1.5rem auto;
+}
+
+.campus-admin-layout > .portal-content {
+  width: 100%;
+  margin: 0;
+}
+
+.campus-admin-sidebar,
+.campus-admin-mobile summary {
+  background: #fff;
+  border: 1px solid #d5e0e8;
+  border-radius: .75rem;
+}
+
+.campus-admin-sidebar {
+  padding: .5rem;
+}
+
+.campus-admin-links {
+  display: grid;
+  gap: .15rem;
+}
+
+.campus-admin-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .35rem .75rem;
+  border-radius: .4rem;
+  color: #183955;
+  text-decoration: none;
+}
+
+.campus-admin-links a:hover,
+.campus-admin-links a:focus-visible {
+  background: #eaf2f8;
+  text-decoration: underline;
+}
+
+.campus-admin-links a[aria-current="page"] {
+  background: #173c60;
+  color: #fff;
+  font-weight: 650;
+}
+
+.campus-admin-mobile {
+  display: none;
+}
+
+.campus-update-versions {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .35rem .85rem;
+}
+
+.campus-update-versions dd {
+  margin: 0;
+}
+
+.campus-update-confirm {
+  padding-top: 1rem;
+  border-top: 1px solid #d5e0e8;
+  max-width: 28rem;
+}
+
+@media (max-width: 700px) {
+  .campus-admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    margin-block: .75rem 1.5rem;
+  }
+
+  .campus-admin-sidebar {
+    display: none;
+  }
+
+  .campus-admin-mobile {
+    display: block;
+    position: relative;
+  }
+
+  .campus-admin-mobile summary {
+    min-height: 2.75rem;
+    padding: .55rem .8rem;
+    cursor: pointer;
+    font-weight: 650;
+  }
+
+  .campus-admin-mobile .campus-admin-links {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + .25rem);
+    left: 0;
+    width: min(18rem, 100%);
+    padding: .4rem;
+    background: #fff;
+    border: 1px solid #d5e0e8;
+    border-radius: .75rem;
+    box-shadow: 0 .5rem 1.25rem #18395525;
+  }
+}

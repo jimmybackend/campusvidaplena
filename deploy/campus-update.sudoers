@@ -1,0 +1,1 @@
+campusphp ALL=(ec2-user) NOPASSWD: /usr/local/libexec/campus-update check, /usr/local/libexec/campus-update apply
