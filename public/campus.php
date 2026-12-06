@@ -109,7 +109,7 @@ try {
         error_log('Campus: ' . $exception::class . ' (código ' . $exception->getCode() . ')');
     }
     http_response_code($status);
-    if ($json) {
+    if ($json && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate') {
         campusJson(['error' => $message]);
     }
     if (in_array($view, ['confirmar', 'reenviar'], true)) {
