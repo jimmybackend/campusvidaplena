@@ -218,7 +218,6 @@ function campusEducationScreen(
               <tr>
                 <td>
                   <strong><?= campusEscape($name) ?></strong>
-                  <?php if ($section === 'materias') { ?><p>ID <?= (int) $row['id'] ?></p><?php } ?>
                   <p><?= campusEscape(implode(' · ', $details)) ?></p>
                   <?php if ($section === 'biblioteca' && campusEducationHttpUrl($row['link'])) { ?>
                     <p><a href="<?= campusEscape($row['link']) ?>" target="_blank" rel="noopener noreferrer">Abrir recurso</a></p>
