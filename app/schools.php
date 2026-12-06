@@ -87,18 +87,49 @@ function campusSaveSchool(?int $id, array $form): void
     }
 }
 
-function campusSchoolsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false): void
+function campusSchoolsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false, bool $showForm = false): void
 {
     $schools = campusQuery(
         'SELECT id, name, school_type, school_status FROM Schools ORDER BY name, id'
     )->fetchAll(PDO::FETCH_ASSOC);
     $defaultSchool = campusSchool();
 
-    campusScreen('Escuelas', static function () use ($id, $form, $notice, $error, $schools, $defaultSchool): void {
+    campusScreen('Escuelas', static function () use ($id, $form, $notice, $error, $showForm, $schools, $defaultSchool): void {
         ?>
+  <p class="portal-notice campus-catalog-alert" data-catalog-alert role="status" hidden></p>
+  <div data-catalog-content data-catalog-url="<?= campusEscape(CAMPUS_SCHOOLS_URL) ?>">
   <?php if ($notice !== '') { ?>
     <p class="portal-notice campus-update-notice--<?= $error ? 'error' : 'success' ?>" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p>
   <?php } ?>
+  <div data-catalog-list>
+  <h2>Escuelas registradas</h2>
+  <?php if ($schools === []) { ?>
+    <p>Todavía no hay escuelas registradas.</p>
+  <?php } else { ?>
+    <table class="portal-table campus-catalog-table">
+      <thead><tr><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+    <?php foreach ($schools as $school) {
+        $schoolId = (int) $school['id'];
+        ?>
+      <tr>
+        <td>
+          <strong><?= campusEscape($school['name']) ?></strong>
+          <p><?= campusEscape(implode(' · ', array_filter([
+              'ID ' . $schoolId, $school['school_type'], $school['school_status'],
+              $schoolId === $defaultSchool ? 'Registro público' : '',
+          ]))) ?></p>
+        </td>
+        <td><?php campusCatalogActions(CAMPUS_SCHOOLS_URL, 'formulario-escuela', 'guardar-escuela', 'school_id', $schoolId, $school['name'], $school['school_status'] === 'Activo' && $schoolId !== $defaultSchool); ?></td>
+      </tr>
+    <?php } ?>
+      </tbody>
+    </table>
+  <?php } ?>
+    <p><a class="campus-catalog-add" data-catalog-link href="<?= campusEscape(CAMPUS_SCHOOLS_URL . '&nuevo=1#formulario-escuela') ?>">Agregar</a></p>
+  </div>
+    <?php if ($showForm) { ?>
+    <section data-catalog-editor>
   <h2 id="formulario-escuela"><?= $id === null ? 'Agregar escuela' : 'Editar escuela' ?></h2>
   <form class="portal-form campus-catalog-form" method="post" action="campus.php?vista=guardar-escuela">
     <?php campusCsrfField(); ?>
@@ -129,31 +160,12 @@ function campusSchoolsScreen(array $admin, ?int $id, array $form, string $notice
     <?php } ?>
     <div class="campus-catalog-form-actions">
       <button type="submit"><?= $id === null ? 'Agregar escuela' : 'Guardar cambios' ?></button>
-      <?php if ($id !== null) { ?><a href="<?= campusEscape(CAMPUS_SCHOOLS_URL) ?>">Cancelar</a><?php } ?>
+      <a data-catalog-link href="<?= campusEscape(CAMPUS_SCHOOLS_URL) ?>">Cancelar</a>
     </div>
   </form>
-  <h2>Escuelas registradas</h2>
-  <?php if ($schools === []) { ?>
-    <p>Todavía no hay escuelas registradas.</p>
-  <?php } else { ?>
-    <ul class="campus-catalog-list">
-    <?php foreach ($schools as $school) {
-        $schoolId = (int) $school['id'];
-        ?>
-      <li>
-        <div>
-          <strong><?= campusEscape($school['name']) ?></strong>
-          <p><?= campusEscape(implode(' · ', array_filter([
-              'ID ' . $schoolId, $school['school_type'], $school['school_status'],
-              $schoolId === $defaultSchool ? 'Registro público' : '',
-          ]))) ?></p>
-        </div>
-        <a href="<?= campusEscape(CAMPUS_SCHOOLS_URL . '&id=' . $schoolId . '#formulario-escuela') ?>"
-          aria-label="Editar <?= campusEscape($school['name']) ?>">Editar</a>
-      </li>
+    </section>
     <?php } ?>
-    </ul>
-  <?php } ?>
+  </div>
         <?php
     }, $admin, 'escuelas');
 }
