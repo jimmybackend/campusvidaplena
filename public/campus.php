@@ -34,6 +34,84 @@ function campusSessionUser(): ?array
     return isset($_SESSION['user_id']) ? campusFindUser('id', (int) $_SESSION['user_id']) : null;
 }
 
+function campusSaveCatalog(string $view): never
+{
+    $school = $view === 'guardar-escuela';
+    $idKey = $school ? 'school_id' : 'program_id';
+    $url = $school ? CAMPUS_SCHOOLS_URL : CAMPUS_PROGRAMS_URL;
+    $title = $school ? 'Escuelas' : 'Carreras';
+    $user = campusSessionUser();
+    if ($user === null) {
+        http_response_code(403);
+        campusScreen($title, static function (): void {
+            ?>
+  <p role="alert">Tu sesión terminó. Inicia sesión de nuevo antes de guardar.</p>
+  <a href="./#acceso">Iniciar sesión</a>
+            <?php
+        });
+        exit;
+    }
+    $admin = campusRequireAdmin($user);
+    $_SESSION['seen'] = time();
+
+    $id = null;
+    if (array_key_exists($idKey, $_POST)) {
+        $id = $school ? campusSchoolRecordId($_POST[$idKey]) : campusProgramId($_POST[$idKey]);
+    }
+    $fields = $school ? array_keys(CAMPUS_SCHOOL_FIELDS) : array_merge(
+        array_keys(CAMPUS_PROGRAM_FIELDS),
+        ['description', 'education_level', 'program_status', 'school_id']
+    );
+    $form = [];
+    foreach ($fields as $field) {
+        $form[$field] = campusPost($field);
+    }
+
+    try {
+        if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
+            throw new CampusError('El formulario anterior caducó. Revisa los datos y vuelve a pulsar Guardar.', 403);
+        }
+        if ($school) {
+            campusSaveSchool($id, $form);
+        } else {
+            campusSaveProgram($id, $form);
+        }
+        $notice = $school ? 'school_notice' : 'program_notice';
+        $_SESSION[$notice] = $id === null ? ($school ? 'Escuela registrada.' : 'Carrera registrada.') : 'Cambios guardados.';
+        campusRedirect($url);
+    } catch (CampusError $exception) {
+        $message = $exception->getMessage();
+        http_response_code($exception->getCode() ?: 422);
+    } catch (PDOException $exception) {
+        $databaseCode = (int) ($exception->errorInfo[1] ?? 0);
+        error_log('Campus catálogo ' . $view . ': SQLSTATE ' . $exception->getCode() . ', MariaDB ' . $databaseCode);
+        $message = match ($databaseCode) {
+            1044, 1142, 1143 => 'La base de datos rechazó el guardado por falta de permisos de escritura.',
+            1054, 1146 => 'La base de datos necesita la actualización de este módulo antes de guardar.',
+            1205, 1213 => 'Otra operación bloqueó el guardado. Vuelve a intentarlo.',
+            default => 'La base de datos no confirmó el guardado. Revisa el registro antes de volver a intentarlo.',
+        };
+        http_response_code(503);
+    }
+
+    try {
+        if ($school) {
+            campusSchoolsScreen($admin, $id, $form, $message, true);
+        } else {
+            campusProgramsScreen($admin, $id, $form, $message, true);
+        }
+    } catch (PDOException | CampusError $exception) {
+        error_log('Campus catálogo ' . $view . ' al cargar el formulario: ' . $exception::class . ' ' . $exception->getCode());
+        campusScreen($title, static function () use ($message, $url): void {
+            ?>
+  <p role="alert"><?= campusEscape($message) ?></p>
+  <a href="<?= campusEscape($url) ?>">Volver al catálogo</a>
+            <?php
+        }, $admin, $school ? 'escuelas' : 'carreras');
+    }
+    exit;
+}
+
 try {
     if ($method === 'GET' && $view === 'estado') {
         campusStatusScreen();
@@ -44,6 +122,9 @@ try {
         campusJson(['csrf' => $_SESSION['csrf'], 'signedIn' => isset($_SESSION['user_id'])]);
     }
     if ($method === 'POST') {
+        if (in_array($view, ['guardar-escuela', 'guardar-carrera'], true)) {
+            campusSaveCatalog($view);
+        }
         if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
             throw new CampusError('La sesión del formulario caducó. Actualiza la página y vuelve a intentarlo.', 403);
         }
@@ -77,38 +158,6 @@ try {
                     $_SESSION['update_notice'] = $error->getMessage();
                 }
                 campusRedirect('campus.php?vista=actualizaciones');
-            case 'guardar-escuela':
-                $admin = campusRequireAdmin(campusSessionUser());
-                $id = array_key_exists('school_id', $_POST) ? campusSchoolRecordId($_POST['school_id']) : null;
-                $form = [];
-                foreach (array_keys(CAMPUS_SCHOOL_FIELDS) as $field) {
-                    $form[$field] = campusPost($field);
-                }
-                try {
-                    campusSaveSchool($id, $form);
-                } catch (CampusError $error) {
-                    http_response_code($error->getCode() ?: 422);
-                    campusSchoolsScreen($admin, $id, $form, $error->getMessage(), true);
-                    exit;
-                }
-                $_SESSION['school_notice'] = $id === null ? 'Escuela registrada.' : 'Cambios guardados.';
-                campusRedirect(CAMPUS_SCHOOLS_URL);
-            case 'guardar-carrera':
-                $admin = campusRequireAdmin(campusSessionUser());
-                $id = array_key_exists('program_id', $_POST) ? campusProgramId($_POST['program_id']) : null;
-                $form = [];
-                foreach (array_merge(array_keys(CAMPUS_PROGRAM_FIELDS), ['description', 'education_level', 'program_status', 'school_id']) as $field) {
-                    $form[$field] = campusPost($field);
-                }
-                try {
-                    campusSaveProgram($id, $form);
-                } catch (CampusError $error) {
-                    http_response_code($error->getCode() ?: 422);
-                    campusProgramsScreen($admin, $id, $form, $error->getMessage(), true);
-                    exit;
-                }
-                $_SESSION['program_notice'] = $id === null ? 'Carrera registrada.' : 'Cambios guardados.';
-                campusRedirect(CAMPUS_PROGRAMS_URL);
             case 'aprobar-verificacion':
                 $admin = campusRequireReviewAdmin(campusSessionUser());
                 campusApproveReview((int) $admin['id']);
