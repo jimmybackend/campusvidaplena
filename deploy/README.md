@@ -152,3 +152,36 @@ Abre [Estado del acceso](https://campusvidaplena.com.mx/campus.php?vista=estado)
 | MySQL indica «Sin conexión» | El DSN, las credenciales de MySQL, la CA y la autorización de la IP de la EC2 en el proveedor. |
 | MySQL conecta y la lectura indica «No disponible» | Que la base EDU tenga la tabla de usuarios y la migración `database/campus-auth.sql`, y que la cuenta de MySQL pueda leer ambas tablas. |
 | Las tres comprobaciones están disponibles | La conexión y la lectura funcionan. Si persiste un error al iniciar sesión, revisa los permisos de escritura de la tabla de límites y la cuenta de EDU. |
+
+## Base local nueva en la EC2
+
+La EC2 ya cuenta con MariaDB 10.11. Usa el servidor existente por socket.
+
+Con el usuario de sistema `campusphp` del pool creado, prepara la base local desde la raíz del repositorio. El tercer archivo usa la autenticación por socket de MariaDB y otorga privilegios solo a las tablas que necesita el portal.
+
+```bash
+sudo mysql --protocol=socket < database/campus-local.sql &&
+sudo mysql --protocol=socket vidaplena < database/campus-auth.sql &&
+sudo mysql --protocol=socket < database/campus-local-grants.sql &&
+sudo mysql --protocol=socket -NBe "SELECT @@socket; SELECT id, name, school_status FROM vidaplena.Schools WHERE id = 1000;"
+```
+
+La base inicial se obtiene del esquema EDU y lleva la ficha de Campus con el ID 1000. Las cuentas y datos académicos de HostGator requieren una importación aparte si los quieres conservar en la EC2.
+
+En `/etc/campusvidaplena/dbcvp.php` usa estas claves para la opción MariaDB por socket. Sustituye la ruta de ejemplo por la que devolvió `SELECT @@socket` y verifica que la fila 1000 corresponde al Campus activo. Conserva los ajustes SMTP existentes.
+
+```php
+'db_dsn' => 'mysql:unix_socket=/var/lib/mysql/mysql.sock;dbname=vidaplena;charset=utf8mb4',
+'db_user' => 'campusphp',
+'db_password' => '',
+'db_ca' => null,
+'school_id' => 1000,
+```
+
+Crea el primer administrador con la identidad del pool, desde una sesión SSH interactiva.
+
+```bash
+sudo -u campusphp php scripts/crear-admin-local.php
+```
+
+El comando pide correo, nombre, apellidos, CURP, género y contraseña. Guarda el hash de contraseña y el vínculo a la escuela en una transacción. La cuenta inicial permite iniciar sesión sin SMTP. El registro público y las invitaciones por el formulario requieren SMTP para enviar códigos.
