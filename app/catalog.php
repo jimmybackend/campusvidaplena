@@ -40,8 +40,12 @@ function campusDeactivateCatalogRecord(string $section, ?int $id, string $confir
         'ciclos' => ['Cycles', 'cycle_status'],
         'salones' => ['Classrooms', 'status'],
         'programas' => ['ProgramsOfStudy', 'status'],
+        'academias' => ['Academies', 'status'],
+        'materias' => ['CourseSubjects', 'status'],
+        'biblioteca' => ['LinksLibrary', 'status'],
     };
-    $count = campusQuery("UPDATE $table SET $column = 'Inactivo' WHERE id = ? AND $column = 'Activo'", [$id])->rowCount();
+    $eligible = $section === 'biblioteca' ? "('Activo', 'Pendiente')" : "('Activo')";
+    $count = campusQuery("UPDATE $table SET $column = 'Inactivo' WHERE id = ? AND $column IN $eligible", [$id])->rowCount();
     if ($count !== 1) {
         throw new CampusError('El registro ya está inactivo o dejó de estar disponible.', 409);
     }
