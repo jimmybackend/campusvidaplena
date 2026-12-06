@@ -87,8 +87,8 @@ function campusRegister(): void
     if (!in_array($gender, ['Masculino', 'Femenino', 'Otro'], true)) {
         throw new CampusError('Selecciona tu género.');
     }
-    if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 12 || strlen($password) > 72 || str_contains($password, "\0")) {
-        throw new CampusError('Usa al menos 12 caracteres. La contraseña admite hasta 72 bytes.');
+    if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 9 || strlen($password) > 72 || str_contains($password, "\0")) {
+        throw new CampusError('Usa al menos 9 caracteres. La contraseña admite hasta 72 bytes.');
     }
     campusSignIn(campusCreateAccount([
         'firstname' => $first, 'lastname' => $last, 'gender' => $gender,
