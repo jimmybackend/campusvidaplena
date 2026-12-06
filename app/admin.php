@@ -52,14 +52,18 @@ function campusAdminLinks(string $active): void
     ?>
     <nav class="campus-admin-links" aria-label="Administración de Campus">
       <?php campusAdminLink('panel', 'Tablero principal', 'campus.php?vista=panel', $active); ?>
-      <?php foreach (CAMPUS_ADMIN_MODULES as $heading => $items) { ?>
+      <?php foreach (CAMPUS_ADMIN_MODULES as $heading => $items) {
+          if (in_array($heading, ['Marketing', 'Extras'], true)) {
+              continue;
+          }
+          if ($heading === 'Aplicaciones') {
+              unset($items['calendario'], $items['correo'], $items['archivos']);
+          }
+      ?>
       <section>
-        <h2><?= campusEscape($heading) ?></h2>
+        <?php if ($heading !== 'Aplicaciones') { ?><h2><?= campusEscape($heading) ?></h2><?php } ?>
         <?php foreach ($items as $id => $label) {
             campusAdminLink($id, $label, 'campus.php?vista=modulo&seccion=' . $id, $active);
-        } ?>
-        <?php if ($heading === 'Aplicaciones') {
-            campusAdminLink('notificaciones', 'Notificaciones', 'campus.php?vista=notificaciones', $active);
         } ?>
         <?php if ($heading === 'Soporte y asistencia') {
             campusAdminLink('perfil', 'Perfil de usuario', 'campus.php?vista=perfil', $active);
