@@ -1,0 +1,12 @@
+-- MariaDB: ejecuta como administrador local tras cargar ambos esquemas.
+CREATE USER IF NOT EXISTS 'campusphp'@'localhost' IDENTIFIED VIA unix_socket;
+GRANT SELECT, INSERT ON vidaplena.Users TO 'campusphp'@'localhost';
+GRANT SELECT, INSERT ON vidaplena.UserSchools TO 'campusphp'@'localhost';
+GRANT SELECT ON vidaplena.Schools TO 'campusphp'@'localhost';
+GRANT SELECT ON vidaplena.Programs TO 'campusphp'@'localhost';
+GRANT SELECT ON vidaplena.Classrooms TO 'campusphp'@'localhost';
+GRANT SELECT ON vidaplena.CourseSubjects TO 'campusphp'@'localhost';
+GRANT SELECT ON vidaplena.AssignStudentsToClassroom TO 'campusphp'@'localhost';
+GRANT SELECT ON vidaplena.AssignSubjectToTeachers TO 'campusphp'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON vidaplena.CampusAuthInvitations TO 'campusphp'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON vidaplena.CampusAuthRateLimits TO 'campusphp'@'localhost';
