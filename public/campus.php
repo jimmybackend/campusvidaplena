@@ -60,6 +60,7 @@ try {
                 $admin = campusRequireUpdateAdmin(campusSessionUser());
                 $apply = $view === 'aplicar-actualizacion';
                 if ($apply && ($_SESSION['update_result']['state'] ?? null) !== 'available') {
+                    $_SESSION['update_notice'] = 'Busca actualizaciones antes de aplicar una versión.';
                     campusRedirect('campus.php?vista=actualizaciones');
                 }
                 try {
@@ -69,6 +70,7 @@ try {
                         campusRateLimit('consultar-actualizacion', (string) $admin['id'], 12, 900);
                     }
                     $_SESSION['update_result'] = campusRunUpdate($apply);
+                    $_SESSION['update_feedback'] = true;
                 } catch (CampusError $error) {
                     $_SESSION['update_notice'] = $error->getMessage();
                 }
@@ -105,8 +107,9 @@ try {
         $admin = campusRequireUpdateAdmin(campusSessionUser());
         $_SESSION['seen'] = time();
         $notice = $_SESSION['update_notice'] ?? '';
-        unset($_SESSION['update_notice']);
-        campusUpdatesScreen($_SESSION['update_result'] ?? null, $notice, $admin);
+        $feedback = $_SESSION['update_feedback'] ?? false;
+        unset($_SESSION['update_notice'], $_SESSION['update_feedback']);
+        campusUpdatesScreen($_SESSION['update_result'] ?? null, $notice, $admin, $feedback);
         exit;
     }
     if ($method === 'GET' && $view === 'verificaciones') {
