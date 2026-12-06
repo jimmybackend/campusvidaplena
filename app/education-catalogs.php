@@ -74,10 +74,14 @@ function campusEducationRecords(string $section, ?int $id = null): array
             'LEFT JOIN Academies a ON a.id = r.academy_id LEFT JOIN Programs p ON p.id = r.program_id LEFT JOIN Schools s ON s.id = p.school_id'],
         'biblioteca' => ['s.name', 'LEFT JOIN Schools s ON s.id = r.school_id'],
     };
-    $order = $section === 'biblioteca' ? 'document_name' : 'name';
+    $order = match ($section) {
+        'materias' => 'r.id',
+        'biblioteca' => 'r.document_name, r.id',
+        'academias' => 'r.name, r.id',
+    };
     $sql = "SELECT r.id, $columns, $context AS context_label FROM $table r $joins";
     if ($id === null) {
-        return campusQuery("$sql ORDER BY r.$order, r.id")->fetchAll(PDO::FETCH_ASSOC);
+        return campusQuery("$sql ORDER BY $order")->fetchAll(PDO::FETCH_ASSOC);
     }
     $row = campusQuery("$sql WHERE r.id = ?", [$id])->fetch(PDO::FETCH_ASSOC);
     if ($row === false) {
@@ -214,6 +218,7 @@ function campusEducationScreen(
               <tr>
                 <td>
                   <strong><?= campusEscape($name) ?></strong>
+                  <?php if ($section === 'materias') { ?><p>ID <?= (int) $row['id'] ?></p><?php } ?>
                   <p><?= campusEscape(implode(' · ', $details)) ?></p>
                   <?php if ($section === 'biblioteca' && campusEducationHttpUrl($row['link'])) { ?>
                     <p><a href="<?= campusEscape($row['link']) ?>" target="_blank" rel="noopener noreferrer">Abrir recurso</a></p>
