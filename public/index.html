@@ -48,16 +48,11 @@
       <div><label for="register-first">Nombre(s)</label><input id="register-first" name="firstname" autocomplete="given-name" maxlength="120" required autofocus></div>
       <div><label for="register-last">Apellidos</label><input id="register-last" name="lastname" autocomplete="family-name" maxlength="120" required></div>
     </div>
-    <div class="portal-form-row">
-      <div><label for="register-curp">CURP</label><input id="register-curp" name="curp" pattern="[A-Za-z0-9]{18}" maxlength="18" autocapitalize="characters" required></div>
-      <div>
-        <label for="register-gender">Género</label>
-        <select id="register-gender" name="gender" required>
-          <option value="">Selecciona</option>
-          <option>Femenino</option><option>Masculino</option><option>Otro</option>
-        </select>
-      </div>
-    </div>
+    <label for="register-gender">Género</label>
+    <select id="register-gender" name="gender" required>
+      <option value="">Selecciona</option>
+      <option>Femenino</option><option>Masculino</option><option>Otro</option>
+    </select>
     <label for="register-email">Correo electrónico</label>
     <input id="register-email" type="email" name="email" autocomplete="username" maxlength="254" required>
     <label for="register-password">Contraseña</label>

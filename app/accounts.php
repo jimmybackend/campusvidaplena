@@ -76,7 +76,6 @@ function campusRegister(): void
     $email = campusEmail(campusPost('email'));
     $first = trim(campusPost('firstname'));
     $last = trim(campusPost('lastname'));
-    $curp = strtoupper(trim(campusPost('curp')));
     $gender = campusPost('gender');
     $role = campusPost('role');
     $password = campusPost('password');
@@ -85,8 +84,8 @@ function campusRegister(): void
         || !preg_match('/^[^\p{Cc}\p{Cs}\x{10000}-\x{10FFFF}]{1,120}$/u', $last)) {
         throw new CampusError('Escribe tu nombre y apellidos con hasta 120 caracteres en cada campo.');
     }
-    if (!preg_match('/^[A-Z0-9]{18}$/D', $curp) || !in_array($gender, ['Masculino', 'Femenino', 'Otro'], true)) {
-        throw new CampusError('Completa tu CURP de 18 caracteres y selecciona tu género.');
+    if (!in_array($gender, ['Masculino', 'Femenino', 'Otro'], true)) {
+        throw new CampusError('Selecciona tu género.');
     }
     if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 12 || strlen($password) > 72 || str_contains($password, "\0")) {
         throw new CampusError('Usa al menos 12 caracteres. La contraseña admite hasta 72 bytes.');
@@ -113,7 +112,7 @@ function campusRegister(): void
         throw new RuntimeException('La escuela configurada no está activa.');
     }
     $pending = [
-        'firstname' => $first, 'lastname' => $last, 'curp' => $curp, 'gender' => $gender,
+        'firstname' => $first, 'lastname' => $last, 'gender' => $gender,
         'email' => $email, 'role' => $role, 'invitation' => $invitation,
         'password' => password_hash($password, PASSWORD_DEFAULT),
         'until' => time() + 3600,
@@ -210,8 +209,8 @@ function campusVerify(): void
         }
         campusQuery(
             "INSERT INTO Users (firstname, lastname, curp, gender, email, password, role, chat, userstatus)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'Activo')",
-            [$pending['firstname'], $pending['lastname'], $pending['curp'], $pending['gender'],
+             VALUES (?, ?, '', ?, ?, ?, ?, 0, 'Activo')",
+            [$pending['firstname'], $pending['lastname'], $pending['gender'],
              $pending['email'], $pending['password'], $pending['role']]
         );
         $id = (int) $db->lastInsertId();

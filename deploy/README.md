@@ -184,4 +184,4 @@ Crea el primer administrador con la identidad del pool, desde una sesión SSH in
 sudo -u campusphp php scripts/crear-admin-local.php
 ```
 
-El comando pide correo, nombre, apellidos, CURP, género y contraseña. Guarda el hash de contraseña y el vínculo a la escuela en una transacción. La cuenta inicial permite iniciar sesión sin SMTP. El registro público y las invitaciones por el formulario requieren SMTP para enviar códigos.
+El comando pide correo, nombre, apellidos, género y contraseña. La CURP queda pendiente. Guarda el hash de contraseña y el vínculo a la escuela en una transacción. La cuenta inicial permite iniciar sesión sin SMTP. El registro público y las invitaciones por el formulario requieren SMTP para enviar códigos.
