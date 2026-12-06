@@ -98,7 +98,7 @@ function campusSaveClassroom(?int $id, array $form): void
     }
 }
 
-function campusClassroomsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false): void
+function campusClassroomsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false, bool $showForm = false): void
 {
     $rooms = campusQuery(
         'SELECT r.id, r.grade, r.group_abc, r.shift, r.location, r.status, c.cycle, p.name AS program, s.name AS school
@@ -114,18 +114,47 @@ function campusClassroomsScreen(array $admin, ?int $id, array $form, string $not
             [$assigned]
         )->fetch(PDO::FETCH_ASSOC) ?: ['cycle' => 'Ciclo #' . $assigned]
     );
-    $cycles = $assigned === null ? campusQuery(
+    $cycles = $showForm && $assigned === null ? campusQuery(
         "SELECT c.id, c.cycle, p.name AS program, s.name AS school FROM Cycles c
          JOIN Programs p ON p.id = c.program_id AND p.program_status = 'Activo'
          JOIN Schools s ON s.id = p.school_id AND s.school_status = 'Activo'
          WHERE c.cycle_status = 'Activo' ORDER BY s.name, p.name, c.cycle, c.id"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
 
-    campusScreen('Salones', static function () use ($id, $form, $notice, $error, $rooms, $assigned, $cycleLabel, $cycles): void {
+    campusScreen('Salones', static function () use ($id, $form, $notice, $error, $showForm, $rooms, $assigned, $cycleLabel, $cycles): void {
         ?>
+  <p class="portal-notice campus-catalog-alert" data-catalog-alert role="status" hidden></p>
+  <div data-catalog-content data-catalog-url="<?= campusEscape(CAMPUS_CLASSROOMS_URL) ?>">
   <?php if ($notice !== '') { ?>
     <p class="portal-notice campus-update-notice--<?= $error ? 'error' : 'success' ?>" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p>
   <?php } ?>
+  <div data-catalog-list>
+  <h2>Salones registrados</h2>
+  <?php if ($rooms === []) { ?>
+    <p>Todavía no hay salones registrados.</p>
+  <?php } else { ?>
+    <table class="portal-table campus-catalog-table">
+      <thead><tr><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+    <?php foreach ($rooms as $room) {
+        $name = $room['grade'] . ' ' . $room['group_abc'];
+        ?>
+      <tr>
+        <td>
+          <strong><?= campusEscape($name) ?></strong>
+          <p><?= campusEscape(implode(' · ', [$room['shift'], $room['location'], $room['status']])) ?></p>
+          <p><?= campusEscape(campusClassroomCycleLabel($room)) ?></p>
+        </td>
+        <td><?php campusCatalogActions(CAMPUS_CLASSROOMS_URL, 'formulario-salon', 'guardar-salon', 'classroom_id', (int) $room['id'], $name, $room['status'] === 'Activo'); ?></td>
+      </tr>
+    <?php } ?>
+      </tbody>
+    </table>
+  <?php } ?>
+    <p><a class="campus-catalog-add" data-catalog-link href="<?= campusEscape(CAMPUS_CLASSROOMS_URL . '&nuevo=1#formulario-salon') ?>">Agregar</a></p>
+  </div>
+    <?php if ($showForm) { ?>
+    <section data-catalog-editor>
   <h2 id="formulario-salon"><?= $id === null ? 'Agregar salón' : 'Editar salón' ?></h2>
   <?php if ($assigned === null && $cycles === []) { ?>
     <p>Registra o reactiva un ciclo para poder asignarle un salón.</p>
@@ -172,30 +201,13 @@ function campusClassroomsScreen(array $admin, ?int $id, array $form, string $not
       </div>
       <div class="campus-catalog-form-actions">
         <button type="submit"><?= $id === null ? 'Agregar salón' : 'Guardar cambios' ?></button>
-        <?php if ($id !== null) { ?><a href="<?= campusEscape(CAMPUS_CLASSROOMS_URL) ?>">Cancelar</a><?php } ?>
+        <a data-catalog-link href="<?= campusEscape(CAMPUS_CLASSROOMS_URL) ?>">Cancelar</a>
       </div>
     </form>
   <?php } ?>
-  <h2>Salones registrados</h2>
-  <?php if ($rooms === []) { ?>
-    <p>Todavía no hay salones registrados.</p>
-  <?php } else { ?>
-    <ul class="campus-catalog-list">
-    <?php foreach ($rooms as $room) {
-        $name = $room['grade'] . ' ' . $room['group_abc'];
-        ?>
-      <li>
-        <div>
-          <strong><?= campusEscape($name) ?></strong>
-          <p><?= campusEscape(implode(' · ', [$room['shift'], $room['location'], $room['status']])) ?></p>
-          <p><?= campusEscape(campusClassroomCycleLabel($room)) ?></p>
-        </div>
-        <a href="<?= campusEscape(CAMPUS_CLASSROOMS_URL . '&id=' . (int) $room['id'] . '#formulario-salon') ?>"
-          aria-label="Editar salón <?= campusEscape($name) ?>">Editar</a>
-      </li>
+    </section>
     <?php } ?>
-    </ul>
-  <?php } ?>
+  </div>
         <?php
     }, $admin, 'salones');
 }
