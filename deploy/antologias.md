@@ -12,3 +12,7 @@ La edición v2 no incorpora cuestionarios ni pautas de respuesta. Si hay registr
 El importador verifica el hash exacto del archivo, interpreta solo las filas de datos y utiliza PDO con parámetros. No ejecuta las sentencias SQL recibidas. La importación requiere sesión de Administración, CSRF, escuela 1000, materia 1 y coincidencia de programa. Los IDs, objetivos y demás campos existentes se conservan. La marca de edición en description evita reimportar las filas marcadas. No quitar esa marca. Los materiales son HTML, no PDF alojados para descarga. La vista administrativa muestra HTML restringido sin atributos ejecutables.
 
 La carpeta de paquetes está fuera del directorio public y del checkout para evitar descargas públicas y cambios no versionados que bloqueen la actualización del Campus.
+
+## Carga y progreso
+
+Los límites anteriores de 32 KB rechazaban el archivo antes de PHP. Instala los archivos de despliegue actualizados en la EC2 y valida Nginx y PHP-FPM antes de recargar ambos servicios. La interfaz muestra cada INSERT y UPDATE ejecutado, así como la confirmación final de MySQL; las filas procesadas antes del COMMIT todavía pueden revertirse. Si se pierde la conexión, recarga el contenido para verificar el resultado. No se cambia la conexión local PDO ni se ejecuta SQL arbitrario.

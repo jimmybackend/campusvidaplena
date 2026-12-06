@@ -180,6 +180,25 @@ try {
                 campusRequireAdmin(campusSessionUser());
                 $_SESSION['seen'] = time();
                 $course = campusEducationId($_POST['course_id'] ?? null);
+                if (($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/x-ndjson') {
+                    session_write_close();
+                    header('Content-Type: application/x-ndjson; charset=UTF-8');
+                    header('X-Accel-Buffering: no');
+                    ini_set('zlib.output_compression', '0');
+                    while (ob_get_level() > 0) { ob_end_clean(); }
+                    $emit = static function (array $event): void {
+                        echo json_encode($event, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . "\n";
+                        flush();
+                    };
+                    try {
+                        $message = campusImportAnthology($course, $emit);
+                        $emit(['phase'=>'done','message'=>$message]);
+                    } catch (Throwable $error) {
+                        error_log('Campus importación: ' . $error::class . ' ' . $error->getCode());
+                        $emit(['phase'=>'error','message'=>$error instanceof CampusError ? $error->getMessage() : 'No se confirmó la importación. Revisa los permisos y consulta el contenido antes de reintentar.']);
+                    }
+                    exit;
+                }
                 try {
                     $_SESSION['content_notice'] = campusImportAnthology($course);
                 } catch (CampusError $error) {

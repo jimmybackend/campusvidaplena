@@ -35,7 +35,7 @@ function campusAnthologyRows(string $path): array
     return $rows;
 }
 
-function campusImportAnthology(int $course): string
+function campusImportAnthology(int $course, ?callable $progress = null): string
 {
     if ($course !== 1 || campusSchool() !== 1000) {
         throw new CampusError('La antología no pertenece a esta materia o escuela.', 403);
@@ -49,6 +49,7 @@ function campusImportAnthology(int $course): string
         $path = $file['tmp_name'];
     }
     $rows = campusAnthologyRows($path);
+    $progress?->__invoke(['phase'=>'validated','total'=>count($rows),'message'=>'Archivo autorizado: 50 contenidos.']);
     $db = campusDb();
     $lock = 'vidaplena.CourseContents.curso.1';
     if ((int) campusQuery('SELECT GET_LOCK(?, 10)', [$lock])->fetchColumn() !== 1) {
@@ -65,6 +66,7 @@ function campusImportAnthology(int $course): string
         }
         // Validate all target keys before making any changes.
         $changes = [];
+        $skipped = 0;
         foreach ($rows as $row) {
             $matches = campusQuery('SELECT id,name,description FROM CourseContents WHERE course_id=? AND stage=? AND topic_type=? AND CAST(`indexes` AS DECIMAL(7,2))=? FOR UPDATE', [$course,$row['stage'],$row['type'],$row['index']])->fetchAll(PDO::FETCH_ASSOC);
             if (count($matches)>1 || ($row['base'] && count($matches)!==1) || ($matches!==[] && $matches[0]['name']!==$row['name'])) {
@@ -72,6 +74,7 @@ function campusImportAnthology(int $course): string
             }
             if ($matches !== []) {
                 if (str_contains((string)$matches[0]['description'], CAMPUS_ANTHOLOGY_MARK)) {
+                    ++$skipped;
                     continue;
                 }
                 if (!$row['base']) {
@@ -83,6 +86,7 @@ function campusImportAnthology(int $course): string
             }
         }
         $updated=0; $inserted=0;
+        $progress?->__invoke(['phase'=>'ready','total'=>count($rows),'processed'=>$skipped,'skipped'=>$skipped,'message'=>'Validación terminada. Iniciando transacción.']);
         foreach ($changes as [$row,$id]) {
             if ($id !== null) {
                 campusQuery('UPDATE CourseContents SET description=? WHERE id=? AND course_id=?', [$row['body'],$id,$course]);
@@ -91,8 +95,10 @@ function campusImportAnthology(int $course): string
                 campusQuery("INSERT INTO CourseContents (user_id,`indexes`,course_id,topic_type,name,description,start_date,end_date,hours,status,stage) VALUES (?,?,?,?,?,?,?,?,0,'Activo',?)", [$subject['user_id'],$row['index'],$course,$row['type'],$row['name'],$row['body'],$subject['start_date'],$subject['end_date'],$row['stage']]);
                 ++$inserted;
             }
+            $progress?->__invoke(['phase'=>'row','total'=>count($rows),'processed'=>$updated+$inserted+$skipped,'updated'=>$updated,'inserted'=>$inserted,'skipped'=>$skipped,'message'=>($id === null ? 'INSERT ' : 'UPDATE ') . $row['index'] . ' · ' . $row['name']]);
         }
         $db->commit();
+        $progress?->__invoke(['phase'=>'committed','total'=>count($rows),'processed'=>count($rows),'updated'=>$updated,'inserted'=>$inserted,'skipped'=>$skipped,'message'=>'Transacción confirmada en MySQL.']);
         return $updated+$inserted===0 ? 'Esta edición ya está importada. No se modificó ningún registro.' : "Antología importada: $updated actualizados, $inserted nuevos.";
     } catch (Throwable $error) {
         if ($db->inTransaction()) {

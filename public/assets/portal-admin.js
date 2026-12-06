@@ -52,3 +52,60 @@ document.addEventListener('keydown', (event) => {
     setSidebar(false, true);
   }
 });
+
+
+// Stream actual server-side writes; only "committed" means durable changes.
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || !form.matches('[data-anthology-import]')) return;
+  event.preventDefault();
+  const button = form.querySelector('button[type=submit]');
+  if (button.disabled) return;
+  const data = new FormData(form);
+  const panel = form.querySelector('[data-anthology-progress]');
+  const bar = panel.querySelector('progress');
+  const status = panel.querySelector('[data-anthology-status]');
+  const log = panel.querySelector('[data-anthology-log]');
+  panel.hidden = false;
+  log.replaceChildren();
+  bar.value = 0;
+  status.textContent = 'Enviando archivo al servidor…';
+  button.disabled = true;
+  let confirmed = false;
+  let finished = false;
+  const show = (item) => {
+    if (Number.isInteger(item.total)) bar.max = item.total;
+    if (Number.isInteger(item.processed)) bar.value = item.processed;
+    const line = document.createElement('li');
+    line.textContent = item.message;
+    log.append(line);
+    status.textContent = item.message + (item.phase === 'row' || item.phase === 'ready' ? ' (' + bar.value + '/' + bar.max + ' procesados, pendientes de confirmar)' : '');
+    if (item.phase === 'committed') confirmed = true;
+    if (item.phase === 'done' || item.phase === 'error') finished = true;
+  };
+  try {
+    const response = await fetch(form.action, {method:'POST', body:data, headers:{Accept:'application/x-ndjson'}, credentials:'same-origin'});
+    if (response.status === 413) throw new Error('Nginx rechazó el tamaño del archivo. Aplica los límites de carga indicados en el despliegue.');
+    if (!response.ok || !response.body || !response.headers.get('content-type')?.includes('application/x-ndjson')) throw new Error('No se recibió el flujo de importación. Verifica la sesión y la versión del servidor.');
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = '';
+    for (;;) {
+      const {value, done} = await reader.read();
+      pending += decoder.decode(value, {stream:!done});
+      let end;
+      while ((end = pending.indexOf('\n')) >= 0) {
+        const line = pending.slice(0,end);
+        pending = pending.slice(end+1);
+        if (line.trim()) show(JSON.parse(line));
+      }
+      if (done) break;
+    }
+    if (pending.trim()) show(JSON.parse(pending));
+    if (!finished) throw new Error(confirmed ? 'MySQL confirmó la transacción; recarga el contenido.' : 'Se interrumpió la conexión. No se conoce el resultado; recarga el contenido antes de reintentar.');
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
