@@ -397,6 +397,20 @@ function campusCourseContentScreen(array $admin, ?int $course, ?int $content, st
       </form>
       <?php if ($subject !== null) { ?>
         <h2><?= campusEscape($subject['name']) ?></h2>
+        <?php if ($course === 1 && campusSchool() === 1000) { ?>
+          <details class="campus-content-editor">
+            <summary>Importar antología académica</summary>
+            <form class="portal-form" method="post" enctype="multipart/form-data" action="campus.php?vista=importar-antologia">
+              <?php campusContentPostFields($course, $content); ?>
+              <p>Introducción a la Filosofía · Edición 2027 · 58 registros. Se conservan los IDs existentes y no se duplican los contenidos.</p>
+              <div><label for="anthology-sql">Archivo SQL autorizado</label>
+                <input id="anthology-sql" type="file" name="anthology_sql" accept=".sql">
+              </div>
+              <p>Si el archivo ya está instalado en la carpeta privada de contenidos del servidor, no es necesario seleccionarlo.</p>
+              <div class="campus-catalog-form-actions"><button type="submit">Importar antología</button></div>
+            </form>
+          </details>
+        <?php } ?>
         <?php if ($contents === []) { ?><p>El curso todavía no tiene entradas de contenido.</p><?php } else { ?>
           <div class="campus-content-scroll">
             <table class="campus-content-table">
@@ -454,7 +468,11 @@ function campusContentResources(int $course, int $content, array $entry, array $
     <section id="recursos-contenido">
       <h2>Recursos de <?= campusEscape($entry['name']) ?></h2>
       <?php if ($entry['description'] !== null && $entry['description'] !== '') { ?>
-        <p class="campus-content-description"><?= campusEscape($entry['description']) ?></p>
+        <?php if (str_starts_with($entry['description'], CAMPUS_ANTHOLOGY_MARK)) { ?>
+          <?= campusAnthologySafeHtml($entry['description']) ?>
+        <?php } else { ?>
+          <p class="campus-content-description"><?= campusEscape($entry['description']) ?></p>
+        <?php } ?>
       <?php } ?>
       <?php if ($resources === []) { ?><p>Esta entrada todavía no tiene recursos.</p><?php } else { ?>
         <div class="campus-content-scroll">

@@ -320,3 +320,12 @@
   margin: .5rem 0;
 }
 iframe.campus-content-player, video.campus-content-player { aspect-ratio: 16 / 9; border: 0; }
+
+/* Antologías: editorial responsive layout, no inline CSS or executable HTML. */
+.campus-anthology { max-width: 48rem; margin: 1rem auto; color: #203449; background: #fff; padding: clamp(1rem, 4vw, 2rem); font-family: Arial, sans-serif; line-height: 1.65; overflow-wrap: anywhere; border: 1px solid #d5dce3; border-radius: .4rem; }
+.campus-anthology-page { border-top: 5px solid #132c44; padding-top: 1.1rem; margin-bottom: 1.5rem; }
+.campus-anthology h2 { color: #132c44; font-size: clamp(1.35rem, 4vw, 1.9rem); border-bottom: 1px solid #ad803b; padding-bottom: .35rem; margin: .65rem 0 1rem; }
+.campus-anthology h3 { color: #17344b; font-size: 1.1rem; margin: 1rem 0 .4rem; }
+.campus-anthology p { margin: .45rem 0 .8rem; }
+.campus-anthology-quote { background: #f8f1e2; padding: .8rem; }
+.campus-anthology ol { padding-left: 1.6rem; }

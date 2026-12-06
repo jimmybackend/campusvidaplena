@@ -8,6 +8,7 @@ require_once __DIR__ . '/../app/programs.php';
 require_once __DIR__ . '/../app/study-programs.php';
 require_once __DIR__ . '/../app/education-catalogs.php';
 require_once __DIR__ . '/../app/course-content.php';
+require_once __DIR__ . '/../app/anthology-import.php';
 require_once __DIR__ . '/../app/cycles.php';
 require_once __DIR__ . '/../app/classrooms.php';
 require_once __DIR__ . '/../app/updates.php';
@@ -175,6 +176,19 @@ try {
             throw new CampusError('La sesión del formulario caducó. Actualiza la página y vuelve a intentarlo.', 403);
         }
         switch ($view) {
+            case 'importar-antologia':
+                campusRequireAdmin(campusSessionUser());
+                $_SESSION['seen'] = time();
+                $course = campusEducationId($_POST['course_id'] ?? null);
+                try {
+                    $_SESSION['content_notice'] = campusImportAnthology($course);
+                } catch (CampusError $error) {
+                    $_SESSION['content_notice'] = $error->getMessage();
+                } catch (PDOException $error) {
+                    error_log('Campus importación de antología: SQLSTATE ' . $error->getCode());
+                    $_SESSION['content_notice'] = 'No se completó la importación. Verifica los permisos de la base de datos.';
+                }
+                campusRedirect(campusContentUrl($course));
             case 'agregar-contenido':
             case 'agregar-recurso-contenido':
             case 'ordenar-recurso-contenido':
