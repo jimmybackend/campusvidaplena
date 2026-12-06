@@ -297,3 +297,26 @@
   text-decoration: none;
 }
 .campus-catalog-alert[hidden] { display: none; }
+
+.campus-content-scroll { max-width: 100%; overflow-x: auto; }
+.campus-content-table { width: 100%; border-collapse: collapse; }
+.campus-content-table th, .campus-content-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: .65rem .5rem;
+  border-bottom: 1px solid #d7dee5;
+}
+.campus-content-selected { background: #eef5fc; }
+.campus-content-editor { margin-block: 1rem; }
+.campus-content-editor summary { color: #15395a; font-weight: 600; cursor: pointer; }
+.campus-content-editor form { margin-top: .75rem; }
+.campus-content-order { display: grid; min-width: 7rem; gap: .25rem; }
+.campus-content-order input { width: 100%; box-sizing: border-box; }
+.campus-content-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.campus-content-player {
+  display: block;
+  width: min(24rem, 70vw);
+  max-width: 100%;
+  margin: .5rem 0;
+}
+iframe.campus-content-player, video.campus-content-player { aspect-ratio: 16 / 9; border: 0; }

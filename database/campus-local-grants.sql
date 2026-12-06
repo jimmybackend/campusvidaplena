@@ -33,3 +33,10 @@ GRANT SELECT ON vidaplena.AssignSubjectToTeachers TO 'campusphp'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON vidaplena.CampusAuthInvitations TO 'campusphp'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON vidaplena.CampusAuthRateLimits TO 'campusphp'@'localhost';
 GRANT SELECT, INSERT, UPDATE (verified_at, verified_by) ON vidaplena.CampusAccountReviews TO 'campusphp'@'localhost';
+
+GRANT SELECT, INSERT (course_id, user_id, `indexes`, topic_type, approaches, name, description, learning_objective,
+    competencies, skills, teaching_methodology, activities, additional_resources, evaluation_and_feedback,
+    tools_and_technology, start_date, end_date, hours, status, stage)
+ON vidaplena.CourseContents TO 'campusphp'@'localhost';
+GRANT SELECT, INSERT (content_id, user_id, `indexes`, resource_type, resource_name, resource_url, status), UPDATE (`indexes`)
+ON vidaplena.ContentResources TO 'campusphp'@'localhost';

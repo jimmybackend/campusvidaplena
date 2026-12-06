@@ -7,6 +7,7 @@ require_once __DIR__ . '/../app/schools.php';
 require_once __DIR__ . '/../app/programs.php';
 require_once __DIR__ . '/../app/study-programs.php';
 require_once __DIR__ . '/../app/education-catalogs.php';
+require_once __DIR__ . '/../app/course-content.php';
 require_once __DIR__ . '/../app/cycles.php';
 require_once __DIR__ . '/../app/classrooms.php';
 require_once __DIR__ . '/../app/updates.php';
@@ -174,6 +175,19 @@ try {
             throw new CampusError('La sesión del formulario caducó. Actualiza la página y vuelve a intentarlo.', 403);
         }
         switch ($view) {
+            case 'agregar-contenido':
+            case 'agregar-recurso-contenido':
+            case 'ordenar-recurso-contenido':
+                $admin = campusRequireAdmin(campusSessionUser());
+                $_SESSION['seen'] = time();
+                $course = campusEducationId($_POST['course_id'] ?? null);
+                $content = array_key_exists('content_id', $_POST) ? campusEducationId($_POST['content_id']) : null;
+                $message = campusSaveCourseContent($view, $course, $content, (int) $admin['id']);
+                if (campusCatalogAjax()) {
+                    campusJson(['message' => $message]);
+                }
+                $_SESSION['content_notice'] = $message;
+                campusRedirect(campusContentUrl($course, $content) . ($content === null ? '' : '#recursos-contenido'));
             case 'ingresar':
                 campusLogin();
                 campusJson(['next' => 'panel']);
@@ -252,6 +266,15 @@ try {
         $admin = campusRequireAdmin(campusSessionUser());
         $_SESSION['seen'] = time();
         $section = is_string($_GET['seccion'] ?? null) ? $_GET['seccion'] : '';
+        if ($view === 'modulo' && $section === 'contenido') {
+            $course = isset($_GET['curso']) ? campusEducationId($_GET['curso']) : null;
+            $content = $course !== null && isset($_GET['contenido']) ? campusEducationId($_GET['contenido']) : null;
+            $notice = $_SESSION['content_notice'] ?? '';
+            unset($_SESSION['content_notice']);
+            header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; media-src 'self' https:");
+            campusCourseContentScreen($admin, $course, $content, $notice);
+            exit;
+        }
         if ($view === 'modulo' && $section === 'escuelas') {
             $id = array_key_exists('id', $_GET) ? campusSchoolRecordId($_GET['id']) : null;
             $form = $id === null ? ['school_status' => 'Activo'] : campusSchoolRecord($id);
@@ -327,7 +350,7 @@ try {
     }
     http_response_code($status);
     if ($method === 'POST' && campusCatalogAjax()
-        && campusIsCatalogWrite($view)) {
+        && (campusIsCatalogWrite($view) || in_array($view, CAMPUS_CONTENT_WRITES, true))) {
         campusJson(['error' => $message]);
     }
     if ($json && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate') {

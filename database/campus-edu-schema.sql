@@ -822,6 +822,7 @@ CREATE TABLE IF NOT EXISTS `ContentResources` (
   `id` int NOT NULL AUTO_INCREMENT,
   `content_id` int NOT NULL,
   `user_id` int NOT NULL,
+  `indexes` double DEFAULT NULL,
   `resource_type` enum('Enlace','Archivo','Otro','Contenido en Línea','Videos y Multimedia','Imágenes y Gráficos','Simulaciones y Juegos Educativos','Plataformas de Aprendizaje en Línea','Bases de Datos y Recursos de Investigación','Herramientas de Productividad','Plataformas de Colaboración','Contenido Generado por el Usuario','Realidad Virtual','Realidad Aumentada','Contenido Abierto','Aplicaciones Móviles Educativas','Podcasts y Audiolibros','Cursos en Línea Masivos','Recursos de Programación y Desarrollo Web','Plataformas de Evaluación y Retroalimentación','Recursos de Ciencias y Matemáticas Interactivas','Diccionarios y Traductores en Línea','Recursos de Arte y Creatividad','Bibliotecas Digitales y Archivos Históricos') CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `resource_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
   `resource_url` text CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci,
