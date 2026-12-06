@@ -1,7 +1,25 @@
 <?php
 declare(strict_types=1);
 
-function campusScreen(string $title, callable $content): void
+function campusAdminLinks(string $active): void
+{
+    $links = [
+        'panel' => ['campus.php?vista=panel', 'Panel administrativo'],
+        'verificaciones' => ['campus.php?vista=verificaciones', 'Verificación de cuentas'],
+        'actualizaciones' => ['campus.php?vista=actualizaciones', 'Actualizaciones'],
+        'inicio' => ['./#inicio', 'Inicio del sitio'],
+        'plan' => ['./#plan', 'Plan de estudios'],
+    ];
+    ?>
+  <nav class="campus-admin-links" aria-label="Administración de Campus">
+    <?php foreach ($links as $key => [$url, $text]) { ?>
+      <a href="<?= campusEscape($url) ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= campusEscape($text) ?></a>
+    <?php } ?>
+  </nav>
+    <?php
+}
+
+function campusScreen(string $title, callable $content, ?string $adminSection = null): void
 {
     ?>
 <!doctype html>
@@ -11,13 +29,25 @@ function campusScreen(string $title, callable $content): void
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= campusEscape($title) ?> | Campus Vida Plena</title>
   <link rel="stylesheet" href="assets/portal.css">
+  <?php if ($adminSection !== null) { ?>
+  <link rel="stylesheet" href="assets/portal-admin.css">
+  <?php } ?>
 </head>
 <body class="portal-page">
 <header class="portal-header"><a class="portal-brand" href="./">Campus Móvil <strong>Vida Plena</strong></a></header>
+<?php if ($adminSection !== null) { ?>
+<div class="campus-admin-layout">
+  <aside class="campus-admin-sidebar"><?php campusAdminLinks($adminSection); ?></aside>
+  <details class="campus-admin-mobile">
+    <summary>Menú administrativo</summary>
+    <?php campusAdminLinks($adminSection); ?>
+  </details>
+<?php } ?>
 <main class="portal-content">
   <h1><?= campusEscape($title) ?></h1>
   <?php $content(); ?>
 </main>
+<?php if ($adminSection !== null) { ?></div><?php } ?>
 </body>
 </html>
     <?php
@@ -181,7 +211,53 @@ function campusReviewsScreen(array $accounts, string $notice): void
   <?php } ?>
   <a href="campus.php?vista=panel">Volver al panel</a>
         <?php
-    });
+    }, 'verificaciones');
+}
+
+function campusUpdatesScreen(?array $result, string $notice): void
+{
+    $state = $result['state'] ?? null;
+    $messages = [
+        'current' => 'El Campus está actualizado.',
+        'available' => 'Hay una actualización disponible.',
+        'updated' => 'El Campus se actualizó correctamente.',
+        'diverged' => 'La rama instalada y GitHub tienen historiales distintos. Revisa la copia de la EC2.',
+        'dirty' => 'La copia de la EC2 tiene cambios locales. Revísalos antes de actualizar.',
+        'maintenance' => 'Esta versión requiere revisar migraciones, dependencias o archivos de despliegue en la EC2.',
+        'busy' => 'Hay otra actualización o consulta en curso.',
+        'checkout' => 'No se pudo leer la copia del Campus en la EC2.',
+        'branch' => 'La copia de la EC2 debe estar en la rama main.',
+        'remote' => 'El repositorio remoto configurado no coincide con el del Campus.',
+        'fetch' => 'La EC2 no pudo consultar la rama main en GitHub.',
+        'merge' => 'No se pudo aplicar la actualización. Revisa la copia de la EC2.',
+        'disabled' => 'El actualizador todavía no está habilitado en la EC2.',
+    ];
+    campusScreen('Actualizaciones', static function () use ($result, $notice, $state, $messages): void {
+        ?>
+  <?php if ($notice !== '') { ?><p class="portal-notice" role="alert"><?= campusEscape($notice) ?></p><?php } ?>
+  <?php if ($state !== null) { ?>
+    <p class="portal-notice" role="status"><?= campusEscape($messages[$state]) ?></p>
+  <?php } ?>
+  <?php if (isset($result['installed'], $result['available'])) { ?>
+  <dl class="campus-update-versions">
+    <dt>Instalada</dt><dd><code><?= campusEscape(substr($result['installed'], 0, 12)) ?></code></dd>
+    <dt>En GitHub</dt><dd><code><?= campusEscape(substr($result['available'], 0, 12)) ?></code></dd>
+  </dl>
+  <?php } ?>
+  <form class="portal-secondary" method="post" action="campus.php?vista=comprobar-actualizacion">
+    <?php campusCsrfField(); ?>
+    <button type="submit">Buscar actualizaciones</button>
+  </form>
+  <?php if ($state === 'available') { ?>
+  <form class="portal-form campus-update-confirm" method="post" action="campus.php?vista=aplicar-actualizacion">
+    <?php campusCsrfField(); ?>
+    <label for="campus-update-password">Contraseña de tu cuenta del Campus</label>
+    <input id="campus-update-password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Actualizar Campus</button>
+  </form>
+  <?php } ?>
+        <?php
+    }, 'actualizaciones');
 }
 
 function campusPanelScreen(array $user): void
@@ -215,13 +291,9 @@ function campusPanelScreen(array $user): void
     <?php campusCsrfField(); ?>
     <button type="submit">Cerrar sesión</button>
   </form>
-  <nav class="portal-panel-links" aria-label="Sitio del Campus">
-    <a href="./#inicio">Inicio</a>
-    <?php if ($user['role'] === 'Administración') { ?>
-    <a href="./#plan">Plan de estudios</a>
-    <a href="campus.php?vista=verificaciones">Verificación de cuentas</a>
-    <?php } ?>
-  </nav>
+  <?php if ($user['role'] !== 'Administración') { ?>
+  <a href="./#inicio">Inicio</a>
+  <?php } ?>
         <?php
-    });
+    }, $user['role'] === 'Administración' ? 'panel' : null);
 }

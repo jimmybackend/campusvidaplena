@@ -1,0 +1,64 @@
+#!/bin/bash
+set -euo pipefail
+
+export PATH=/usr/bin:/bin
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND='/usr/bin/ssh -o BatchMode=yes'
+umask 077
+
+fail() {
+    printf '%s\n' "$1"
+    exit 1
+}
+
+[[ $# -eq 1 && ( $1 == check || $1 == apply ) ]] || fail invalid
+mode=$1
+cd /var/www/campusvidaplena || fail checkout
+[[ -d .git ]] || fail checkout
+exec 9>.git/campus-update.lock
+/usr/bin/flock -n 9 || fail busy
+
+git_options=(-c core.hooksPath=/dev/null -c protocol.file.allow=never -c protocol.ext.allow=never)
+git_campus() {
+    /usr/bin/git "${git_options[@]}" "$@"
+}
+
+[[ $(git_campus branch --show-current) == main ]] || fail branch
+case $(git_campus remote get-url origin) in
+    https://github.com/jimmybackend/campusvidaplena|https://github.com/jimmybackend/campusvidaplena.git|git@github.com:jimmybackend/campusvidaplena.git|ssh://git@github.com/jimmybackend/campusvidaplena.git) ;;
+    *) fail remote ;;
+esac
+
+installed=$(git_campus rev-parse --verify HEAD) || fail checkout
+if ! /usr/bin/timeout -k 2s 20s /usr/bin/git "${git_options[@]}" \
+    fetch --no-tags --no-write-fetch-head origin +refs/heads/main:refs/campus/available >/dev/null 2>&1; then
+    fail fetch
+fi
+available=$(git_campus rev-parse --verify 'refs/campus/available^{commit}') || fail fetch
+
+if [[ $installed == "$available" ]]; then
+    printf 'current %s %s\n' "$installed" "$available"
+    exit
+fi
+if ! git_campus merge-base --is-ancestor "$installed" "$available"; then
+    printf 'diverged %s %s\n' "$installed" "$available"
+    exit
+fi
+worktree=$(git_campus status --porcelain --untracked-files=normal) || fail checkout
+if [[ -n $worktree ]]; then
+    printf 'dirty %s %s\n' "$installed" "$available"
+    exit
+fi
+if ! git_campus diff --quiet "$installed" "$available" -- database/ composer.json composer.lock \
+    deploy/campus-nginx.inc deploy/campus-php-fpm.conf deploy/campus-update deploy/campus-update.sudoers; then
+    printf 'maintenance %s %s\n' "$installed" "$available"
+    exit
+fi
+if [[ $mode == check ]]; then
+    printf 'available %s %s\n' "$installed" "$available"
+    exit
+fi
+[[ $(git_campus rev-parse --verify HEAD) == "$installed" ]] || fail busy
+git_campus -c merge.autoStash=false merge --ff-only --no-edit "$available" >/dev/null 2>&1 || fail merge
+[[ $(git_campus rev-parse --verify HEAD) == "$available" ]] || fail merge
+printf 'updated %s %s\n' "$available" "$available"

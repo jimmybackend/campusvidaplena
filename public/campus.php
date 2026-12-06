@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app/accounts.php';
 require_once __DIR__ . '/../app/screens.php';
+require_once __DIR__ . '/../app/updates.php';
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -54,6 +55,24 @@ try {
                 }
                 campusRegister();
                 campusJson(['next' => 'panel']);
+            case 'comprobar-actualizacion':
+            case 'aplicar-actualizacion':
+                $admin = campusRequireUpdateAdmin(campusSessionUser());
+                $apply = $view === 'aplicar-actualizacion';
+                if ($apply && ($_SESSION['update_result']['state'] ?? null) !== 'available') {
+                    campusRedirect('campus.php?vista=actualizaciones');
+                }
+                try {
+                    if ($apply) {
+                        campusCheckUpdatePassword($admin);
+                    } else {
+                        campusRateLimit('consultar-actualizacion', (string) $admin['id'], 12, 900);
+                    }
+                    $_SESSION['update_result'] = campusRunUpdate($apply);
+                } catch (CampusError $error) {
+                    $_SESSION['update_notice'] = $error->getMessage();
+                }
+                campusRedirect('campus.php?vista=actualizaciones');
             case 'aprobar-verificacion':
                 $admin = campusRequireReviewAdmin(campusSessionUser());
                 campusApproveReview((int) $admin['id']);
@@ -80,6 +99,14 @@ try {
         $notice = $_SESSION['notice'] ?? '';
         unset($_SESSION['notice']);
         campusConfirmScreen($notice);
+        exit;
+    }
+    if ($method === 'GET' && $view === 'actualizaciones') {
+        campusRequireUpdateAdmin(campusSessionUser());
+        $_SESSION['seen'] = time();
+        $notice = $_SESSION['update_notice'] ?? '';
+        unset($_SESSION['update_notice']);
+        campusUpdatesScreen($_SESSION['update_result'] ?? null, $notice);
         exit;
     }
     if ($method === 'GET' && $view === 'verificaciones') {
