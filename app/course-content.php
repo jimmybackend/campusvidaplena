@@ -359,7 +359,7 @@ function campusCourseContentScreen(array $admin, ?int $course, ?int $content, st
     $courses = campusQuery(
         "SELECT c.id, c.name, CONCAT_WS(' · ', p.name, s.name) AS context_label
          FROM CourseSubjects c LEFT JOIN Programs p ON p.id = c.program_id
-         LEFT JOIN Schools s ON s.id = p.school_id ORDER BY c.name, c.id"
+         LEFT JOIN Schools s ON s.id = p.school_id ORDER BY c.id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $subject = $course === null ? null : campusContentCourse($course);
     $contents = $course === null ? [] : campusQuery(
