@@ -119,8 +119,7 @@
   font: inherit;
 }
 .portal-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-.portal-form-row label,
-#register-invite-wrap label { display: block; margin-bottom: .35rem; }
+.portal-form-row label { display: block; margin-bottom: .35rem; }
 .portal-form button,
 .portal-secondary button {
   width: fit-content;

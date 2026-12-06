@@ -4,6 +4,7 @@ declare(strict_types=1);
 use PHPMailer\PHPMailer\PHPMailer;
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/reviews.php';
 
 const CAMPUS_ROLES = [
     'Alumno' => 'Panel de alumnos',
@@ -77,7 +78,6 @@ function campusRegister(): void
     $first = trim(campusPost('firstname'));
     $last = trim(campusPost('lastname'));
     $gender = campusPost('gender');
-    $role = campusPost('role');
     $password = campusPost('password');
 
     if (!mb_check_encoding($first . $last, 'UTF-8') || !preg_match('/^[^\p{Cc}\p{Cs}\x{10000}-\x{10FFFF}]{1,120}$/u', $first)
@@ -90,36 +90,14 @@ function campusRegister(): void
     if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 12 || strlen($password) > 72 || str_contains($password, "\0")) {
         throw new CampusError('Usa al menos 12 caracteres. La contraseña admite hasta 72 bytes.');
     }
-    if (!array_key_exists($role, CAMPUS_ROLES)) {
-        throw new CampusError('Selecciona un tipo de cuenta válido.');
-    }
-    if (campusEmailInUse($email)) {
-        throw new CampusError('Si ya tienes una cuenta con este correo, usa Iniciar sesión o consulta con el Campus.');
-    }
-
-    $invitation = null;
-    if ($role !== 'Alumno') {
-        $token = strtolower(trim(campusPost('invitation')));
-        if (!preg_match('/^[a-f0-9]{48}$/D', $token)) {
-            throw new CampusError('Para esta cuenta necesitas una invitación vigente del Campus.');
-        }
-        $invitation = hash('sha256', $token);
-        if (!campusInvitation($invitation, $email, $role)) {
-            throw new CampusError('Para esta cuenta necesitas una invitación vigente del Campus.');
-        }
-    }
-    if (!campusQuery("SELECT 1 FROM Schools WHERE id = ? AND school_status = 'Activo'", [campusSchool()])->fetchColumn()) {
-        throw new RuntimeException('La escuela configurada no está activa.');
-    }
-    $pending = [
+    campusSignIn(campusCreateAccount([
         'firstname' => $first, 'lastname' => $last, 'gender' => $gender,
-        'email' => $email, 'role' => $role, 'invitation' => $invitation,
+        'email' => $email, 'role' => 'Alumno', 'invitation' => null,
         'password' => password_hash($password, PASSWORD_DEFAULT),
-        'until' => time() + 3600,
-    ];
-    $_SESSION['pending'] = campusSendCode($pending);
+    ], true));
 }
 
+// Estos pasos permiten terminar las confirmaciones ya iniciadas antes del cambio.
 function campusSendCode(array $pending): array
 {
     if (time() < ($pending['sent_at'] ?? 0) + 60) {
@@ -188,6 +166,11 @@ function campusVerify(): void
         throw new CampusError('El código es incorrecto.');
     }
 
+    campusSignIn(campusCreateAccount($pending));
+}
+
+function campusCreateAccount(array $pending, bool $provisional = false): int
+{
     $db = campusDb();
     $lock = hash('sha256', 'campus-register:' . $pending['email']);
     if ((int) campusQuery('SELECT GET_LOCK(?, 5)', [$lock])->fetchColumn() !== 1) {
@@ -215,6 +198,12 @@ function campusVerify(): void
         );
         $id = (int) $db->lastInsertId();
         campusQuery('INSERT INTO UserSchools (UserId, SchoolId) VALUES (?, ?)', [$id, campusSchool()]);
+        if ($provisional) {
+            campusQuery(
+                'INSERT INTO CampusAccountReviews (user_id, school_id, expires_at) VALUES (?, ?, UNIX_TIMESTAMP() + ?)',
+                [$id, campusSchool(), CAMPUS_PROVISIONAL_SECONDS]
+            );
+        }
         if ($pending['invitation'] !== null) {
             campusQuery('UPDATE CampusAuthInvitations SET used_at = ? WHERE token_hash = ?', [time(), $pending['invitation']]);
         }
@@ -225,5 +214,5 @@ function campusVerify(): void
         }
         campusQuery('SELECT RELEASE_LOCK(?)', [$lock]);
     }
-    campusSignIn($id);
+    return $id;
 }

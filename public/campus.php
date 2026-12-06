@@ -26,6 +26,11 @@ function campusRedirect(string $target): never
     exit;
 }
 
+function campusSessionUser(): ?array
+{
+    return isset($_SESSION['user_id']) ? campusFindUser('id', (int) $_SESSION['user_id']) : null;
+}
+
 try {
     if ($method === 'GET' && $view === 'estado') {
         campusStatusScreen();
@@ -48,7 +53,12 @@ try {
                     campusJson(['next' => 'panel']);
                 }
                 campusRegister();
-                campusJson(['next' => 'confirmar']);
+                campusJson(['next' => 'panel']);
+            case 'aprobar-verificacion':
+                $admin = campusRequireReviewAdmin(campusSessionUser());
+                campusApproveReview((int) $admin['id']);
+                $_SESSION['review_notice'] = 'Cuenta verificada.';
+                campusRedirect('campus.php?vista=verificaciones');
             case 'confirmar':
                 campusVerify();
                 campusRedirect('campus.php?vista=panel');
@@ -72,8 +82,16 @@ try {
         campusConfirmScreen($notice);
         exit;
     }
+    if ($method === 'GET' && $view === 'verificaciones') {
+        campusRequireReviewAdmin(campusSessionUser());
+        $_SESSION['seen'] = time();
+        $notice = $_SESSION['review_notice'] ?? '';
+        unset($_SESSION['review_notice']);
+        campusReviewsScreen(campusReviewQueue(), $notice);
+        exit;
+    }
     if ($method === 'GET' && $view === 'panel') {
-        $user = isset($_SESSION['user_id']) ? campusFindUser('id', (int) $_SESSION['user_id']) : null;
+        $user = campusSessionUser();
         if ($user === null) {
             unset($_SESSION['user_id'], $_SESSION['seen']);
             campusRedirect('./#acceso');
