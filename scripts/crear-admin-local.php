@@ -53,8 +53,8 @@ try {
         $confirmation = readAdminField('Confirma la contraseña');
     }
     if ($password !== $confirmation || !mb_check_encoding($password, 'UTF-8')
-        || mb_strlen($password, 'UTF-8') < 12 || strlen($password) > 72 || str_contains($password, "\0")) {
-        throw new CampusError('Las contraseñas deben coincidir y tener al menos 12 caracteres y como máximo 72 bytes.');
+        || mb_strlen($password, 'UTF-8') < 9 || strlen($password) > 72 || str_contains($password, "\0")) {
+        throw new CampusError('Las contraseñas deben coincidir y tener al menos 9 caracteres y como máximo 72 bytes.');
     }
     $hash = password_hash($password, PASSWORD_DEFAULT);
     unset($password, $confirmation);
