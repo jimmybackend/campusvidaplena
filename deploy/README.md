@@ -198,3 +198,16 @@ sudo -u campusphp /usr/bin/sudo -n -u ec2-user -- /usr/local/libexec/campus-upda
 ```
 
 En el panel, abre **Actualizaciones**, pulsa **Buscar actualizaciones** y compara la revisión instalada con `main`. Si aparece una actualización disponible, confirma con tu contraseña del Campus. Se aplica un avance rápido. El panel informa cuando hay cambios locales, historiales divergentes o cambios en SQL, Composer o la configuración instalada que requieren intervención en la EC2. El archivo de conexión sigue en `/etc/campusvidaplena`.
+
+## Completar el esquema EDU en vidaplena
+
+El archivo `database/campus-edu-schema.sql` contiene las 71 tablas del dump EDU sin registros. Para MariaDB se usa `utf8mb4_unicode_ci` en las definiciones que usaban `utf8mb4_0900_ai_ci`. La importación crea las tablas que faltan y conserva las existentes. El usuario web mantiene los permisos ya definidos.
+
+```bash
+cd /var/www/campusvidaplena &&
+git pull --ff-only origin main &&
+sudo mysql --protocol=socket vidaplena < database/campus-edu-schema.sql &&
+sudo mysql --protocol=socket -N vidaplena -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE';"
+```
+
+Con los tres módulos de autenticación y verificación del Campus, una instalación con el esquema EDU completo tiene 74 tablas si no se han agregado otras.

@@ -1,25 +1,9 @@
 <?php
 declare(strict_types=1);
 
-function campusAdminLinks(string $active): void
-{
-    $links = [
-        'panel' => ['campus.php?vista=panel', 'Panel administrativo'],
-        'verificaciones' => ['campus.php?vista=verificaciones', 'Verificación de cuentas'],
-        'actualizaciones' => ['campus.php?vista=actualizaciones', 'Actualizaciones'],
-        'inicio' => ['./#inicio', 'Inicio del sitio'],
-        'plan' => ['./#plan', 'Plan de estudios'],
-    ];
-    ?>
-  <nav class="campus-admin-links" aria-label="Administración de Campus">
-    <?php foreach ($links as $key => [$url, $text]) { ?>
-      <a href="<?= campusEscape($url) ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= campusEscape($text) ?></a>
-    <?php } ?>
-  </nav>
-    <?php
-}
+require_once __DIR__ . '/admin.php';
 
-function campusScreen(string $title, callable $content, ?string $adminSection = null): void
+function campusScreen(string $title, callable $content, ?array $admin = null, string $section = 'panel'): void
 {
     ?>
 <!doctype html>
@@ -29,25 +13,25 @@ function campusScreen(string $title, callable $content, ?string $adminSection = 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= campusEscape($title) ?> | Campus Vida Plena</title>
   <link rel="stylesheet" href="assets/portal.css">
-  <?php if ($adminSection !== null) { ?>
-  <link rel="stylesheet" href="assets/portal-admin.css">
+  <?php if ($admin !== null) { ?>
+  <link rel="stylesheet" href="assets/portal-admin.css?v=2">
+  <script src="assets/portal-admin.js" defer></script>
   <?php } ?>
 </head>
 <body class="portal-page">
-<header class="portal-header"><a class="portal-brand" href="./">Campus Móvil <strong>Vida Plena</strong></a></header>
-<?php if ($adminSection !== null) { ?>
+<?php if ($admin !== null) { ?>
+<header class="portal-header campus-admin-header"><?php campusAdminHeader($admin); ?></header>
 <div class="campus-admin-layout">
-  <aside class="campus-admin-sidebar"><?php campusAdminLinks($adminSection); ?></aside>
-  <details class="campus-admin-mobile">
-    <summary>Menú administrativo</summary>
-    <?php campusAdminLinks($adminSection); ?>
-  </details>
+  <aside class="campus-admin-sidebar" id="campus-admin-sidebar"><?php campusAdminLinks($section); ?></aside>
+  <button type="button" class="campus-admin-backdrop" aria-label="Cerrar menú administrativo" tabindex="-1"></button>
+<?php } else { ?>
+<header class="portal-header"><a class="portal-brand" href="./">Campus Móvil <strong>Vida Plena</strong></a></header>
 <?php } ?>
 <main class="portal-content">
   <h1><?= campusEscape($title) ?></h1>
   <?php $content(); ?>
 </main>
-<?php if ($adminSection !== null) { ?></div><?php } ?>
+<?php if ($admin !== null) { ?></div><?php } ?>
 </body>
 </html>
     <?php
@@ -179,7 +163,7 @@ function campusPanelData(array $user): array
     };
 }
 
-function campusReviewsScreen(array $accounts, string $notice): void
+function campusReviewsScreen(array $accounts, string $notice, array $admin): void
 {
     campusScreen('Verificación de cuentas', static function () use ($accounts, $notice): void {
         ?>
@@ -211,10 +195,10 @@ function campusReviewsScreen(array $accounts, string $notice): void
   <?php } ?>
   <a href="campus.php?vista=panel">Volver al panel</a>
         <?php
-    }, 'verificaciones');
+    }, $admin, 'verificaciones');
 }
 
-function campusUpdatesScreen(?array $result, string $notice): void
+function campusUpdatesScreen(?array $result, string $notice, array $admin): void
 {
     $state = $result['state'] ?? null;
     $messages = [
@@ -257,7 +241,44 @@ function campusUpdatesScreen(?array $result, string $notice): void
   </form>
   <?php } ?>
         <?php
-    }, 'actualizaciones');
+    }, $admin, 'actualizaciones');
+}
+
+function campusAdminProfileScreen(array $admin): void
+{
+    campusScreen('Perfil de usuario', static function () use ($admin): void {
+        ?>
+  <dl class="campus-update-versions">
+    <dt>Nombre</dt><dd><?= campusEscape($admin['firstname'] . ' ' . $admin['lastname']) ?></dd>
+    <dt>Correo</dt><dd><?= campusEscape($admin['email']) ?></dd>
+    <dt>Rol</dt><dd><?= campusEscape($admin['role']) ?></dd>
+  </dl>
+        <?php
+    }, $admin, 'perfil');
+}
+
+function campusAdminNotificationsScreen(array $admin): void
+{
+    $count = campusPendingReviewCount();
+    campusScreen('Notificaciones', static function () use ($count): void {
+        ?>
+  <?php if ($count === 0) { ?>
+  <p>Sin notificaciones pendientes.</p>
+  <?php } else { ?>
+  <p><?= $count ?> <?= $count === 1 ? 'cuenta pendiente de verificación' : 'cuentas pendientes de verificación' ?>.</p>
+  <a href="campus.php?vista=verificaciones">Revisar cuentas</a>
+  <?php } ?>
+        <?php
+    }, $admin, 'notificaciones');
+}
+
+function campusAdminModuleScreen(array $admin, string $section): void
+{
+    campusScreen(campusAdminModule($section), static function (): void {
+        ?>
+  <p class="portal-notice">Este módulo está pendiente de programación.</p>
+        <?php
+    }, $admin, $section);
 }
 
 function campusPanelScreen(array $user): void
@@ -287,13 +308,13 @@ function campusPanelScreen(array $user): void
     </div>
   <?php } ?>
   <?php } ?>
+  <?php if ($user['role'] !== 'Administración') { ?>
   <form class="portal-secondary" method="post" action="campus.php?vista=salir">
     <?php campusCsrfField(); ?>
     <button type="submit">Cerrar sesión</button>
   </form>
-  <?php if ($user['role'] !== 'Administración') { ?>
   <a href="./#inicio">Inicio</a>
   <?php } ?>
         <?php
-    }, $user['role'] === 'Administración' ? 'panel' : null);
+    }, $user['role'] === 'Administración' ? $user : null);
 }
