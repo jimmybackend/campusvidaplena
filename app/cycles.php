@@ -78,7 +78,7 @@ function campusSaveCycle(?int $id, array $form): void
     }
 }
 
-function campusCyclesScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false): void
+function campusCyclesScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false, bool $showForm = false): void
 {
     $cycles = campusQuery(
         'SELECT c.id, c.cycle, c.school_system, c.cycle_status, c.program_id, p.name AS program, s.name AS school
@@ -95,17 +95,45 @@ function campusCyclesScreen(array $admin, ?int $id, array $form, string $notice 
         throw new CampusError('El ciclo solicitado ya no existe.', 404);
     }
     $assigned = $current['program_id'] ?? null;
-    $programs = $assigned === null ? campusQuery(
+    $programs = $showForm && $assigned === null ? campusQuery(
         "SELECT p.id, p.name AS program, s.name AS school
          FROM Programs p JOIN Schools s ON s.id = p.school_id AND s.school_status = 'Activo'
          WHERE p.program_status = 'Activo' ORDER BY s.name, p.name, p.id"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
 
-    campusScreen('Ciclos', static function () use ($id, $form, $notice, $error, $cycles, $current, $assigned, $programs): void {
+    campusScreen('Ciclos', static function () use ($id, $form, $notice, $error, $showForm, $cycles, $current, $assigned, $programs): void {
         ?>
+  <p class="portal-notice campus-catalog-alert" data-catalog-alert role="status" hidden></p>
+  <div data-catalog-content data-catalog-url="<?= campusEscape(CAMPUS_CYCLES_URL) ?>">
   <?php if ($notice !== '') { ?>
     <p class="portal-notice campus-update-notice--<?= $error ? 'error' : 'success' ?>" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p>
   <?php } ?>
+  <div data-catalog-list>
+  <h2>Ciclos registrados</h2>
+  <?php if ($cycles === []) { ?>
+    <p>Todavía no hay ciclos registrados.</p>
+  <?php } else { ?>
+    <table class="portal-table campus-catalog-table">
+      <thead><tr><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+    <?php foreach ($cycles as $cycle) { ?>
+      <tr>
+        <td>
+          <strong><?= campusEscape($cycle['cycle']) ?></strong>
+          <p><?= campusEscape(implode(' · ', array_filter([
+              $cycle['program'] ?? 'Sin carrera', $cycle['school'], $cycle['school_system'], $cycle['cycle_status'],
+          ]))) ?></p>
+        </td>
+        <td><?php campusCatalogActions(CAMPUS_CYCLES_URL, 'formulario-ciclo', 'guardar-ciclo', 'cycle_id', (int) $cycle['id'], $cycle['cycle'], $cycle['cycle_status'] === 'Activo'); ?></td>
+      </tr>
+    <?php } ?>
+      </tbody>
+    </table>
+  <?php } ?>
+    <p><a class="campus-catalog-add" data-catalog-link href="<?= campusEscape(CAMPUS_CYCLES_URL . '&nuevo=1#formulario-ciclo') ?>">Agregar</a></p>
+  </div>
+    <?php if ($showForm) { ?>
+    <section data-catalog-editor>
   <h2 id="formulario-ciclo"><?= $id === null ? 'Agregar ciclo' : 'Editar ciclo' ?></h2>
   <?php if ($assigned === null && $programs === []) { ?>
     <p>Registra o reactiva una carrera de una escuela activa para asignarle un ciclo.</p>
@@ -148,29 +176,13 @@ function campusCyclesScreen(array $admin, ?int $id, array $form, string $notice 
       <?php } ?>
       <div class="campus-catalog-form-actions">
         <button type="submit"><?= $id === null ? 'Agregar ciclo' : 'Guardar cambios' ?></button>
-        <?php if ($id !== null) { ?><a href="<?= campusEscape(CAMPUS_CYCLES_URL) ?>">Cancelar</a><?php } ?>
+        <a data-catalog-link href="<?= campusEscape(CAMPUS_CYCLES_URL) ?>">Cancelar</a>
       </div>
     </form>
   <?php } ?>
-  <h2>Ciclos registrados</h2>
-  <?php if ($cycles === []) { ?>
-    <p>Todavía no hay ciclos registrados.</p>
-  <?php } else { ?>
-    <ul class="campus-catalog-list">
-    <?php foreach ($cycles as $cycle) { ?>
-      <li>
-        <div>
-          <strong><?= campusEscape($cycle['cycle']) ?></strong>
-          <p><?= campusEscape(implode(' · ', array_filter([
-              $cycle['program'] ?? 'Sin carrera', $cycle['school'], $cycle['school_system'], $cycle['cycle_status'],
-          ]))) ?></p>
-        </div>
-        <a href="<?= campusEscape(CAMPUS_CYCLES_URL . '&id=' . (int) $cycle['id'] . '#formulario-ciclo') ?>"
-          aria-label="Editar <?= campusEscape($cycle['cycle']) ?>">Editar</a>
-      </li>
+    </section>
     <?php } ?>
-    </ul>
-  <?php } ?>
+  </div>
         <?php
     }, $admin, 'ciclos');
 }

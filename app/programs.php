@@ -97,9 +97,9 @@ function campusSaveProgram(?int $id, array $form): void
     }
 }
 
-function campusProgramsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false): void
+function campusProgramsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false, bool $showForm = false): void
 {
-    $schools = campusQuery("SELECT id, name FROM Schools WHERE school_status = 'Activo' ORDER BY name, id")->fetchAll(PDO::FETCH_ASSOC);
+    $schools = $showForm ? campusQuery("SELECT id, name FROM Schools WHERE school_status = 'Activo' ORDER BY name, id")->fetchAll(PDO::FETCH_ASSOC) : [];
     $programs = campusQuery(
         'SELECT p.id, p.name, p.revoe, p.education_level, p.program_status, s.name AS school
          FROM Programs p LEFT JOIN Schools s ON s.id = p.school_id ORDER BY p.name, p.id'
@@ -108,11 +108,40 @@ function campusProgramsScreen(array $admin, ?int $id, array $form, string $notic
     $assigned = $record['school_id'] ?? null;
     $schoolName = $assigned === null ? '' : (string) campusQuery('SELECT name FROM Schools WHERE id = ?', [$assigned])->fetchColumn();
 
-    campusScreen('Carreras', static function () use ($id, $form, $notice, $error, $schools, $programs, $assigned, $schoolName): void {
+    campusScreen('Carreras', static function () use ($id, $form, $notice, $error, $showForm, $schools, $programs, $assigned, $schoolName): void {
         ?>
+  <p class="portal-notice campus-catalog-alert" data-catalog-alert role="status" hidden></p>
+  <div data-catalog-content data-catalog-url="<?= campusEscape(CAMPUS_PROGRAMS_URL) ?>">
   <?php if ($notice !== '') { ?>
     <p class="portal-notice campus-update-notice--<?= $error ? 'error' : 'success' ?>" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p>
   <?php } ?>
+  <div data-catalog-list>
+  <h2>Carreras registradas</h2>
+  <?php if ($programs === []) { ?>
+    <p>Todavía no hay carreras registradas.</p>
+  <?php } else { ?>
+    <table class="portal-table campus-catalog-table">
+      <thead><tr><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+    <?php foreach ($programs as $program) { ?>
+      <tr>
+        <td>
+          <strong><?= campusEscape($program['name']) ?></strong>
+          <p><?= campusEscape(implode(' · ', [
+              $program['school'] ?? 'Sin escuela', $program['education_level'], $program['program_status'],
+          ])) ?></p>
+          <?php if ($program['revoe'] !== '') { ?><p>RVOE <?= campusEscape($program['revoe']) ?></p><?php } ?>
+        </td>
+        <td><?php campusCatalogActions(CAMPUS_PROGRAMS_URL, 'formulario-carrera', 'guardar-carrera', 'program_id', (int) $program['id'], $program['name'], $program['program_status'] === 'Activo'); ?></td>
+      </tr>
+    <?php } ?>
+      </tbody>
+    </table>
+  <?php } ?>
+    <p><a class="campus-catalog-add" data-catalog-link href="<?= campusEscape(CAMPUS_PROGRAMS_URL . '&nuevo=1#formulario-carrera') ?>">Agregar</a></p>
+  </div>
+    <?php if ($showForm) { ?>
+    <section data-catalog-editor>
   <h2 id="formulario-carrera"><?= $id === null ? 'Agregar carrera' : 'Editar carrera' ?></h2>
   <?php if ($assigned === null && $schools === []) { ?>
     <p>Da de alta o reactiva una escuela para asignarle una carrera.</p>
@@ -161,30 +190,13 @@ function campusProgramsScreen(array $admin, ?int $id, array $form, string $notic
       </div>
       <div class="campus-catalog-form-actions">
         <button type="submit"><?= $id === null ? 'Agregar carrera' : 'Guardar cambios' ?></button>
-        <?php if ($id !== null) { ?><a href="<?= campusEscape(CAMPUS_PROGRAMS_URL) ?>">Cancelar</a><?php } ?>
+        <a data-catalog-link href="<?= campusEscape(CAMPUS_PROGRAMS_URL) ?>">Cancelar</a>
       </div>
     </form>
   <?php } ?>
-  <h2>Carreras registradas</h2>
-  <?php if ($programs === []) { ?>
-    <p>Todavía no hay carreras registradas.</p>
-  <?php } else { ?>
-    <ul class="campus-catalog-list">
-    <?php foreach ($programs as $program) { ?>
-      <li>
-        <div>
-          <strong><?= campusEscape($program['name']) ?></strong>
-          <p><?= campusEscape(implode(' · ', [
-              $program['school'] ?? 'Sin escuela', $program['education_level'], $program['program_status'],
-          ])) ?></p>
-          <?php if ($program['revoe'] !== '') { ?><p>RVOE <?= campusEscape($program['revoe']) ?></p><?php } ?>
-        </div>
-        <a href="<?= campusEscape(CAMPUS_PROGRAMS_URL . '&id=' . (int) $program['id'] . '#formulario-carrera') ?>"
-          aria-label="Editar <?= campusEscape($program['name']) ?>">Editar</a>
-      </li>
+    </section>
     <?php } ?>
-    </ul>
-  <?php } ?>
+  </div>
         <?php
     }, $admin, 'carreras');
 }

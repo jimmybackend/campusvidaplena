@@ -252,22 +252,6 @@
   gap: .75rem;
 }
 
-.campus-catalog-list {
-  list-style: none;
-  padding: 0;
-}
-
-.campus-catalog-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: .75rem 0;
-  border-bottom: 1px solid #d7dee5;
-  overflow-wrap: anywhere;
-}
-
-.campus-catalog-list p { margin: .25rem 0 0; }
 
 @media (max-width: 520px) {
   .portal-form.campus-catalog-form { grid-template-columns: minmax(0, 1fr); }
@@ -288,3 +272,28 @@
   font: inherit;
   resize: vertical;
 }
+
+.campus-catalog-table { width: 100%; border-collapse: collapse; }
+.campus-catalog-table th, .campus-catalog-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: .65rem .4rem;
+  border-bottom: 1px solid #d7dee5;
+  overflow-wrap: anywhere;
+}
+.campus-catalog-table td:first-child { width: 68%; }
+.campus-catalog-table p { margin: .25rem 0 0; }
+.campus-catalog-actions { display: grid; gap: .4rem; }
+.campus-catalog-actions summary { cursor: pointer; color: #8a241c; }
+.campus-catalog-delete { display: grid; gap: .5rem; margin-block: .5rem; }
+.campus-catalog-delete input { min-width: 0; width: 100%; box-sizing: border-box; }
+.campus-catalog-delete button { background: #8a241c; color: #fff; padding: .45rem; }
+.campus-catalog-add {
+  display: inline-block;
+  padding: .55rem .9rem;
+  border-radius: .35rem;
+  background: #15395a;
+  color: #fff;
+  text-decoration: none;
+}
+.campus-catalog-alert[hidden] { display: none; }

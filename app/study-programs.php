@@ -78,7 +78,7 @@ function campusSaveStudyProgram(?int $id, array $form, int $actor): void
     }
 }
 
-function campusStudyProgramsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false): void
+function campusStudyProgramsScreen(array $admin, ?int $id, array $form, string $notice = '', bool $error = false, bool $showForm = false): void
 {
     $records = campusQuery(
         'SELECT p.id, p.name, p.level, p.status, s.name AS school
@@ -87,15 +87,41 @@ function campusStudyProgramsScreen(array $admin, ?int $id, array $form, string $
     $record = $id === null ? null : campusStudyProgramRecord($id);
     $assigned = $record['school_id'] ?? null;
     $schoolName = $assigned === null ? '' : (campusQuery('SELECT name FROM Schools WHERE id = ?', [$assigned])->fetchColumn() ?: 'Escuela #' . $assigned);
-    $schools = $assigned === null ? campusQuery(
+    $schools = $showForm && $assigned === null ? campusQuery(
         "SELECT id, name FROM Schools WHERE school_status = 'Activo' ORDER BY name, id"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
 
-    campusScreen('Programas de estudio', static function () use ($id, $form, $notice, $error, $records, $assigned, $schoolName, $schools): void {
+    campusScreen('Programas de estudio', static function () use ($id, $form, $notice, $error, $showForm, $records, $assigned, $schoolName, $schools): void {
         ?>
+  <p class="portal-notice campus-catalog-alert" data-catalog-alert role="status" hidden></p>
+  <div data-catalog-content data-catalog-url="<?= campusEscape(CAMPUS_STUDY_PROGRAMS_URL) ?>">
   <?php if ($notice !== '') { ?>
     <p class="portal-notice campus-update-notice--<?= $error ? 'error' : 'success' ?>" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p>
   <?php } ?>
+  <div data-catalog-list>
+  <h2>Programas de estudio registrados</h2>
+  <?php if ($records === []) { ?>
+    <p>Todavía no hay programas de estudio registrados.</p>
+  <?php } else { ?>
+    <table class="portal-table campus-catalog-table">
+      <thead><tr><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+    <?php foreach ($records as $program) { ?>
+      <tr>
+        <td>
+          <strong><?= campusEscape($program['name']) ?></strong>
+          <p><?= campusEscape(implode(' · ', [$program['school'] ?? 'Escuela sin registro', $program['level'], $program['status']])) ?></p>
+        </td>
+        <td><?php campusCatalogActions(CAMPUS_STUDY_PROGRAMS_URL, 'formulario-programa-estudio', 'guardar-programa-estudio', 'study_program_id', (int) $program['id'], $program['name'], $program['status'] === 'Activo'); ?></td>
+      </tr>
+    <?php } ?>
+      </tbody>
+    </table>
+  <?php } ?>
+    <p><a class="campus-catalog-add" data-catalog-link href="<?= campusEscape(CAMPUS_STUDY_PROGRAMS_URL . '&nuevo=1#formulario-programa-estudio') ?>">Agregar</a></p>
+  </div>
+    <?php if ($showForm) { ?>
+    <section data-catalog-editor>
   <h2 id="formulario-programa-estudio"><?= $id === null ? 'Agregar programa de estudio' : 'Editar programa de estudio' ?></h2>
   <?php if ($assigned === null && $schools === []) { ?>
     <p>Registra o reactiva una escuela para asignarle un programa de estudio.</p>
@@ -144,27 +170,13 @@ function campusStudyProgramsScreen(array $admin, ?int $id, array $form, string $
       <?php } ?>
       <div class="campus-catalog-form-actions">
         <button type="submit"><?= $id === null ? 'Agregar programa de estudio' : 'Guardar cambios' ?></button>
-        <?php if ($id !== null) { ?><a href="<?= campusEscape(CAMPUS_STUDY_PROGRAMS_URL) ?>">Cancelar</a><?php } ?>
+        <a data-catalog-link href="<?= campusEscape(CAMPUS_STUDY_PROGRAMS_URL) ?>">Cancelar</a>
       </div>
     </form>
   <?php } ?>
-  <h2>Programas de estudio registrados</h2>
-  <?php if ($records === []) { ?>
-    <p>Todavía no hay programas de estudio registrados.</p>
-  <?php } else { ?>
-    <ul class="campus-catalog-list">
-    <?php foreach ($records as $program) { ?>
-      <li>
-        <div>
-          <strong><?= campusEscape($program['name']) ?></strong>
-          <p><?= campusEscape(implode(' · ', [$program['school'] ?? 'Escuela sin registro', $program['level'], $program['status']])) ?></p>
-        </div>
-        <a href="<?= campusEscape(CAMPUS_STUDY_PROGRAMS_URL . '&id=' . (int) $program['id'] . '#formulario-programa-estudio') ?>"
-          aria-label="Editar <?= campusEscape($program['name']) ?>">Editar</a>
-      </li>
+    </section>
     <?php } ?>
-    </ul>
-  <?php } ?>
+  </div>
         <?php
     }, $admin, 'programas');
 }

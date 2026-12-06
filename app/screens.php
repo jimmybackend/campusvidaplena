@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/catalog.php';
 
 function campusScreen(string $title, callable $content, ?array $admin = null, string $section = 'panel'): void
 {
@@ -14,8 +15,11 @@ function campusScreen(string $title, callable $content, ?array $admin = null, st
   <title><?= campusEscape($title) ?> | Campus Vida Plena</title>
   <link rel="stylesheet" href="assets/portal.css">
   <?php if ($admin !== null) { ?>
-  <link rel="stylesheet" href="assets/portal-admin.css?v=5">
+  <link rel="stylesheet" href="assets/portal-admin.css?v=6">
   <script src="assets/portal-admin.js?v=3" defer></script>
+  <?php if (in_array($section, ['escuelas', 'carreras', 'ciclos', 'salones', 'programas'], true)) { ?>
+  <script src="assets/portal-catalog.js" defer></script>
+  <?php } ?>
   <?php } ?>
 </head>
 <body class="portal-page">

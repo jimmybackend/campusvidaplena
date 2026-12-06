@@ -37,6 +37,11 @@ function campusSessionUser(): ?array
     return isset($_SESSION['user_id']) ? campusFindUser('id', (int) $_SESSION['user_id']) : null;
 }
 
+function campusCatalogAjax(): bool
+{
+    return ($_SERVER['HTTP_X_CAMPUS_CATALOG'] ?? '') === '1';
+}
+
 function campusSaveCatalog(string $view): never
 {
     $user = campusSessionUser();
@@ -55,6 +60,9 @@ function campusSaveCatalog(string $view): never
             campusStudyProgramsScreen(...), 'study_program_notice'],
     };
     $title = campusAdminModule($section);
+    if ($user === null && campusCatalogAjax()) {
+        throw new CampusError('Tu sesión terminó. Vuelve a iniciar sesión antes de guardar.', 403);
+    }
     if ($user === null) {
         http_response_code(403);
         campusScreen($title, static function (): void {
@@ -74,12 +82,27 @@ function campusSaveCatalog(string $view): never
         $form[$field] = campusPost($field);
     }
 
+    $delete = campusPost('catalog_action') === 'delete';
     try {
         if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
-            throw new CampusError('El formulario anterior caducó. Revisa los datos y vuelve a pulsar Guardar.', 403);
+            $message = 'El formulario anterior caducó. Revisa los datos y vuelve a confirmar.';
+            if (campusCatalogAjax()) {
+                http_response_code(403);
+                campusJson(['error' => $message, 'csrf' => $_SESSION['csrf']]);
+            }
+            throw new CampusError($message, 403);
         }
-        $save($id, $form);
-        $_SESSION[$notice] = $id === null ? 'Registro creado.' : 'Cambios guardados.';
+        if ($delete) {
+            campusDeactivateCatalogRecord($section, $id, campusPost('confirmation'));
+            $message = 'Registro eliminado del catálogo activo.';
+        } else {
+            $save($id, $form);
+            $message = $id === null ? 'Registro agregado correctamente.' : 'Registro editado correctamente.';
+        }
+        if (campusCatalogAjax()) {
+            campusJson(['message' => $message]);
+        }
+        $_SESSION[$notice] = $message;
         campusRedirect($url);
     } catch (CampusError $exception) {
         $message = $exception->getMessage();
@@ -96,8 +119,12 @@ function campusSaveCatalog(string $view): never
         http_response_code(503);
     }
 
+    if (campusCatalogAjax()) {
+        campusJson(['error' => $message]);
+    }
+
     try {
-        $render($admin, $id, $form, $message, true);
+        $render($admin, $delete ? null : $id, $form, $message, true, !$delete);
     } catch (PDOException | CampusError $exception) {
         error_log('Campus catálogo ' . $view . ' al cargar el formulario: ' . $exception::class . ' ' . $exception->getCode());
         campusScreen($title, static function () use ($message, $url): void {
@@ -210,7 +237,7 @@ try {
             $form = $id === null ? ['school_status' => 'Activo'] : campusSchoolRecord($id);
             $notice = $_SESSION['school_notice'] ?? '';
             unset($_SESSION['school_notice']);
-            campusSchoolsScreen($admin, $id, $form, $notice);
+            campusSchoolsScreen($admin, $id, $form, $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
             exit;
         }
         if ($view === 'modulo' && $section === 'carreras') {
@@ -218,7 +245,7 @@ try {
             $form = $id === null ? ['program_status' => 'Activo'] : campusProgramRecord($id);
             $notice = $_SESSION['program_notice'] ?? '';
             unset($_SESSION['program_notice']);
-            campusProgramsScreen($admin, $id, $form, $notice);
+            campusProgramsScreen($admin, $id, $form, $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
             exit;
         }
         if ($view === 'modulo' && $section === 'ciclos') {
@@ -226,7 +253,7 @@ try {
             $form = $id === null ? ['cycle_status' => 'Activo'] : campusCycleRecord($id);
             $notice = $_SESSION['cycle_notice'] ?? '';
             unset($_SESSION['cycle_notice']);
-            campusCyclesScreen($admin, $id, $form, $notice);
+            campusCyclesScreen($admin, $id, $form, $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
             exit;
         }
         if ($view === 'modulo' && $section === 'salones') {
@@ -234,7 +261,7 @@ try {
             $form = $id === null ? ['status' => 'Activo'] : campusClassroomRecord($id);
             $notice = $_SESSION['classroom_notice'] ?? '';
             unset($_SESSION['classroom_notice']);
-            campusClassroomsScreen($admin, $id, $form, $notice);
+            campusClassroomsScreen($admin, $id, $form, $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
             exit;
         }
         if ($view === 'modulo' && $section === 'programas') {
@@ -242,7 +269,7 @@ try {
             $form = $id === null ? ['status' => 'Activo'] : campusStudyProgramRecord($id);
             $notice = $_SESSION['study_program_notice'] ?? '';
             unset($_SESSION['study_program_notice']);
-            campusStudyProgramsScreen($admin, $id, $form, $notice);
+            campusStudyProgramsScreen($admin, $id, $form, $notice, false, $id !== null || ($_GET['nuevo'] ?? null) === '1');
             exit;
         }
         match ($view) {
@@ -271,6 +298,10 @@ try {
         error_log('Campus: ' . $exception::class . ' (código ' . $exception->getCode() . ')');
     }
     http_response_code($status);
+    if ($method === 'POST' && campusCatalogAjax()
+        && in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon', 'guardar-programa-estudio'], true)) {
+        campusJson(['error' => $message]);
+    }
     if ($json && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate') {
         campusJson(['error' => $message]);
     }
