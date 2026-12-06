@@ -205,3 +205,31 @@
 @media (prefers-reduced-motion: no-preference) {
   .campus-menu-open .campus-admin-sidebar { transition: transform .15s ease; }
 }
+
+.portal-notice.campus-update-notice--success {
+  background: #e9f7ee;
+  color: #14532d;
+  border: 1px solid #71aa83;
+}
+
+.portal-notice.campus-update-notice--error {
+  background: #fff0ee;
+  color: #8a241c;
+  border: 1px solid #d5776e;
+}
+
+.portal-notice[data-campus-update-alert] {
+  position: fixed;
+  z-index: 20;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-radius: .65rem;
+  box-shadow: 0 12px 32px rgb(16 36 57 / 24%);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
