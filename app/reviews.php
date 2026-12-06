@@ -27,6 +27,18 @@ function campusRequireReviewAdmin(?array $actor): array
     return $actor;
 }
 
+function campusPendingReviewCount(): int
+{
+    return (int) campusQuery(
+        "SELECT COUNT(*) FROM CampusAccountReviews r
+         JOIN Users u ON u.id = r.user_id AND u.role = 'Alumno' AND u.userstatus = 'Activo'
+         JOIN UserSchools us ON us.UserId = r.user_id AND us.SchoolId = r.school_id
+         JOIN Schools s ON s.id = r.school_id AND s.school_status = 'Activo'
+         WHERE r.school_id = ? AND r.verified_at IS NULL",
+        [campusSchool()]
+    )->fetchColumn();
+}
+
 function campusReviewQueue(): array
 {
     return campusQuery(

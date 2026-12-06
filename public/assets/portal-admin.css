@@ -1,10 +1,105 @@
+.campus-admin-header {
+  --campus-header-height: 3.75rem;
+  box-sizing: border-box;
+  min-height: var(--campus-header-height);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .65rem;
+  padding: .4rem clamp(.75rem, 2vw, 1.6rem);
+}
+
+.campus-admin-brand {
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.campus-header-actions {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.campus-header-menu {
+  position: relative;
+}
+
+.campus-header-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid #ffffff35;
+  border-radius: .6rem;
+  background: #ffffff12;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.campus-header-button::-webkit-details-marker { display: none; }
+.campus-header-button:hover,
+.campus-header-button:focus-visible { background: #ffffff2b; }
+
+.campus-header-count {
+  position: absolute;
+  right: -.12rem;
+  top: -.25rem;
+  padding: .1rem .3rem;
+  border-radius: 1rem;
+  background: #eec872;
+  color: #162c44;
+  font-size: .67rem;
+  font-weight: 750;
+}
+
+.campus-account-button { padding: .2rem .45rem; }
+.campus-account-avatar {
+  display: grid;
+  place-items: center;
+  min-width: 1.85rem;
+  min-height: 1.85rem;
+  border-radius: 50%;
+  background: #e9c978;
+  color: #153350;
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.campus-account-name {
+  max-width: 13rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.campus-header-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .5rem);
+  width: min(17rem, 85vw);
+  padding: .9rem;
+  border: 1px solid #d5e0e8;
+  border-radius: .7rem;
+  background: #fff;
+  color: #183955;
+  box-shadow: 0 .7rem 1.7rem #10233b2e;
+  overflow-wrap: anywhere;
+}
+
+.campus-header-dropdown p { margin: .3rem 0 .65rem; }
+.campus-header-dropdown .portal-secondary { margin: .7rem 0 0; }
+
 .campus-admin-layout {
   display: grid;
-  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
   align-items: start;
-  gap: 1rem;
-  width: min(100% - 2rem, 74rem);
-  margin: 1.5rem auto;
+  gap: 1.1rem;
+  width: min(100% - 2rem, 82rem);
+  margin: 1rem auto;
 }
 
 .campus-admin-layout > .portal-content {
@@ -12,30 +107,43 @@
   margin: 0;
 }
 
-.campus-admin-sidebar,
-.campus-admin-mobile summary {
-  background: #fff;
+.campus-admin-sidebar {
+  position: sticky;
+  top: 4.75rem;
+  max-height: calc(100dvh - 5.75rem);
+  padding: .65rem;
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid #d5e0e8;
   border-radius: .75rem;
+  background: #fff;
 }
 
-.campus-admin-sidebar {
-  padding: .5rem;
+.campus-menu-collapsed .campus-admin-layout { grid-template-columns: minmax(0, 1fr); }
+.campus-menu-collapsed .campus-admin-sidebar { display: none; }
+
+.campus-admin-links section {
+  margin-top: .65rem;
+  padding-top: .55rem;
+  border-top: 1px solid #e5edf3;
 }
 
-.campus-admin-links {
-  display: grid;
-  gap: .15rem;
+.campus-admin-links h2 {
+  margin: .1rem .65rem .3rem;
+  color: #506477;
+  font-size: .78rem;
+  font-weight: 700;
 }
 
 .campus-admin-links a {
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: .35rem .75rem;
+  min-height: 2.45rem;
+  padding: .3rem .65rem;
   border-radius: .4rem;
   color: #183955;
   text-decoration: none;
+  font-size: .91rem;
 }
 
 .campus-admin-links a:hover,
@@ -50,9 +158,7 @@
   font-weight: 650;
 }
 
-.campus-admin-mobile {
-  display: none;
-}
+.campus-admin-backdrop { display: none; }
 
 .campus-update-versions {
   display: grid;
@@ -60,9 +166,7 @@
   gap: .35rem .85rem;
 }
 
-.campus-update-versions dd {
-  margin: 0;
-}
+.campus-update-versions dd { margin: 0; overflow-wrap: anywhere; }
 
 .campus-update-confirm {
   padding-top: 1rem;
@@ -71,38 +175,33 @@
 }
 
 @media (max-width: 700px) {
-  .campus-admin-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: .75rem;
-    margin-block: .75rem 1.5rem;
-  }
-
+  .campus-admin-layout { grid-template-columns: minmax(0, 1fr); }
+  .campus-account-name { display: none; }
   .campus-admin-sidebar {
-    display: none;
+    visibility: hidden;
+    position: fixed;
+    inset: 3.75rem auto 0 0;
+    z-index: 9;
+    width: min(18rem, 86vw);
+    max-height: none;
+    border-radius: 0 .75rem 0 0;
+    transform: translateX(-100%);
   }
-
-  .campus-admin-mobile {
+  .campus-menu-open { overflow: hidden; }
+  .campus-menu-open .campus-admin-sidebar { visibility: visible; transform: translateX(0); }
+  .campus-menu-open .campus-admin-backdrop {
     display: block;
-    position: relative;
-  }
-
-  .campus-admin-mobile summary {
-    min-height: 2.75rem;
-    padding: .55rem .8rem;
+    position: fixed;
+    inset: 3.75rem 0 0;
+    z-index: 8;
+    padding: 0;
+    border: 0;
+    background: #122b4780;
     cursor: pointer;
-    font-weight: 650;
   }
+  .campus-header-menu:first-child .campus-header-dropdown { right: -3.1rem; }
+}
 
-  .campus-admin-mobile .campus-admin-links {
-    position: absolute;
-    z-index: 3;
-    top: calc(100% + .25rem);
-    left: 0;
-    width: min(18rem, 100%);
-    padding: .4rem;
-    background: #fff;
-    border: 1px solid #d5e0e8;
-    border-radius: .75rem;
-    box-shadow: 0 .5rem 1.25rem #18395525;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .campus-menu-open .campus-admin-sidebar { transition: transform .15s ease; }
 }

@@ -102,19 +102,32 @@ try {
         exit;
     }
     if ($method === 'GET' && $view === 'actualizaciones') {
-        campusRequireUpdateAdmin(campusSessionUser());
+        $admin = campusRequireUpdateAdmin(campusSessionUser());
         $_SESSION['seen'] = time();
         $notice = $_SESSION['update_notice'] ?? '';
         unset($_SESSION['update_notice']);
-        campusUpdatesScreen($_SESSION['update_result'] ?? null, $notice);
+        campusUpdatesScreen($_SESSION['update_result'] ?? null, $notice, $admin);
         exit;
     }
     if ($method === 'GET' && $view === 'verificaciones') {
-        campusRequireReviewAdmin(campusSessionUser());
+        $admin = campusRequireReviewAdmin(campusSessionUser());
         $_SESSION['seen'] = time();
         $notice = $_SESSION['review_notice'] ?? '';
         unset($_SESSION['review_notice']);
-        campusReviewsScreen(campusReviewQueue(), $notice);
+        campusReviewsScreen(campusReviewQueue(), $notice, $admin);
+        exit;
+    }
+    if ($method === 'GET' && in_array($view, ['modulo', 'perfil', 'notificaciones'], true)) {
+        $admin = campusSessionUser();
+        if ($admin === null || $admin['role'] !== 'Administración') {
+            throw new CampusError('Esta sección está disponible para Administración.', 403);
+        }
+        $_SESSION['seen'] = time();
+        match ($view) {
+            'perfil' => campusAdminProfileScreen($admin),
+            'notificaciones' => campusAdminNotificationsScreen($admin),
+            'modulo' => campusAdminModuleScreen($admin, is_string($_GET['seccion'] ?? null) ? $_GET['seccion'] : ''),
+        };
         exit;
     }
     if ($method === 'GET' && $view === 'panel') {
