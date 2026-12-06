@@ -402,8 +402,8 @@ function campusCourseContentScreen(array $admin, ?int $course, ?int $content, st
             <summary>Importar antología académica</summary>
             <form class="portal-form" method="post" enctype="multipart/form-data" action="campus.php?vista=importar-antologia">
               <?php campusContentPostFields($course, $content); ?>
-              <p>Introducción a la Filosofía · Edición 2027 · 58 registros. Se conservan los IDs existentes y no se duplican los contenidos.</p>
-              <div><label for="anthology-sql">Archivo SQL autorizado</label>
+              <p>Introducción a la Filosofía · Edición 2027 · 50 registros · Sin autoevaluaciones ni respuestas. Se conservan los IDs existentes y no se duplican los contenidos.</p>
+              <div><label for="anthology-sql">Archivo SQL autorizado (edición v2)</label>
                 <input id="anthology-sql" type="file" name="anthology_sql" accept=".sql">
               </div>
               <p>Si el archivo ya está instalado en la carpeta privada de contenidos del servidor, no es necesario seleccionarlo.</p>

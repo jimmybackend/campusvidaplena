@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 // Approved package: the SQL file is treated as data, never executed by PHP.
-const CAMPUS_ANTHOLOGY_FILE = 'introduccion_filosofia_2027.sql';
-const CAMPUS_ANTHOLOGY_SHA = '926d48b14016b194f7b19133ee444dc91a4d81ce2c052b154dd0417132fabeb9';
-const CAMPUS_ANTHOLOGY_MARK = '<!-- cvp:filosofia:2027:v1 -->';
+const CAMPUS_ANTHOLOGY_FILE = 'introduccion_filosofia_2027_v2.sql';
+const CAMPUS_ANTHOLOGY_SHA = '49a8ba30c6d249efbe7ba80c723e8e848e44f80b326f905e077f578de7fecdcd';
+const CAMPUS_ANTHOLOGY_MARK = '<!-- cvp:filosofia:2027:v2 -->';
 const CAMPUS_ANTHOLOGY_DIR = '/etc/campusvidaplena/contenidos';
 
 function campusAnthologyRows(string $path): array
@@ -21,12 +21,15 @@ function campusAnthologyRows(string $path): array
         if (!str_starts_with($line, 'INSERT INTO cvp_filo_stage VALUES (')) {
             continue;
         }
-        if (!preg_match('/\AINSERT INTO cvp_filo_stage VALUES \(CONVERT\(0x([0-9a-f]+) USING utf8mb4\),([0-9]+\.[0-9]{1,2}),CONVERT\(0x([0-9a-f]+) USING utf8mb4\),CONVERT\(0x([0-9a-f]+) USING utf8mb4\),CONVERT\(0x([0-9a-f]+) USING utf8mb4\),([01])\);\z/D', $line, $m)) {
+        $literal = "'((?:[^']++|'')*+)'";
+        $pattern = '~\AINSERT INTO cvp_filo_stage VALUES \(' . $literal . ',([0-9]+\.[0-9]{1,2}),' . $literal . ',' . $literal . ',' . $literal . ',([01])\);\z~D';
+        if (!preg_match($pattern, $line, $m)) {
             throw new CampusError('La estructura del archivo no es válida.');
         }
-        $rows[] = ['stage'=>hex2bin($m[1]), 'index'=>$m[2], 'type'=>hex2bin($m[3]), 'name'=>hex2bin($m[4]), 'body'=>hex2bin($m[5]), 'base'=>$m[6] === '1'];
+        $decode = static fn(string $value): string => str_replace("''", "'", $value);
+        $rows[] = ['stage'=>$decode($m[1]), 'index'=>$m[2], 'type'=>$decode($m[3]), 'name'=>$decode($m[4]), 'body'=>$decode($m[5]), 'base'=>$m[6] === '1'];
     }
-    if (count($rows) !== 58 || count(array_filter($rows, static fn(array $row): bool => $row['base'])) !== 23) {
+    if (count($rows) !== 50 || count(array_filter($rows, static fn(array $row): bool => $row['base'])) !== 23) {
         throw new CampusError('La antología no contiene todos los registros autorizados.');
     }
     return $rows;
@@ -56,6 +59,9 @@ function campusImportAnthology(int $course): string
         $subject = campusQuery("SELECT c.id,c.user_id,c.start_date,c.end_date FROM CourseSubjects c JOIN Programs p ON p.id=c.program_id WHERE c.id=? AND p.school_id=? AND p.name='Licenciatura en Teología' AND c.grade='Primero' AND c.name='Introducción a la Filosofía'", [$course, campusSchool()])->fetch(PDO::FETCH_ASSOC);
         if ($subject === false) {
             throw new CampusError('No se encontró la materia autorizada.', 409);
+        }
+        if ((int) campusQuery("SELECT COUNT(*) FROM CourseContents WHERE course_id=? AND LOCATE('<!-- cvp:filosofia:2027:v1 -->', COALESCE(description,''))>0", [$course])->fetchColumn() > 0) {
+            throw new CampusError('La edición anterior ya fue importada. Se requiere una migración revisada antes de importar la versión sin autoevaluaciones.', 409);
         }
         // Validate all target keys before making any changes.
         $changes = [];
