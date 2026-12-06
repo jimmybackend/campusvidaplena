@@ -1,3 +1,8 @@
+const updateAlert = document.querySelector('[data-campus-update-alert]');
+if (updateAlert) {
+  window.setTimeout(() => updateAlert.removeAttribute('data-campus-update-alert'), 5000);
+}
+
 const adminHeader = document.querySelector('.campus-admin-header');
 const menuButton = document.querySelector('#campus-menu-toggle');
 const sidebar = document.querySelector('#campus-admin-sidebar');
