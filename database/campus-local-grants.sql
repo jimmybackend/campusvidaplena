@@ -11,7 +11,9 @@ ON vidaplena.Programs TO 'campusphp'@'localhost';
 GRANT SELECT, INSERT (cycle, school_system, cycle_status, program_id),
     UPDATE (cycle, school_system, cycle_status, program_id)
 ON vidaplena.Cycles TO 'campusphp'@'localhost';
-GRANT SELECT ON vidaplena.Classrooms TO 'campusphp'@'localhost';
+GRANT SELECT, INSERT (shift, grade, group_abc, monthly_Tuition_Cost, location, status, cycle_Id),
+    UPDATE (shift, grade, group_abc, monthly_Tuition_Cost, location, status, cycle_Id)
+ON vidaplena.Classrooms TO 'campusphp'@'localhost';
 GRANT SELECT ON vidaplena.CourseSubjects TO 'campusphp'@'localhost';
 GRANT SELECT ON vidaplena.AssignStudentsToClassroom TO 'campusphp'@'localhost';
 GRANT SELECT ON vidaplena.AssignSubjectToTeachers TO 'campusphp'@'localhost';

@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/screens.php';
 require_once __DIR__ . '/../app/schools.php';
 require_once __DIR__ . '/../app/programs.php';
 require_once __DIR__ . '/../app/cycles.php';
+require_once __DIR__ . '/../app/classrooms.php';
 require_once __DIR__ . '/../app/updates.php';
 
 header('Cache-Control: no-store');
@@ -45,6 +46,8 @@ function campusSaveCatalog(string $view): never
             campusSaveProgram(...), campusProgramsScreen(...), 'program_notice'],
         'guardar-ciclo' => ['ciclos', CAMPUS_CYCLES_URL, 'cycle_id', campusCycleId(...),
             CAMPUS_CYCLE_FIELDS, campusSaveCycle(...), campusCyclesScreen(...), 'cycle_notice'],
+        'guardar-salon' => ['salones', CAMPUS_CLASSROOMS_URL, 'classroom_id', campusClassroomId(...),
+            CAMPUS_CLASSROOM_FIELDS, campusSaveClassroom(...), campusClassroomsScreen(...), 'classroom_notice'],
     };
     $title = campusAdminModule($section);
     $user = campusSessionUser();
@@ -113,7 +116,7 @@ try {
         campusJson(['csrf' => $_SESSION['csrf'], 'signedIn' => isset($_SESSION['user_id'])]);
     }
     if ($method === 'POST') {
-        if (in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo'], true)) {
+        if (in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon'], true)) {
             campusSaveCatalog($view);
         }
         if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
@@ -220,6 +223,14 @@ try {
             $notice = $_SESSION['cycle_notice'] ?? '';
             unset($_SESSION['cycle_notice']);
             campusCyclesScreen($admin, $id, $form, $notice);
+            exit;
+        }
+        if ($view === 'modulo' && $section === 'salones') {
+            $id = array_key_exists('id', $_GET) ? campusClassroomId($_GET['id']) : null;
+            $form = $id === null ? ['status' => 'Activo'] : campusClassroomRecord($id);
+            $notice = $_SESSION['classroom_notice'] ?? '';
+            unset($_SESSION['classroom_notice']);
+            campusClassroomsScreen($admin, $id, $form, $notice);
             exit;
         }
         match ($view) {
