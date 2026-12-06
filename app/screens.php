@@ -14,8 +14,8 @@ function campusScreen(string $title, callable $content, ?array $admin = null, st
   <title><?= campusEscape($title) ?> | Campus Vida Plena</title>
   <link rel="stylesheet" href="assets/portal.css">
   <?php if ($admin !== null) { ?>
-  <link rel="stylesheet" href="assets/portal-admin.css?v=2">
-  <script src="assets/portal-admin.js" defer></script>
+  <link rel="stylesheet" href="assets/portal-admin.css?v=3">
+  <script src="assets/portal-admin.js?v=3" defer></script>
   <?php } ?>
 </head>
 <body class="portal-page">
@@ -198,7 +198,7 @@ function campusReviewsScreen(array $accounts, string $notice, array $admin): voi
     }, $admin, 'verificaciones');
 }
 
-function campusUpdatesScreen(?array $result, string $notice, array $admin): void
+function campusUpdatesScreen(?array $result, string $notice, array $admin, bool $feedback): void
 {
     $state = $result['state'] ?? null;
     $messages = [
@@ -213,14 +213,25 @@ function campusUpdatesScreen(?array $result, string $notice, array $admin): void
         'branch' => 'La copia de la EC2 debe estar en la rama main.',
         'remote' => 'El repositorio remoto configurado no coincide con el del Campus.',
         'fetch' => 'La EC2 no pudo consultar la rama main en GitHub.',
+        'lint' => 'Se canceló la actualización porque falló la revisión de sintaxis PHP.',
+        'restored' => 'La versión nueva falló la prueba de acceso. Se restauró la versión anterior.',
+        'health' => 'Se instaló la versión, pero la prueba de acceso al Campus falló. Revisa el servicio en la EC2.',
         'merge' => 'No se pudo aplicar la actualización. Revisa la copia de la EC2.',
         'disabled' => 'El actualizador todavía no está habilitado en la EC2.',
     ];
-    campusScreen('Actualizaciones', static function () use ($result, $notice, $state, $messages): void {
+    $message = $notice !== '' ? $notice : ($messages[$state] ?? '');
+    $tone = match (true) {
+        $notice !== '' => 'error',
+        in_array($state, ['updated', 'current'], true) => 'success',
+        $state === 'available' => 'info',
+        default => 'error',
+    };
+    $announce = ($feedback || $notice !== '') && $tone !== 'info';
+
+    campusScreen('Actualizaciones', static function () use ($result, $state, $message, $tone, $announce): void {
         ?>
-  <?php if ($notice !== '') { ?><p class="portal-notice" role="alert"><?= campusEscape($notice) ?></p><?php } ?>
-  <?php if ($state !== null) { ?>
-    <p class="portal-notice" role="status"><?= campusEscape($messages[$state]) ?></p>
+  <?php if ($message !== '') { ?>
+    <p class="portal-notice campus-update-notice--<?= $tone ?>" role="<?= $tone === 'error' ? 'alert' : 'status' ?>"<?= $announce ? ' data-campus-update-alert' : '' ?>><?= campusEscape($message) ?></p>
   <?php } ?>
   <?php if (isset($result['installed'], $result['available'])) { ?>
   <dl class="campus-update-versions">

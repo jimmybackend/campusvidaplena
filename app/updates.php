@@ -38,10 +38,10 @@ function campusRunUpdate(bool $apply): array
     fclose($pipes[1]);
     $exitCode = proc_close($process);
 
-    if ($exitCode === 0 && preg_match('/^(current|available|updated|diverged|dirty|maintenance) ([a-f0-9]{40}) ([a-f0-9]{40})$/D', $output, $parts)) {
+    if ($exitCode === 0 && preg_match('/^(current|available|updated|restored|health|diverged|dirty|maintenance) ([a-f0-9]{40}) ([a-f0-9]{40})$/D', $output, $parts)) {
         return ['state' => $parts[1], 'installed' => $parts[2], 'available' => $parts[3]];
     }
 
-    $failures = ['busy', 'checkout', 'branch', 'remote', 'fetch', 'merge'];
+    $failures = ['busy', 'checkout', 'branch', 'remote', 'fetch', 'lint', 'merge'];
     return ['state' => in_array($output, $failures, true) ? $output : 'disabled'];
 }

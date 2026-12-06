@@ -20,8 +20,7 @@ const CAMPUS_ADMIN_MODULES = [
     ],
     'Marketing' => ['campanas' => 'Campañas'],
     'Aplicaciones' => [
-        'calendario' => 'Calendario', 'correo' => 'Correo', 'mensajes' => 'Mensajes',
-        'archivos' => 'Dropzone', 'juegos' => 'Juegos', 'ia' => 'Inteligencia artificial',
+        'calendario' => 'Calendario', 'correo' => 'Correo', 'archivos' => 'Dropzone',
     ],
     'Soporte y asistencia' => ['tickets' => 'Tickets', 'usuarios' => 'Administración de usuarios'],
     'Extras' => [
@@ -56,14 +55,14 @@ function campusAdminLinks(string $active): void
           if (in_array($heading, ['Marketing', 'Extras'], true)) {
               continue;
           }
-          if ($heading === 'Aplicaciones') {
-              unset($items['calendario'], $items['correo'], $items['archivos']);
-          }
       ?>
       <section>
-        <?php if ($heading !== 'Aplicaciones') { ?><h2><?= campusEscape($heading) ?></h2><?php } ?>
+        <h2><?= campusEscape($heading) ?></h2>
         <?php foreach ($items as $id => $label) {
             campusAdminLink($id, $label, 'campus.php?vista=modulo&seccion=' . $id, $active);
+        } ?>
+        <?php if ($heading === 'Aplicaciones') {
+            campusAdminLink('notificaciones', 'Notificaciones', 'campus.php?vista=notificaciones', $active);
         } ?>
         <?php if ($heading === 'Soporte y asistencia') {
             campusAdminLink('perfil', 'Perfil de usuario', 'campus.php?vista=perfil', $active);

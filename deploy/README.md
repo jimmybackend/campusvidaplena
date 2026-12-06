@@ -211,3 +211,5 @@ sudo mysql --protocol=socket -N vidaplena -e "SELECT COUNT(*) FROM information_s
 ```
 
 Con los tres módulos de autenticación y verificación del Campus, una instalación con el esquema EDU completo tiene 74 tablas si no se han agregado otras.
+
+Antes de aplicar una versión desde el panel, el actualizador comprueba la sintaxis de los PHP modificados. Después consulta la página de estado por HTTPS a través del Nginx local. Si falla esa comprobación, intenta restaurar la revisión anterior con `git reset --keep`, que protege cambios locales incompatibles. El aviso del panel indica el resultado. Si cambia `deploy/campus-update`, instala de nuevo el ejecutable con el comando de arriba tras actualizar desde la terminal.

@@ -58,9 +58,28 @@ if [[ $mode == check ]]; then
     printf 'available %s %s\n' "$installed" "$available"
     exit
 fi
+# Valida los PHP modificados desde Git antes de cambiar el sitio servido.
+if ! git_campus diff --name-only -z --diff-filter=ACMRT "$installed" "$available" -- '*.php' |
+    while IFS= read -r -d '' path; do
+        git_campus show "$available:$path" | /usr/bin/php -n -l >/dev/null 2>&1 || exit 1
+    done; then
+    fail lint
+fi
 [[ $(git_campus rev-parse --verify HEAD) == "$installed" ]] || fail busy
 # Los servicios web leen los archivos desde cuentas distintas de la que ejecuta Git.
 umask 022
 git_campus -c merge.autoStash=false merge --ff-only --no-edit "$available" >/dev/null 2>&1 || fail merge
 [[ $(git_campus rev-parse --verify HEAD) == "$available" ]] || fail merge
+# Consulta Nginx y PHP-FPM sin pasar por la sesión del administrador.
+if ! http_code=$(/usr/bin/curl --noproxy '*' --silent --fail --output /dev/null --write-out '%{http_code}' \
+    --connect-timeout 3 --max-time 8 --resolve campusvidaplena.com.mx:443:127.0.0.1 \
+    'https://campusvidaplena.com.mx/campus.php?vista=estado') || [[ $http_code != 200 ]]; then
+    if [[ $(git_campus rev-parse --verify HEAD) == "$available" ]] &&
+        git_campus reset --keep "$installed" >/dev/null 2>&1; then
+        printf 'restored %s %s\n' "$installed" "$available"
+        exit
+    fi
+    printf 'health %s %s\n' "$available" "$available"
+    exit
+fi
 printf 'updated %s %s\n' "$available" "$available"
