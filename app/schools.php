@@ -100,7 +100,7 @@ function campusSchoolsScreen(array $admin, ?int $id, array $form, string $notice
     <p class="portal-notice campus-update-notice--<?= $error ? 'error' : 'success' ?>" role="<?= $error ? 'alert' : 'status' ?>"><?= campusEscape($notice) ?></p>
   <?php } ?>
   <h2 id="formulario-escuela"><?= $id === null ? 'Agregar escuela' : 'Editar escuela' ?></h2>
-  <form class="portal-form campus-school-form" method="post" action="campus.php?vista=guardar-escuela">
+  <form class="portal-form campus-catalog-form" method="post" action="campus.php?vista=guardar-escuela">
     <?php campusCsrfField(); ?>
     <?php if ($id !== null) { ?><input type="hidden" name="school_id" value="<?= $id ?>"><?php } ?>
     <?php foreach (CAMPUS_SCHOOL_FIELDS as $field => $settings) {
@@ -127,7 +127,7 @@ function campusSchoolsScreen(array $admin, ?int $id, array $form, string $notice
         <?php } ?>
       </div>
     <?php } ?>
-    <div class="campus-school-form-actions">
+    <div class="campus-catalog-form-actions">
       <button type="submit"><?= $id === null ? 'Agregar escuela' : 'Guardar cambios' ?></button>
       <?php if ($id !== null) { ?><a href="<?= campusEscape(CAMPUS_SCHOOLS_URL) ?>">Cancelar</a><?php } ?>
     </div>
@@ -136,7 +136,7 @@ function campusSchoolsScreen(array $admin, ?int $id, array $form, string $notice
   <?php if ($schools === []) { ?>
     <p>Todavía no hay escuelas registradas.</p>
   <?php } else { ?>
-    <ul class="campus-school-list">
+    <ul class="campus-catalog-list">
     <?php foreach ($schools as $school) {
         $schoolId = (int) $school['id'];
         ?>
