@@ -17,7 +17,7 @@ function campusScreen(string $title, callable $content, ?array $admin = null, st
   <?php if ($admin !== null) { ?>
   <link rel="stylesheet" href="assets/portal-admin.css?v=6">
   <script src="assets/portal-admin.js?v=3" defer></script>
-  <?php if (in_array($section, ['escuelas', 'carreras', 'ciclos', 'salones', 'programas'], true)) { ?>
+  <?php if (in_array($section, ['escuelas', 'carreras', 'ciclos', 'salones', 'programas', 'academias', 'materias', 'biblioteca'], true)) { ?>
   <script src="assets/portal-catalog.js" defer></script>
   <?php } ?>
   <?php } ?>
