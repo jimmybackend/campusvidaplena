@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app/accounts.php';
 require_once __DIR__ . '/../app/screens.php';
+require_once __DIR__ . '/../app/schools.php';
 require_once __DIR__ . '/../app/updates.php';
 
 header('Cache-Control: no-store');
@@ -75,6 +76,22 @@ try {
                     $_SESSION['update_notice'] = $error->getMessage();
                 }
                 campusRedirect('campus.php?vista=actualizaciones');
+            case 'guardar-escuela':
+                $admin = campusRequireAdmin(campusSessionUser());
+                $id = array_key_exists('school_id', $_POST) ? campusSchoolRecordId($_POST['school_id']) : null;
+                $form = [];
+                foreach (array_keys(CAMPUS_SCHOOL_FIELDS) as $field) {
+                    $form[$field] = campusPost($field);
+                }
+                try {
+                    campusSaveSchool($id, $form);
+                } catch (CampusError $error) {
+                    http_response_code($error->getCode() ?: 422);
+                    campusSchoolsScreen($admin, $id, $form, $error->getMessage(), true);
+                    exit;
+                }
+                $_SESSION['school_notice'] = $id === null ? 'Escuela registrada.' : 'Cambios guardados.';
+                campusRedirect(CAMPUS_SCHOOLS_URL);
             case 'aprobar-verificacion':
                 $admin = campusRequireReviewAdmin(campusSessionUser());
                 campusApproveReview((int) $admin['id']);
@@ -121,15 +138,21 @@ try {
         exit;
     }
     if ($method === 'GET' && in_array($view, ['modulo', 'perfil', 'notificaciones'], true)) {
-        $admin = campusSessionUser();
-        if ($admin === null || $admin['role'] !== 'Administración') {
-            throw new CampusError('Esta sección está disponible para Administración.', 403);
-        }
+        $admin = campusRequireAdmin(campusSessionUser());
         $_SESSION['seen'] = time();
+        $section = is_string($_GET['seccion'] ?? null) ? $_GET['seccion'] : '';
+        if ($view === 'modulo' && $section === 'escuelas') {
+            $id = array_key_exists('id', $_GET) ? campusSchoolRecordId($_GET['id']) : null;
+            $form = $id === null ? ['school_status' => 'Activo'] : campusSchoolRecord($id);
+            $notice = $_SESSION['school_notice'] ?? '';
+            unset($_SESSION['school_notice']);
+            campusSchoolsScreen($admin, $id, $form, $notice);
+            exit;
+        }
         match ($view) {
             'perfil' => campusAdminProfileScreen($admin),
             'notificaciones' => campusAdminNotificationsScreen($admin),
-            'modulo' => campusAdminModuleScreen($admin, is_string($_GET['seccion'] ?? null) ? $_GET['seccion'] : ''),
+            'modulo' => campusAdminModuleScreen($admin, $section),
         };
         exit;
     }

@@ -29,6 +29,14 @@ const CAMPUS_ADMIN_MODULES = [
     ],
 ];
 
+function campusRequireAdmin(?array $user): array
+{
+    if ($user === null || $user['role'] !== 'Administración') {
+        throw new CampusError('Esta sección está disponible para Administración.', 403);
+    }
+    return $user;
+}
+
 function campusAdminModule(string $section): string
 {
     foreach (CAMPUS_ADMIN_MODULES as $modules) {

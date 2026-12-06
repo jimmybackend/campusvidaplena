@@ -2,7 +2,9 @@
 CREATE USER IF NOT EXISTS 'campusphp'@'localhost' IDENTIFIED VIA unix_socket;
 GRANT SELECT, INSERT ON vidaplena.Users TO 'campusphp'@'localhost';
 GRANT SELECT, INSERT ON vidaplena.UserSchools TO 'campusphp'@'localhost';
-GRANT SELECT ON vidaplena.Schools TO 'campusphp'@'localhost';
+GRANT SELECT, INSERT (name, school_type, address, city, state, country, postalcode, phone, email, website, school_status),
+    UPDATE (name, school_type, address, city, state, country, postalcode, phone, email, website, school_status)
+ON vidaplena.Schools TO 'campusphp'@'localhost';
 GRANT SELECT ON vidaplena.Programs TO 'campusphp'@'localhost';
 GRANT SELECT ON vidaplena.Classrooms TO 'campusphp'@'localhost';
 GRANT SELECT ON vidaplena.CourseSubjects TO 'campusphp'@'localhost';
