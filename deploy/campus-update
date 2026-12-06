@@ -59,6 +59,8 @@ if [[ $mode == check ]]; then
     exit
 fi
 [[ $(git_campus rev-parse --verify HEAD) == "$installed" ]] || fail busy
+# Los servicios web leen los archivos desde cuentas distintas de la que ejecuta Git.
+umask 022
 git_campus -c merge.autoStash=false merge --ff-only --no-edit "$available" >/dev/null 2>&1 || fail merge
 [[ $(git_campus rev-parse --verify HEAD) == "$available" ]] || fail merge
 printf 'updated %s %s\n' "$available" "$available"
