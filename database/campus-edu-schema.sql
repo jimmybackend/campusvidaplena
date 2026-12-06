@@ -1021,6 +1021,7 @@ CREATE TABLE IF NOT EXISTS `Programs` (
   `education_level` enum('Preescolar','Primaria','Secundaria','Preparatoria','Licenciatura','Maestría','Doctorado') CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
   `school_id` int DEFAULT NULL,
   `programsofstudy_id` int DEFAULT NULL,
+  `program_status` enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo',
   PRIMARY KEY (`id`),
   KEY `school_id` (`school_id`),
   CONSTRAINT `Programs_ibfk_1` FOREIGN KEY (`school_id`) REFERENCES `Schools` (`id`)

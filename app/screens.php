@@ -14,7 +14,7 @@ function campusScreen(string $title, callable $content, ?array $admin = null, st
   <title><?= campusEscape($title) ?> | Campus Vida Plena</title>
   <link rel="stylesheet" href="assets/portal.css">
   <?php if ($admin !== null) { ?>
-  <link rel="stylesheet" href="assets/portal-admin.css?v=4">
+  <link rel="stylesheet" href="assets/portal-admin.css?v=5">
   <script src="assets/portal-admin.js?v=3" defer></script>
   <?php } ?>
 </head>
