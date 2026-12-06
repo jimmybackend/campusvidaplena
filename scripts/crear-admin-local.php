@@ -28,13 +28,11 @@ try {
     $email = campusEmail(readAdminField('Correo'));
     $first = trim(readAdminField('Nombre'));
     $last = trim(readAdminField('Apellidos'));
-    $curp = strtoupper(trim(readAdminField('CURP')));
     $gender = trim(readAdminField('Género (Masculino, Femenino u Otro)'));
     if (!preg_match('/^[^\p{Cc}\p{Cs}\x{10000}-\x{10FFFF}]{1,120}$/u', $first)
         || !preg_match('/^[^\p{Cc}\p{Cs}\x{10000}-\x{10FFFF}]{1,120}$/u', $last)
-        || !preg_match('/^[A-Z0-9]{18}$/D', $curp)
         || !in_array($gender, ['Masculino', 'Femenino', 'Otro'], true)) {
-        throw new CampusError('Revisa el nombre, los apellidos, la CURP y el género.');
+        throw new CampusError('Revisa el nombre, los apellidos y el género.');
     }
 
     if (stream_isatty(STDIN)) {
@@ -75,8 +73,8 @@ try {
         }
         campusQuery(
             "INSERT INTO Users (firstname, lastname, curp, gender, email, password, role, chat, userstatus)
-             VALUES (?, ?, ?, ?, ?, ?, 'Administración', 0, 'Activo')",
-            [$first, $last, $curp, $gender, $email, $hash]
+             VALUES (?, ?, '', ?, ?, ?, 'Administración', 0, 'Activo')",
+            [$first, $last, $gender, $email, $hash]
         );
         campusQuery('INSERT INTO UserSchools (UserId, SchoolId) VALUES (?, ?)', [(int) $db->lastInsertId(), $school]);
         $db->commit();
