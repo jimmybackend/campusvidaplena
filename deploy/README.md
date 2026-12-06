@@ -79,6 +79,7 @@ Ejecuta la migración con el cliente MySQL y un usuario con permisos de DDL. Par
 
 ```bash
 mysql -u root -p adbbmis1_edu < database/campus-auth.sql
+mysql -u root -p adbbmis1_edu < database/campus-review.sql
 ```
 
 Crea un usuario de base exclusivo para el portal y limita sus permisos. Ejemplo para una base en la misma EC2 y una conexión desde localhost. Sustituye la contraseña y el origen de la cuenta por los de tu instalación.
@@ -95,6 +96,7 @@ GRANT SELECT ON adbbmis1_edu.AssignStudentsToClassroom TO 'campus_app'@'localhos
 GRANT SELECT ON adbbmis1_edu.AssignSubjectToTeachers TO 'campus_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON adbbmis1_edu.CampusAuthInvitations TO 'campus_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON adbbmis1_edu.CampusAuthRateLimits TO 'campus_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE (verified_at, verified_by) ON adbbmis1_edu.CampusAccountReviews TO 'campus_app'@'localhost';
 ```
 
 ## 3. Configurar la escuela y SMTP
@@ -119,9 +121,9 @@ fi
 sudoedit /etc/campusvidaplena/dbcvp.php
 ```
 
-Completa el DSN, usuario y contraseña para probar el inicio de sesión con una cuenta activa de Alumno, Docente o Administración. El inicio de sesión consulta `Users` sin depender de `school_id`. Configura el ID real para mostrar datos de la escuela y habilitar el registro. El registro también requiere credenciales SMTP. Usa el remitente autorizado por tu proveedor y un puerto con TLS, por ejemplo 587 con STARTTLS. Para una base remota configura TLS con la CA del servidor MySQL y restringe las conexiones al origen autorizado. El archivo real vive en `/etc/campusvidaplena/dbcvp.php`, fuera de `/var/www/campusvidaplena/public` y del repositorio. El grupo `campusphp` tiene permiso de lectura y solo root puede editarlo. Las instalaciones anteriores pueden seguir leyendo `/etc/campusvidaplena/config.php` hasta copiar su configuración al nuevo nombre.
+Completa el DSN, usuario y contraseña para probar el inicio de sesión con una cuenta activa de Alumno, Docente o Administración. El inicio de sesión consulta `Users` sin depender de `school_id`. Configura el ID real para mostrar datos de la escuela y habilitar el registro. Los códigos de confirmación del flujo anterior requieren SMTP. Usa el remitente autorizado por tu proveedor y un puerto con TLS, por ejemplo 587 con STARTTLS. Para una base remota configura TLS con la CA del servidor MySQL y restringe las conexiones al origen autorizado. El archivo real vive en `/etc/campusvidaplena/dbcvp.php`, fuera de `/var/www/campusvidaplena/public` y del repositorio. El grupo `campusphp` tiene permiso de lectura y solo root puede editarlo. Las instalaciones anteriores pueden seguir leyendo `/etc/campusvidaplena/config.php` hasta copiar su configuración al nuevo nombre.
 
-El servicio SMTP debe permitir enviar al correo de destino. Si usas Amazon SES en entorno aislado, verifica el remitente y el destinatario de pruebas o solicita acceso a producción antes de abrir el registro.
+El servicio SMTP debe permitir enviar al correo de destino. Si usas Amazon SES en entorno aislado, verifica el remitente y el destinatario de pruebas o solicita acceso a producción si necesitas finalizar confirmaciones anteriores.
 
 ## 4. Activar PHP-FPM y probar el acceso
 
@@ -134,13 +136,7 @@ sudo php-fpm -t &&
 curl -fsS https://campusvidaplena.com.mx/campus.php?vista=token
 ```
 
-La respuesta JSON con una clave `csrf` confirma que Nginx está ejecutando PHP. Desde el navegador registra un alumno con un correo de pruebas, confirma el código recibido y abre su panel. Para personal, genera una invitación de un solo uso válida 48 horas y entrégala únicamente a la persona autorizada. El comando imprime el código, sin enviar correos por su cuenta.
-
-```bash
-cd /var/www/campusvidaplena
-sudo -u campusphp php scripts/invitar.php correo-docente@dominio.example Docente
-sudo -u campusphp php scripts/invitar.php correo-admin@dominio.example 'Administración'
-```
+La respuesta JSON con una clave `csrf` confirma que Nginx está ejecutando PHP. Desde el navegador registra un alumno y confirma que abre su panel provisional. Luego inicia sesión como administrador y verifica la cuenta desde la lista de revisiones.
 
 ## Comprobar el estado del acceso
 
@@ -150,7 +146,7 @@ Abre [Estado del acceso](https://campusvidaplena.com.mx/campus.php?vista=estado)
 | --- | --- |
 | Nginx devuelve 502 | El servicio PHP-FPM y el socket del pool de Campus. |
 | MySQL indica «Sin conexión» | El DSN, las credenciales de MySQL, la CA y la autorización de la IP de la EC2 en el proveedor. |
-| MySQL conecta y la lectura indica «No disponible» | Que la base EDU tenga la tabla de usuarios y la migración `database/campus-auth.sql`, y que la cuenta de MySQL pueda leer ambas tablas. |
+| MySQL conecta y la lectura indica «No disponible» | Que la base EDU tenga la tabla de usuarios y la migración `database/campus-auth.sql`, y que se haya aplicado `database/campus-review.sql` y que la cuenta de MySQL pueda leer las tablas de acceso. |
 | Las tres comprobaciones están disponibles | La conexión y la lectura funcionan. Si persiste un error al iniciar sesión, revisa los permisos de escritura de la tabla de límites y la cuenta de EDU. |
 
 ## Base local nueva en la EC2
@@ -162,6 +158,7 @@ Con el usuario de sistema `campusphp` del pool creado, prepara la base local des
 ```bash
 sudo mysql --protocol=socket < database/campus-local.sql &&
 sudo mysql --protocol=socket vidaplena < database/campus-auth.sql &&
+sudo mysql --protocol=socket vidaplena < database/campus-review.sql &&
 sudo mysql --protocol=socket < database/campus-local-grants.sql &&
 sudo mysql --protocol=socket -NBe "SELECT @@socket; SELECT id, name, school_status FROM vidaplena.Schools WHERE id = 1000;"
 ```
@@ -184,4 +181,4 @@ Crea el primer administrador con la identidad del pool, desde una sesión SSH in
 sudo -u campusphp php scripts/crear-admin-local.php
 ```
 
-El comando pide correo, nombre, apellidos, género y contraseña. La CURP queda pendiente. Guarda el hash de contraseña y el vínculo a la escuela en una transacción. La cuenta inicial permite iniciar sesión sin SMTP. El registro público y las invitaciones por el formulario requieren SMTP para enviar códigos.
+El comando pide correo, nombre, apellidos, género y contraseña. La CURP queda pendiente. Guarda el hash de contraseña y el vínculo a la escuela en una transacción. La cuenta inicial permite iniciar sesión sin SMTP. El registro público también funciona sin SMTP. Las confirmaciones pendientes del flujo anterior siguen utilizando su código y SMTP.

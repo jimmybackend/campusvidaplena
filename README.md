@@ -10,11 +10,11 @@ Sitio institucional de la Licenciatura en Teología. Nginx debe servir únicamen
 
 Para editar los textos del cartel, abre `scripts/index.template.html`. Los valores de duración provienen del catálogo JSON y las tipografías, los colores y los ornamentos del cartel se ajustan en `public/assets/cartel.css`. El diseño del cartel académico está en `public/assets/plan.css` y sus materias provienen del catálogo JSON. Ejecuta nuevamente el generador si cambias la plantilla o el JSON.
 
-La portada y el catálogo se sirven como archivos estáticos. El acceso al Campus requiere PHP 8.3 o superior, PDO MySQL y SMTP. La futura aplicación puede consultar la oferta académica desde `/api/v1/programas/teologia.json`.
+La portada y el catálogo se sirven como archivos estáticos. El acceso al Campus requiere PHP 8.3 o superior y PDO MySQL. La futura aplicación puede consultar la oferta académica desde `/api/v1/programas/teologia.json`.
 
 ## Portal del Campus
 
-El menú de la portada abre el plan de estudios, el inicio de sesión y el registro. El correo electrónico sirve como usuario. La CURP se solicita después, como parte de la documentación de inscripción. Docentes y personal administrativo se registran con una invitación del Campus. Tras confirmar el correo, cada cuenta nueva abre su panel según el rol guardado. Las cuentas activas de Alumno, Docente y Administración ingresan con su correo y una contraseña compatible con `password_verify()`. El rol de `Users` determina su panel. Las inscripciones y materias se muestran cuando la cuenta está vinculada a la escuela activa configurada.
+El menú de la portada abre el plan de estudios, el inicio de sesión y el registro. El correo electrónico sirve como usuario. La CURP se solicita después, como parte de la documentación de inscripción. El registro público crea cuentas de alumno con 30 días de acceso provisional. Administración puede verificar una cuenta desde su panel. Las cuentas sin verificar ven una pantalla de estado al vencer ese plazo. Las cuentas activas de Alumno, Docente y Administración ingresan con su correo y una contraseña compatible con `password_verify()`. El rol de `Users` determina su panel. Las inscripciones y materias se muestran cuando la cuenta está vinculada a la escuela activa configurada.
 
 Consulta la [guía de despliegue para la EC2](deploy/README.md) para preparar la base, el correo y el servidor.
 

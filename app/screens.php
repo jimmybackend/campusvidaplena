@@ -33,6 +33,7 @@ function campusStatusScreen(): void
         $connected = true;
         $db->query('SELECT id, firstname, lastname, email, password, role, userstatus FROM Users LIMIT 0');
         $db->query('SELECT bucket, attempts, expires_at FROM CampusAuthRateLimits LIMIT 0');
+        $db->query('SELECT user_id, expires_at, verified_at FROM CampusAccountReviews LIMIT 0');
         $tablesAccessible = true;
     } catch (Throwable) {
         // La página pública solo muestra el resultado de cada comprobación.
@@ -148,13 +149,56 @@ function campusPanelData(array $user): array
     };
 }
 
+function campusReviewsScreen(array $accounts, string $notice): void
+{
+    campusScreen('Verificación de cuentas', static function () use ($accounts, $notice): void {
+        ?>
+  <?php if ($notice !== '') { ?><p role="status"><?= campusEscape($notice) ?></p><?php } ?>
+  <?php if ($accounts === []) { ?>
+    <p>Las cuentas del Campus están al día.</p>
+  <?php } else { ?>
+    <p>Confirma la identidad de cada alumno antes de marcar su cuenta como verificada.</p>
+    <div class="portal-table">
+      <table>
+        <thead><tr><th scope="col">Alumno</th><th scope="col">Vencimiento</th><th scope="col">Acción</th></tr></thead>
+        <tbody>
+          <?php foreach ($accounts as $account) { ?>
+          <tr>
+            <td><?= campusEscape($account['firstname'] . ' ' . $account['lastname']) ?><br><?= campusEscape($account['email']) ?></td>
+            <td><?= campusEscape(campusReviewDeadline((int) $account['expires_at'])) ?></td>
+            <td>
+              <form class="portal-secondary" method="post" action="campus.php?vista=aprobar-verificacion">
+                <?php campusCsrfField(); ?>
+                <input type="hidden" name="user_id" value="<?= (int) $account['id'] ?>">
+                <button type="submit">Marcar como verificada</button>
+              </form>
+            </td>
+          </tr>
+          <?php } ?>
+        </tbody>
+      </table>
+    </div>
+  <?php } ?>
+  <a href="campus.php?vista=panel">Volver al panel</a>
+        <?php
+    });
+}
+
 function campusPanelScreen(array $user): void
 {
-    [$section, $rows, $empty] = campusPanelData($user);
-    campusScreen(CAMPUS_ROLES[$user['role']], static function () use ($user, $section, $rows, $empty): void {
+    $deadline = $user['role'] === 'Administración' ? null : campusPendingReview((int) $user['id']);
+    $expired = $deadline !== null && $deadline <= time();
+    [$section, $rows, $empty] = $expired ? ['', [], ''] : campusPanelData($user);
+    campusScreen(CAMPUS_ROLES[$user['role']], static function () use ($user, $deadline, $expired, $section, $rows, $empty): void {
         ?>
   <p>Hola, <strong><?= campusEscape($user['firstname'] . ' ' . $user['lastname']) ?></strong>.</p>
   <p><?= campusEscape($user['email']) ?></p>
+  <?php if ($expired) { ?>
+    <p class="portal-notice" role="status">Tu acceso provisional venció. Comunícate con el Campus para verificar tu cuenta y recuperar el acceso.</p>
+  <?php } else { ?>
+  <?php if ($deadline !== null) { ?>
+    <p class="portal-notice" role="status">Acceso provisional hasta el <?= campusEscape(campusReviewDeadline($deadline)) ?> (hora de Ciudad de México). Tu cuenta está pendiente de revisión.</p>
+  <?php } ?>
   <h2><?= campusEscape($section) ?></h2>
   <?php if ($rows === []) { ?>
     <p><?= campusEscape($empty) ?></p>
@@ -166,6 +210,7 @@ function campusPanelScreen(array $user): void
       </table>
     </div>
   <?php } ?>
+  <?php } ?>
   <form class="portal-secondary" method="post" action="campus.php?vista=salir">
     <?php campusCsrfField(); ?>
     <button type="submit">Cerrar sesión</button>
@@ -174,6 +219,7 @@ function campusPanelScreen(array $user): void
     <a href="./#inicio">Inicio</a>
     <?php if ($user['role'] === 'Administración') { ?>
     <a href="./#plan">Plan de estudios</a>
+    <a href="campus.php?vista=verificaciones">Verificación de cuentas</a>
     <?php } ?>
   </nav>
         <?php

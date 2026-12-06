@@ -1,9 +1,6 @@
 const menu = document.querySelector('.portal-menu');
 const plan = document.querySelector('#plan');
 const home = document.querySelector('#inicio');
-const role = document.querySelector('#register-role');
-const inviteWrap = document.querySelector('#register-invite-wrap');
-const invite = document.querySelector('#register-invite');
 
 function openDialog(id) {
   const current = document.querySelector('.portal-dialog[open]');
@@ -53,16 +50,6 @@ document.addEventListener('keydown', (event) => {
     menu.querySelector('summary').focus();
   }
 });
-
-function updateInvitation() {
-  const required = role.value !== 'Alumno';
-  inviteWrap.hidden = !required;
-  invite.required = required;
-  invite.disabled = !required;
-}
-role.addEventListener('change', updateInvitation);
-window.addEventListener('pageshow', updateInvitation);
-updateInvitation();
 
 async function campusRequest(url, options = {}) {
   const response = await fetch(url, { ...options, credentials: 'same-origin', cache: 'no-store' });

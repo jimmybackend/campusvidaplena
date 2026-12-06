@@ -58,16 +58,9 @@
     <label for="register-password">Contraseña</label>
     <input id="register-password" type="password" name="password" autocomplete="new-password" minlength="12" aria-describedby="register-password-help" required>
     <small id="register-password-help">Mínimo 12 caracteres.</small>
-    <label for="register-role">Tipo de cuenta</label>
-    <select id="register-role" name="role">
-      <option>Alumno</option><option>Docente</option><option>Administración</option>
-    </select>
-    <div id="register-invite-wrap" hidden>
-      <label for="register-invite">Código de invitación del Campus</label>
-      <input id="register-invite" name="invitation" maxlength="48" autocomplete="off" disabled>
-    </div>
+    <p>La cuenta de alumno incluye 30 días de acceso mientras el Campus revisa tu registro.</p>
     <p class="portal-notice" data-message role="alert" hidden></p>
-    <button type="submit">Enviar código al correo</button>
+    <button type="submit">Crear cuenta</button>
   </form>
   <button type="button" class="portal-text-button" data-dialog="acceso">Ya tengo cuenta</button>
 </dialog>
