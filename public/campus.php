@@ -5,6 +5,7 @@ require_once __DIR__ . '/../app/accounts.php';
 require_once __DIR__ . '/../app/screens.php';
 require_once __DIR__ . '/../app/schools.php';
 require_once __DIR__ . '/../app/programs.php';
+require_once __DIR__ . '/../app/study-programs.php';
 require_once __DIR__ . '/../app/cycles.php';
 require_once __DIR__ . '/../app/classrooms.php';
 require_once __DIR__ . '/../app/updates.php';
@@ -38,6 +39,7 @@ function campusSessionUser(): ?array
 
 function campusSaveCatalog(string $view): never
 {
+    $user = campusSessionUser();
     [$section, $url, $idKey, $parseId, $fields, $save, $render, $notice] = match ($view) {
         'guardar-escuela' => ['escuelas', CAMPUS_SCHOOLS_URL, 'school_id', campusSchoolRecordId(...),
             array_keys(CAMPUS_SCHOOL_FIELDS), campusSaveSchool(...), campusSchoolsScreen(...), 'school_notice'],
@@ -48,9 +50,11 @@ function campusSaveCatalog(string $view): never
             CAMPUS_CYCLE_FIELDS, campusSaveCycle(...), campusCyclesScreen(...), 'cycle_notice'],
         'guardar-salon' => ['salones', CAMPUS_CLASSROOMS_URL, 'classroom_id', campusClassroomId(...),
             CAMPUS_CLASSROOM_FIELDS, campusSaveClassroom(...), campusClassroomsScreen(...), 'classroom_notice'],
+        'guardar-programa-estudio' => ['programas', CAMPUS_STUDY_PROGRAMS_URL, 'study_program_id', campusStudyProgramId(...),
+            CAMPUS_STUDY_FIELDS, static fn (?int $id, array $form) => campusSaveStudyProgram($id, $form, (int) $user['id']),
+            campusStudyProgramsScreen(...), 'study_program_notice'],
     };
     $title = campusAdminModule($section);
-    $user = campusSessionUser();
     if ($user === null) {
         http_response_code(403);
         campusScreen($title, static function (): void {
@@ -116,7 +120,7 @@ try {
         campusJson(['csrf' => $_SESSION['csrf'], 'signedIn' => isset($_SESSION['user_id'])]);
     }
     if ($method === 'POST') {
-        if (in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon'], true)) {
+        if (in_array($view, ['guardar-escuela', 'guardar-carrera', 'guardar-ciclo', 'guardar-salon', 'guardar-programa-estudio'], true)) {
             campusSaveCatalog($view);
         }
         if (!hash_equals($_SESSION['csrf'], campusPost('csrf'))) {
@@ -231,6 +235,14 @@ try {
             $notice = $_SESSION['classroom_notice'] ?? '';
             unset($_SESSION['classroom_notice']);
             campusClassroomsScreen($admin, $id, $form, $notice);
+            exit;
+        }
+        if ($view === 'modulo' && $section === 'programas') {
+            $id = array_key_exists('id', $_GET) ? campusStudyProgramId($_GET['id']) : null;
+            $form = $id === null ? ['status' => 'Activo'] : campusStudyProgramRecord($id);
+            $notice = $_SESSION['study_program_notice'] ?? '';
+            unset($_SESSION['study_program_notice']);
+            campusStudyProgramsScreen($admin, $id, $form, $notice);
             exit;
         }
         match ($view) {
