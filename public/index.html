@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="assets/portal.css">
   <script src="assets/inscripcion.js" defer></script>
   <script src="assets/portal.js?v=db33460602c7" defer></script>
+  <link rel="stylesheet" href="assets/bedrock-chat.css?v=1">
+  <script src="assets/bedrock-chat.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -419,5 +421,13 @@
     <a href="https://wa.me/529613304975?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20la%20Licenciatura%20en%20Teolog%C3%ADa%20de%20Campus%20M%C3%B3vil%20Vida%20Plena.">WhatsApp 961 330 4975 <span aria-hidden="true">↗</span></a>
   </div>
 </footer>
+<button id="vida-chat-launch" type="button" aria-label="Abrir asistente virtual Vida Plena" aria-haspopup="dialog"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5h22v16H14l-7 6v-6H5z" stroke-linejoin="round"/><path d="M10 11h12M10 16h8" stroke-linecap="round"/></svg></button>
+<dialog id="vida-chat" aria-labelledby="vida-chat-title">
+  <header><h2 id="vida-chat-title">Asistente Virtual Vida Plena</h2><button type="button" data-vida-close aria-label="Cerrar chat">×</button></header>
+  <div role="log" aria-live="polite" aria-label="Conversación"><p class="vida-chat-message assistant">¡Bienvenido! Soy el asistente virtual del Campus. Pregúntame sobre la Licenciatura en Teología, las modalidades o los requisitos de inscripción.</p></div>
+  <p role="status"></p>
+  <form><label for="vida-chat-question">Tu pregunta</label><textarea id="vida-chat-question" maxlength="500" required placeholder="¿Cuánto dura la licenciatura?"></textarea><button type="submit">Enviar</button></form>
+  <p class="vida-chat-foot">Respuestas generadas por IA; confirma los datos con el Campus. No compartas datos personales. <a href="https://wa.me/529613304975">Informes por WhatsApp</a>.</p>
+</dialog>
 </body>
 </html>
