@@ -1,0 +1,16 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'enabled' => false,
+    'region' => 'us-east-1',
+    'model_id' => 'amazon.nova-lite-v1:0',
+    'auth_mode' => 'instance_role', // O 'credentials' para credenciales privadas.
+    'access_key_id' => '',
+    'secret_access_key' => '',
+    'session_token' => '',
+    'max_tokens' => 500,
+    'temperature' => 0.2,
+    'requests_per_hour' => 60,
+    'requests_per_day' => 200,
+];
