@@ -19,6 +19,10 @@ header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 
 $view = is_string($_GET['vista'] ?? null) ? $_GET['vista'] : 'panel';
+if ($view === 'chat-publico') {
+    require_once __DIR__ . '/../app/bedrock-chat.php';
+    campusPublicChat();
+}
 $method = $_SERVER['REQUEST_METHOD'];
 $json = in_array($view, ['token', 'ingresar', 'registro'], true);
 
