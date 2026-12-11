@@ -5,10 +5,15 @@ return [
     'enabled' => false,
     'region' => 'us-east-1',
     'model_id' => 'amazon.nova-lite-v1:0',
-    'auth_mode' => 'instance_role', // O 'credentials' para credenciales privadas.
+    'auth_mode' => 'credentials', // Alternativa recomendada en EC2: instance_role.
     'access_key_id' => '',
     'secret_access_key' => '',
     'session_token' => '',
+    // S3 shares the AWS identity; integration remains disabled pending ownership checks.
+    's3_enabled' => false,
+    's3_region' => 'us-east-1',
+    's3_bucket' => 'm41717c71ck',
+    's3_prefix' => '', // Confirm the actual Drive user object prefix before enabling.
     'max_tokens' => 500,
     'temperature' => 0.2,
     'requests_per_hour' => 60,
