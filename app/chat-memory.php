@@ -49,8 +49,13 @@ function campusChatNew(string $email): array
 function campusChatTranscript(array $chat): string
 {
     $text = "CAMPUS MÓVIL VIDA PLENA\nRegistro de orientación académica\nFecha: ".$chat['created']."\nCorreo declarado (no verificado): ".$chat['email']."\nConsentimiento de almacenamiento: sí\n\n";
+    $block = static function(string $value): string {
+        $value = str_replace(["\r\n","\r"],"\n",$value);
+        $value = preg_replace('~[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\x{202A}-\x{202E}\x{2066}-\x{2069}]~u','',$value) ?? '';
+        return '  '.str_replace("\n","\n  ",$value);
+    };
     foreach ($chat['turns'] as $turn) {
-        $text .= '['.$turn['at']."] ASPIRANTE:\n".$turn['question']."\nASISTENTE:\n".$turn['reply']."\nEstado: ".$turn['status']."\n\n";
+        $text .= '['.$turn['at']."] ASPIRANTE:\n".$block($turn['question'])."\nASISTENTE:\n".$block($turn['reply'])."\nEstado: ".$turn['status']."\n\n";
     }
     return $text;
 }
