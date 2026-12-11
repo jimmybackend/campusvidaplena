@@ -39,7 +39,7 @@ function campusAwsOptions(array $config, string $region): array
 function campusAwsS3(array $config): Aws\S3\S3Client
 {
     if (($config['s3_enabled'] ?? false) !== true) throw new RuntimeException('S3 desactivado');
-    if (!preg_match('~^Data[1-9][0-9]*/$~D', (string)($config['s3_prefix'] ?? ''))) {
+    if (!preg_match('~^Data(?:[2-9]|[1-9][0-9]+)/$~D', (string)($config['s3_prefix'] ?? ''))) {
         throw new RuntimeException('Raíz Drive no verificada');
     }
     if (empty($config['s3_bucket'])) throw new RuntimeException('Bucket no configurado');
