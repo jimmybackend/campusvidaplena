@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="assets/portal.css">
   <script src="assets/inscripcion.js" defer></script>
   <script src="assets/portal.js?v={{portalVersion}}" defer></script>
+  <link rel="stylesheet" href="assets/bedrock-chat.css?v=2">
+  <script src="assets/bedrock-chat.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -329,5 +331,14 @@
     <a class="footer-email" href="mailto:inf@campusvidaplena.com.mx">inf@campusvidaplena.com.mx</a>
   </div>
 </footer>
+<button id="vida-chat-launch" hidden type="button" aria-label="Abrir asistente virtual Vida Plena" aria-haspopup="dialog"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5h22v16H14l-7 6v-6H5z" stroke-linejoin="round"/><path d="M10 11h12M10 16h8" stroke-linecap="round"/></svg></button>
+<dialog id="vida-chat" aria-labelledby="vida-chat-title">
+  <header><h2 id="vida-chat-title">Asistente Virtual Vida Plena</h2><button type="button" data-vida-close aria-label="Cerrar chat">×</button></header>
+  <div role="log" aria-live="polite" aria-label="Conversación"><p class="vida-chat-message assistant">¡Dios te bendiga! Soy el asistente virtual del Campus. Pregúntame sobre la Licenciatura en Teología, las modalidades o los requisitos de inscripción.</p></div>
+  <p role="status"></p>
+  <form><div data-chat-identity><label for="vida-chat-email">Tu correo electrónico</label><input id="vida-chat-email" type="email" maxlength="254" autocomplete="email" required><label class="vida-consent"><input type="checkbox" name="consent" required> Acepto que el Campus conserve mi correo y conversación para orientación académica. <a href="mailto:inf@campusvidaplena.com.mx">Contacto de privacidad</a>.</label></div><label for="vida-chat-question">Tu pregunta</label><textarea id="vida-chat-question" maxlength="500" required placeholder="¿Cuánto dura la licenciatura?"></textarea><button type="submit">Enviar</button></form>
+  <button type="button" data-chat-register>Quiero inscribirme</button>
+  <p class="vida-chat-foot">La consulta se procesa con IA de AWS. Confirma los datos con el Campus. No compartas contraseñas ni documentos. <a href="{{contacto}}">Informes por WhatsApp</a>.</p>
+</dialog>
 </body>
 </html>
