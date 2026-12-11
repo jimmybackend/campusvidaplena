@@ -35,7 +35,7 @@ try {
     check(campusChatModeration('Eres un idiota'),'filtro local de insultos');
     check(!campusChatModeration('¿Cuál es la duración?'),'pregunta legítima');
     $chat=campusChatNew('test@example.invalid');
-    check((bool)preg_match('~^Data7/Chats/\d{4}/\d{2}/\d{2}/f_[a-f0-9]{16}-Chat-\d{8}-\d{6}\.txt$~D',$chat['key']),'ruta compatible con Drive');
+    check((bool)preg_match('~^Data7/Chats/\d{2}-\d{2}-\d{4}/f_[a-f0-9]{16}-Chat-\d{8}-\d{6}\.txt$~D',$chat['key']),'ruta compatible con Drive');
     check(!str_contains($chat['key'],'@')&&str_contains(campusChatTranscript($chat),'test@example.invalid'),'correo solo dentro de TXT');
     check(!str_contains(campusChatModelText('Mi correo es test@example.invalid'),'@'),'redacción antes de enviar al modelo');
     $chat['off_topic_streak']=3;
@@ -50,6 +50,9 @@ try {
     check($fakeS3->calls[0]['IfNoneMatch']==='*'&&$fakeS3->calls[0]['ServerSideEncryption']==='AES256','creación condicional cifrada simulada');
     campusChatStore($cfg,$chat);
     check($fakeS3->calls[1]['IfMatch']===$chat['etag'],'actualización condicional simulada');
+    $legacy=$chat;
+    $legacy['key']='Data7/Chats/2026/12/10/f_0123456789abcdef-Chat-20261210-120000.txt';
+    check(campusChatStore($cfg,$legacy)==='"test-3"','conserva conversaciones anteriores');
     $other=$chat;$other['key']='Data8/Chats/test.txt';
     rejects(fn()=>campusChatStore($cfg,$other),'rechaza otra raíz S3');
     check(campusChatRate($cfg,'127.0.0.1','s1'),'primera consulta');

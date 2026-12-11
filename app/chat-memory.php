@@ -42,7 +42,7 @@ function campusChatNew(string $email): array
 {
     $now = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
     return ['email'=>$email,'created'=>$now->format(DATE_ATOM),
-        'key'=>'Data7/Chats/'.$now->format('Y/m/d').'/f_'.bin2hex(random_bytes(8)).'-Chat-'.$now->format('Ymd-His').'.txt',
+        'key'=>'Data7/Chats/'.$now->format('d-m-Y').'/f_'.bin2hex(random_bytes(8)).'-Chat-'.$now->format('Ymd-His').'.txt',
         'turns'=>[],'strikes'=>0,'off_topic_streak'=>0,'etag'=>null];
 }
 
@@ -62,7 +62,7 @@ function campusChatTranscript(array $chat): string
 
 function campusChatStore(array $config, array $chat): string
 {
-    if (($config['s3_prefix'] ?? '') !== 'Data7/' || !preg_match('~^Data7/Chats/\d{4}/\d{2}/\d{2}/f_[a-f0-9]{16}-Chat-\d{8}-\d{6}\.txt$~D', $chat['key'])) {
+    if (($config['s3_prefix'] ?? '') !== 'Data7/' || !preg_match('~^Data7/Chats/(?:\d{2}-\d{2}-\d{4}|\d{4}/\d{2}/\d{2})/f_[a-f0-9]{16}-Chat-\d{8}-\d{6}\.txt$~D', $chat['key'])) {
         throw new RuntimeException('Chat storage root invalid');
     }
     $s3 = campusAwsS3($config);
