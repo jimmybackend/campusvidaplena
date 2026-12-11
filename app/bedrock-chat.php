@@ -32,6 +32,9 @@ function campusPublicChat(): never
             }
             $chat=campusChatNew($email);
         }
+        if (campusPost('email')!=='' && strtolower(trim(campusPost('email')))!==$chat['email']) {
+            $reply(409,['error'=>'Ya existe una conversación en esta sesión con otro correo. Utiliza el correo inicial.']);
+        }
         if ($chat['strikes']>=3 || count($chat['turns'])>=30) $reply(429,['error'=>'Esta conversación ha finalizado. Consulta nuestros informes por WhatsApp.','blocked'=>true]);
         if (!campusChatRate($config,campusClient(),session_id())) $reply(429,['error'=>'Límite de consultas alcanzado. Intenta más tarde o usa WhatsApp.']);
         $status='abuse'; $answer='';
@@ -48,7 +51,7 @@ function campusPublicChat(): never
             $r=$client->converse([
                 'modelId'=>(string)$config['model_id'],
                 'system'=>[['text'=>$system]],
-                'messages'=>[['role'=>'user','content'=>[['text'=>json_encode(['context'=>$context,'question'=>$message],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]]]]],
+                'messages'=>[['role'=>'user','content'=>[['text'=>json_encode(['context'=>$context,'question'=>$message],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]]]],
                 'inferenceConfig'=>['maxTokens'=>max(128,min(800,(int)($config['max_tokens']??500))),'temperature'=>0.0],
             ]);
             $raw='';
