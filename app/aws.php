@@ -43,5 +43,6 @@ function campusAwsS3(array $config): Aws\S3\S3Client
         throw new RuntimeException('Raíz Drive no verificada');
     }
     if (empty($config['s3_bucket'])) throw new RuntimeException('Bucket no configurado');
-    return new Aws\S3\S3Client(campusAwsOptions($config, (string)($config['s3_region'] ?? '')));
+    $options = campusAwsOptions($config, (string)($config['s3_region'] ?? ''));
+    return new Aws\S3\S3Client($options);
 }
