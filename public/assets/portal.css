@@ -67,6 +67,14 @@
 #inicio,
 #plan { scroll-margin-top: 4.75rem; }
 .portal-page { margin: 0; background: #f1f5f8; line-height: 1.5; }
+.portal-footer {
+  padding: 1rem;
+  background: #10243e;
+  color: #f2d69a;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.portal-footer a { color: inherit; }
 .portal-content {
   box-sizing: border-box;
   width: min(calc(100% - 2rem), 48rem);

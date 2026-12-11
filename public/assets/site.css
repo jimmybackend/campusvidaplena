@@ -30,6 +30,7 @@ li + li { margin-top: .35rem; }
 [data-whatsapp-card] { cursor: pointer; }
 .footer a { font-size: .89rem; text-decoration: none; }
 .footer .footer-domain { color: var(--gold); font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.footer .footer-email { color: var(--gold); overflow-wrap: anywhere; }
 .footer a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
 .program-nav { display: flex; justify-content: center; background: var(--paper); border-bottom: 1px solid var(--line); padding-inline: .65rem; }
