@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+// Public chat is independent from the MySQL-backed Campus modules.
+if (($_GET['vista'] ?? null) === 'chat-publico') {
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    require_once __DIR__ . '/../app/bedrock-chat.php';
+    campusPublicChat();
+}
+
 require_once __DIR__ . '/../app/accounts.php';
 require_once __DIR__ . '/../app/screens.php';
 require_once __DIR__ . '/../app/schools.php';
@@ -19,10 +28,6 @@ header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 
 $view = is_string($_GET['vista'] ?? null) ? $_GET['vista'] : 'panel';
-if ($view === 'chat-publico') {
-    require_once __DIR__ . '/../app/bedrock-chat.php';
-    campusPublicChat();
-}
 $method = $_SERVER['REQUEST_METHOD'];
 $json = in_array($view, ['token', 'ingresar', 'registro'], true);
 
