@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/aws.php';
 
 function campusPublicChat(): never
 {
@@ -25,43 +26,11 @@ function campusPublicChat(): never
         if ($message === '' || !mb_check_encoding($message, 'UTF-8') || mb_strlen($message) > 500) {
             $reply(422, ['error' => 'Escribe una pregunta de hasta 500 caracteres.']);
         }
-        $path = '/etc/campusvidaplena/aws-bedrock.php';
-        if (!is_readable($path)) {
+        $config = campusAwsConfig();
+        if (($config['enabled'] ?? false) !== true) {
             $reply(503, ['error' => 'El asistente aún no está disponible. Consulta nuestros informes por WhatsApp.']);
         }
-        $config = require $path;
-        if (!is_array($config) || ($config['enabled'] ?? false) !== true) {
-            $reply(503, ['error' => 'El asistente aún no está disponible. Consulta nuestros informes por WhatsApp.']);
-        }
-        $autoload = '/opt/campusvidaplena-bedrock/vendor/autoload.php';
-        if (!is_readable($autoload)) {
-            throw new RuntimeException('SDK no instalado');
-        }
-        require_once $autoload;
-        $options = [
-            'region' => (string) $config['region'],
-            'version' => 'latest',
-            'http' => ['connect_timeout' => 4, 'timeout' => 20],
-            'retries' => 0,
-        ];
-        if (($config['auth_mode'] ?? '') === 'credentials') {
-            if (empty($config['access_key_id']) || empty($config['secret_access_key'])) {
-                throw new RuntimeException('Credenciales incompletas');
-            }
-            $options['credentials'] = [
-                'key' => $config['access_key_id'],
-                'secret' => $config['secret_access_key'],
-            ];
-            if (!empty($config['session_token'])) {
-                $options['credentials']['token'] = $config['session_token'];
-            }
-        } elseif (($config['auth_mode'] ?? '') !== 'instance_role') {
-            throw new RuntimeException('Modo AWS inválido');
-        } else {
-            $options['credentials'] = Aws\Credentials\CredentialProvider::memoize(
-                Aws\Credentials\CredentialProvider::instanceProfile(['timeout' => 2, 'retries' => 0])
-            );
-        }
+        $options = campusAwsOptions($config, (string)($config['region'] ?? ''));
         $catalog = file_get_contents(__DIR__ . '/../public/api/v1/programas/teologia.json');
         if ($catalog === false || strlen($catalog) > 25000) {
             throw new RuntimeException('Catálogo inválido');

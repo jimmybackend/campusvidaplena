@@ -23,3 +23,8 @@ No dar permisos administrativos. Activar enabled solo después de verificar IAM 
 El endpoint usa las tablas y límites existentes de CampusAuthRateLimits. No requiere migración.
 Los límites de solicitudes no equivalen a un presupuesto monetario exacto.
 Probar el modal en la portada, respuesta, límite y el flujo de acceso existente.
+
+
+## AWS compartido y Drive
+
+El SDK y las credenciales ya instalados en EC2 sirven para ambos clientes mediante `app/aws.php`. No sobrescribir el archivo privado existente. `enabled` y `s3_enabled` permanecen independientes. Drive usa `Data<ID>/` para usuarios ordinarios y `Data/` para el usuario 1; nunca adivinar el ID ni usar el usuario 1. Verificar la cuenta, su raíz registrada en S3Folders y los permisos IAM efectivos. El servicio SingleUploadService de Drive registra el catálogo, calcula SHA-256 y aplica moderación; no escribir adjuntos directamente en el bucket sin esa integración. El cliente S3 es infraestructura preparatoria, no un endpoint de carga. Mantener S3 desactivado hasta implementar el flujo autorizado y verificarlo. No clonar permisos de EC2, costos u otros servicios.

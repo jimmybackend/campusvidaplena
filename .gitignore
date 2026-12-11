@@ -1,4 +1,7 @@
 /vendor/
 dbcvp.php
-
 aws-bedrock.php
+.env
+.env.*
+!.env.example
+*.env
