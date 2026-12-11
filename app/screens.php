@@ -36,6 +36,9 @@ function campusScreen(string $title, callable $content, ?array $admin = null, st
   <?php $content(); ?>
 </main>
 <?php if ($admin !== null) { ?></div><?php } ?>
+<footer class="portal-footer">
+  <a href="mailto:inf@campusvidaplena.com.mx">inf@campusvidaplena.com.mx</a>
+</footer>
 </body>
 </html>
     <?php
