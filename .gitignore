@@ -1,2 +1,6 @@
 /vendor/
 dbcvp.php
+.env
+.env.*
+!.env.example
+*.env
