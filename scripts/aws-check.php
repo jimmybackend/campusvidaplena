@@ -23,6 +23,9 @@ try {
     if (!empty($config['s3_prefix']) && $config['s3_prefix'] !== $prefix) {
         throw new RuntimeException('El prefijo no coincide con la configuración');
     }
+    if ($write && ($config['s3_prefix'] ?? '') !== $prefix) {
+        throw new RuntimeException('Configura la raíz verificada antes de probar escritura');
+    }
     $sts = new Aws\Sts\StsClient(campusAwsOptions($config, (string)($config['region'] ?? '')));
     $sts->getCallerIdentity();
     echo "STS: OK\n";
