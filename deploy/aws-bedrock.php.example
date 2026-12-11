@@ -13,7 +13,7 @@ return [
     's3_enabled' => false,
     's3_region' => 'us-east-1',
     's3_bucket' => 'm41717c71ck',
-    's3_prefix' => '', // Confirm the actual Drive user object prefix before enabling.
+    's3_prefix' => 'Data7/', // Verify ownership and IAM before enabling.
     'max_tokens' => 500,
     'temperature' => 0.2,
     'requests_per_hour' => 60,
