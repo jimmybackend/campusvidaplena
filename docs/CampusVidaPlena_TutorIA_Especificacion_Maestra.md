@@ -48,7 +48,7 @@ Antes de implementar, verificar HEAD, PR abiertos, pruebas, estructura real, esq
 
 ## 4. Descubrimiento e importación de antologías
 
-Actualmente se dispone, según el usuario, de una antología de Métodos de Estudio Bíblico de 115 páginas y aproximadamente 4.61 MB. Será el piloto. No se ha validado su contenido completo ni la clave física S3 exacta.
+La fuente de cada materia es uno o varios PDF externos autorizados. El repositorio contiene lógica genérica y pruebas sintéticas. No definir temarios ni textos de antologías en el código. El backend lee las fuentes, valida las propuestas de IA y conserva los resultados derivados por versión en almacenamiento privado. El piloto es Métodos de Estudio Bíblico. Confirmar la versión física de ArcadeCloud por catálogo y hash. Las 115 páginas del supuesto inicial no son un requisito ni un límite.
 
 1. Autenticar al alumno y consultar su inscripción, carrera, ciclo, cuatrimestre y materias autorizadas.
 2. Localizar la carpeta de antologías del cuatrimestre correspondiente dentro del espacio S3 autorizado.
@@ -60,9 +60,14 @@ Actualmente se dispone, según el usuario, de una antología de Métodos de Estu
 8. Registrar páginas de origen, versión y vínculos a los contenidos. La importación será idempotente, con revisión de errores, vista previa y posibilidad de revertir sin borrar evidencias históricas.
 9. Procesar una vez por versión de antología, compartir el resultado entre estudiantes y conservar versiones antiguas para cursos ya iniciados conforme a política académica.
 
+10. Cuando existan varios PDF, confirmar en catálogo la colección, edición, posición y número de partes. Conservar la referencia de cada fragmento al PDF original. Una actividad puede continuar en otro documento. Una colección incompleta o ambigua requiere revisión.
+11. La IA propone una secuencia fundamentada en el texto. Tras validar la estructura, el tutor enseña un tema o actividad a la vez hasta el cierre de la materia. El servidor determina el avance individual conforme a §8. Para preguntar, priorizar las preguntas originales y después las variantes validadas. Si hacen falta nuevas, fundamentarlas únicamente en las fuentes autorizadas de la materia y registrar su procedencia conforme a §11.
+
 ## 5. Modelo académico por competencias
 
 Cada materia tendrá introducción general, objetivos, metodología, calendario, competencias y las subcompetencias definidas en su antología (hasta cuatro en el diseño académico actual; no fabricar subcompetencias faltantes).
+
+**Criterio de conversión de unidades a competencias (12 de diciembre de 2026).** En material organizado por unidades, la unidad corresponde a una subcompetencia y el tema principal a una actividad. Los documentos de lectura de la actividad conservan sus temas y subtemas internos. Para Métodos de Estudio Bíblico rigen las cuatro subcompetencias del PDF seleccionado por el propietario. El Word anterior es ejemplo de desarrollo temático. No combinar numeraciones entre ediciones. Si el PDF ya declara actividades, respetarlas y vincular sus lecturas por referencia, incluso si varias actividades comparten una lectura. La numeración del documento y la función pedagógica se registran por separado. Esta decisión no modifica las reglas de evaluación ni acredita por sí sola la versión física de Drive.
 
 | Elemento | Función pedagógica |
 |---|---|

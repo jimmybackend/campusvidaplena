@@ -1,10 +1,10 @@
 # Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
 
 **Versión:** 1.0 · diciembre de 2026  
-**Estado:** Fase 0 documental completada y fusionada. Fases de implementación pendientes.<br>
+**Estado:** Fase 0 documental completada y fusionada. Fase 1 en revisión, con piloto real pendiente.<br>
 **Repositorio:** `jimmybackend/campusvidaplena` · `main`  
 **Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
-**Piloto:** Métodos de Estudio Bíblico, antología de 115 páginas según información del propietario.
+**Piloto:** Métodos de Estudio Bíblico, versión determinada por el catálogo y la huella del original autorizado.
 
 ## 1. Cómo utilizar este documento en Work
 
@@ -43,7 +43,7 @@ Cada bloque siguiente se interpreta junto con el protocolo común. Ejecutar una 
 
 ### Fase 1 — Antologías S3 e importación versionada
 
-**Prompt Work:** Implementa asociación de materia-antología y extracción conforme a §§4,9,11,16–20. Usa catálogo autorizado de Drive y prefijo real confirmado; detecta coincidencias ambiguas o faltantes. Vincula IDs estables y versión/hash; extrae texto por página, títulos, temas, actividades, preguntas, rúbricas y referencias sin reemplazar originales por resumen. OCR solo cuando sea imprescindible. Diseña importación por lotes idempotente, vista previa, validación, revisión y rollback sin destruir historial. Trata PDF como datos no confiables. Reutiliza CourseContents y ContentResources donde sean compatibles. Implementa desde esta fase el servicio común de llamadas Bedrock y registro de uso/tarifas (núcleo FinOps) si hay inferencia; ningún llamado queda sin atribución o estado de error. Prueba con fixture; solo usa el PDF real y Bedrock real con accesos y autorización correspondientes. Registra discrepancias de elementos obligatorios sin inventarlos.
+**Prompt Work:** Deriva el programa a partir de uno o varios PDF externos por materia sin codificar temarios. Valida colección, versión, integridad, orden y marcas de IA con trazabilidad a página y línea. Implementa asociación de materia-antología y extracción conforme a §§4,9,11,16–20. Usa catálogo autorizado de Drive y prefijo real confirmado; detecta coincidencias ambiguas o faltantes. Vincula IDs estables y versión/hash; extrae texto por página, títulos, temas, actividades, preguntas, rúbricas y referencias sin reemplazar originales por resumen. OCR solo cuando sea imprescindible. Diseña importación por lotes idempotente, vista previa, validación, revisión y rollback sin destruir historial. Trata PDF como datos no confiables. Reutiliza CourseContents y ContentResources donde sean compatibles. Implementa desde esta fase el servicio común de llamadas Bedrock y registro de uso/tarifas (núcleo FinOps) si hay inferencia; ningún llamado queda sin atribución o estado de error. Prueba con fixture; solo usa el PDF real y Bedrock real con accesos y autorización correspondientes. Registra discrepancias de elementos obligatorios sin inventarlos.
 
 **Aceptación:** doble importación no duplica; faltante/ambiguo se reporta; trazabilidad por página/versión; fidelidad y validación estructural; original conservado; métricas de consumo; ningún objeto real alterado sin autorización. Piloto real pendiente hasta verificarlo.  
 **Dependencias:** 0 y acceso/catálogo confirmado para integración real.
@@ -57,7 +57,7 @@ Cada bloque siguiente se interpreta junto con el protocolo común. Ejecutar una 
 
 ### Fase 3 — Tutor autenticado y evaluación conversacional
 
-**Prompt Work:** Implementa tutor académico separado del chat público conforme a §§6–8,16–18,20–22. Usa Nova Lite mediante servicio común y contexto mínimo (tema, fragmentos autorizados, objetivos, avance y resumen pertinente); primero busca explicaciones validadas. Diseña prompts de producción versionados para enseñar, escuchar ideas, orientar sin resolver tareas, preguntar si comprendió o desea otra explicación, cambiar estrategia y animar con respeto. Devuelve texto visible, referencias de página, observaciones formativas con evidencia/incertidumbre y siguiente acción sugerida en JSON estricto; backend valida todo. Guarda interacciones, valoraciones positivas/negativas/omitidas y consumo; evita perfilar rasgos sensibles o convertir diálogo en nota oficial. Maneja inyección de instrucciones, respuestas inválidas, timeout, reintentos y aislamiento. Integra UI de tutor y navegación autorizada.
+**Prompt Work:** Enseña un tema o actividad a la vez siguiendo la secuencia validada de los PDF. Implementa tutor académico separado del chat público conforme a §§6–8,16–18,20–22. Usa Nova Lite mediante servicio común y contexto mínimo (tema, fragmentos autorizados, objetivos, avance y resumen pertinente); primero busca explicaciones validadas. Diseña prompts de producción versionados para enseñar, escuchar ideas, orientar sin resolver tareas, preguntar si comprendió o desea otra explicación, cambiar estrategia y animar con respeto. Devuelve texto visible, referencias de página, observaciones formativas con evidencia/incertidumbre y siguiente acción sugerida en JSON estricto; backend valida todo. Guarda interacciones, valoraciones positivas/negativas/omitidas y consumo; evita perfilar rasgos sensibles o convertir diálogo en nota oficial. Maneja inyección de instrucciones, respuestas inválidas, timeout, reintentos y aislamiento. Integra UI de tutor y navegación autorizada.
 
 **Aceptación:** sesión autenticada, referencias reales verificables, diálogo de refuerzo, estrategia alternativa, no inventar citas, feedback no penaliza, costos por inferencia, fallo seguro y regresión del chat público.  
 **Dependencias:** 1–2, núcleo de costos, permisos/modelo verificados para pruebas reales.
@@ -106,7 +106,7 @@ Cada bloque siguiente se interpreta junto con el protocolo común. Ejecutar una 
 
 ### Fase 10 — Web, aplicación instalable y validación integral
 
-**Prompt Work:** Implementa §§2,21,24–25. Consolida experiencia web responsiva para alumno/docente/admin. Presenta decisión PWA instalable, APK Android firmada o ambas con implicaciones y requiere aprobación de modalidad antes de construir/distribuir; no publicar en Google Play ni desplegar sin autorización. Reutiliza backend, autenticación y API; no secretos en cliente, no cachear expedientes privados de forma insegura, invalidar sesión y cachés al salir. Implementa modalidad aprobada, actualizaciones y pruebas en móvil/tableta/escritorio. Ejecuta suite integral del piloto (PDF 115 páginas si autorizado), fidelidad, evaluación comparada con docente, seguridad, carga, latencia y costos reales autorizados. Documenta instalación, operación, respaldo, rollback, checklist de lanzamiento y pendientes. Mantén chat público/login/CRUD.
+**Prompt Work:** Implementa §§2,21,24–25. Consolida experiencia web responsiva para alumno/docente/admin. Presenta decisión PWA instalable, APK Android firmada o ambas con implicaciones y requiere aprobación de modalidad antes de construir/distribuir; no publicar en Google Play ni desplegar sin autorización. Reutiliza backend, autenticación y API; no secretos en cliente, no cachear expedientes privados de forma insegura, invalidar sesión y cachés al salir. Implementa modalidad aprobada, actualizaciones y pruebas en móvil/tableta/escritorio. Ejecuta suite integral del piloto (PDF de versión confirmada si autorizado), fidelidad, evaluación comparada con docente, seguridad, carga, latencia y costos reales autorizados. Documenta instalación, operación, respaldo, rollback, checklist de lanzamiento y pendientes. Mantén chat público/login/CRUD.
 
 **Aceptación:** todos los criterios §24 trazados a pruebas y evidencias, continuidad multidispositivo, modalidad aprobada, sin regresiones críticas; informe de preparación y autorización separada para producción.  
 **Dependencias:** 0–9; decisiones institucionales y autorización de modalidad.
@@ -118,7 +118,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
 | 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
-| 1 | Antologías + núcleo FinOps | PENDIENTE | — | F0 |
+| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · [9d9f5e7](https://github.com/jimmybackend/campusvidaplena/commit/9d9f5e7df014c6c74e198391895401c58118e1de) · [1369bc4](https://github.com/jimmybackend/campusvidaplena/commit/1369bc4d576ce7476a5fcf236cd3c456f15dcf15) · [e05f1e5](https://github.com/jimmybackend/campusvidaplena/commit/e05f1e54b355f4029aa7de5c42859e42f652bf14) · 66 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
 | 4 | Entregas S3 | PENDIENTE | — | F1–2 |
@@ -129,7 +129,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
 | 10 | Web/app y validación | PENDIENTE | — | F0–9 |
 
-**Siguiente paso** — Resolver hallazgos críticos de F0. F1 requiere nueva orden y resolver acceso al catálogo para integración real.
+**Siguiente paso** — Revisar F1 y confirmar catálogo y entorno antes del piloto. No iniciar F2.
 **Producción:** sin cambios acreditados por este documento.
 
 ### Bitácora (agregar entradas, no sustituir las anteriores)
@@ -143,6 +143,26 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · Cierre F0 · EN PR → FUSIONADA → COMPLETADA en alcance de auditoría documental. Autorización explícita del propietario para PR #43. Informe ampliado en a6345b6. Fusión c709c2883df920069dfe9e1ad27d179c6e9388b1 confirmada en main, árbol idéntico al PR. Solo docs/TutorIA_Fase_0.md y este control.
   - Informe §9. PHP WebAssembly 8.5.13 validó 24 archivos y 22 comprobaciones locales del chat. Portada regenerada idéntica. git diff --check limpio. Sin ejecuciones Actions pull_request en la consulta del último cambio. Dos candidatos por metadatos en Google Drive, sin equivalencia S3 demostrada.
   - Pendientes para integración real según §§5–8 del informe. Confirmar matrícula, esquema y permisos, catálogo y PDF, IAM, SDK, Nova y regresión operativa. Sin migraciones, despliegue, cambios cloud ni inferencia. F1 no iniciada y sujeta a nueva autorización.
+
+- 2026-12-12 · F1 · PENDIENTE → EN PR. Implementación aislada autorizada desde main a1c8e18 en feat/tutor-ia-f01-antologias, commit d2418a0, PR #44 en borrador. [Informe y operación](TutorIA_Fase_1.md). Archivos app/tutor-{drive,import,usage}.php, scripts/tutor-extract.py, tests/tutor-*, este control y database/tutor-001.sql (DDL propuesto sin aplicar al Campus).
+  - bash tests/tutor-run.sh con PHP 8.5.13 WebAssembly y PDO SQLite. 28 comprobaciones propias y 22 del chat correctas. SHA-256 del PDF sintético intacto. Lint de cuatro PHP, bash -n y git diff --check correctos. El OCR en páginas con texto se omitió correctamente. Sin prueba de imágenes en español por falta de spa.
+  - Sin integración productiva, inferencia facturable ni cambio cloud. Pendientes adaptadores de entorno, piloto, permisos, tarifas y pruebas MariaDB. Requiere autorización para fusión. Sin despliegue ni F2.
+
+- 2026-12-12 · Continuación de F1 desde 21be8de en PR #44, commit d875364. Estado EN PR. Incorporados cotejo OCR con autorización y huellas por página, prueba mixta en español, segundo PDF sintético de 115 páginas y ensayo SQL reproducible. Detalles en [informe F1](TutorIA_Fase_1.md). Sin cambios del DDL.
+  - bash tests/tutor-run.sh pasó 35 comprobaciones propias y 22 del chat tanto con PHP nativo 8.4.28 como con WebAssembly 8.5.13 usando SQLite. Lint de los 28 PHP correcto. python3 tests/tutor-ocr.py pasó con spa. bash tests/tutor-mariadb.sh --bootstrap pasó en MariaDB 10.11.18 y 11.8.9 aisladas con aplicación doble del esquema.
+  - Prueba por socket rechazada por el entorno. Pendientes conexión PDO–MariaDB, concurrencia, catálogo, PDF académico, IAM, modelo y tarifas. Sin operaciones de producción, inferencia real, fusión o F2.
+
+- 2026-12-12 · F1 desde e289a23, PR #44, commit 9d9f5e7. EN PR. Prueba privada autorizada de extracción con Google Drive. Se detectó una diferencia de paginación respecto al supuesto inicial y se corrigió unit_limit por cabeceras repetidas en app/tutor-import.php. Segunda importación sin duplicados. Las incidencias estructurales bloquean publicación hasta revisión. Sin contenido privado incorporado.
+  - tests/tutor-import.php ampliado. bash tests/tutor-run.sh pasó 40 comprobaciones propias y 22 del chat en PHP 8.4.28 y WASM 8.5.13. scripts/tutor-preflight.php y tests/tutor-preflight.sh validaron fallos controlados de configuración sin secretos. Detalles en [informe F1](TutorIA_Fase_1.md).
+  - El puente de estado no permite consultar el catálogo ni ejecutar el diagnóstico. Falta confirmar equivalencia S3, entorno PDO–MariaDB, IAM y criterios académicos. Sin cambio de DDL, AWS, producción, fusión ni inicio de F2.
+
+- 2026-12-12 · F1 desde 71af88c · PR #44 · 1369bc4. EN PR. Decisión del propietario en §5 de la especificación. Para Métodos de Estudio Bíblico rigen las cuatro subcompetencias del PDF. El Word sirve como ejemplo. En material por unidades, el tema principal corresponde a una actividad y las lecturas contienen temas y subtemas.
+  - app/tutor-outline.php, app/tutor-import.php, tests/tutor-import.php y [documentación F1](TutorIA_Fase_1.md). Vista previa privada verificada sin lecturas numeradas huérfanas. bash tests/tutor-run.sh pasó 46 comprobaciones del módulo y 22 del chat tanto en PHP nativo como en WebAssembly. Sin modificaciones a la base ni a producción.
+  - Pendientes revisión académica de incidencias, equivalencia S3, PDO–MariaDB e IAM. Sin fusión ni inicio de F2.
+
+- 2026-12-12 · F1 desde 97d4e2f · PR #44 · e05f1e5. EN PR. Especificación §§4–5 y prompts actualizados. Organizador para uno o varios PDF en app/tutor-import.php, tutor-program.php y tutor-usage.php. DDL aditivo database/tutor-002.sql. [Informe y reversión](TutorIA_Fase_1.md).
+  - bash tests/tutor-run.sh pasó 66 comprobaciones del módulo y 22 del chat en ambos entornos PHP. Dos migraciones repetidas en dos motores MariaDB aislados con tests/tutor-mariadb.sh --bootstrap. Lint de 31 PHP, OCR y diagnóstico correctos.
+  - Solo transporte simulado para las marcas de IA. Pendientes validación docente del borrador, Drive, IAM, tarifas, PDO–MariaDB y autorización de inferencia. Sin fusión, cambios de producción ni fase posterior.
 
 Plantilla por ejecución:
 
