@@ -1,0 +1,157 @@
+# Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
+
+**Versión:** 1.0 · diciembre de 2026  
+**Estado:** planificación; ninguna fase de implementación se declara ejecutada.  
+**Repositorio:** `jimmybackend/campusvidaplena` · `main`  
+**Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
+**Piloto:** Métodos de Estudio Bíblico, antología de 115 páginas según información del propietario.
+
+## 1. Cómo utilizar este documento en Work
+
+Abrir ChatGPT Work, seleccionar el proyecto Campusvidaplena cuando esté disponible y habilitar las conexiones autorizadas necesarias. Enviar:
+
+> Trabaja en jimmybackend/campusvidaplena. Lee en main docs/TutorIA_Prompts_Work_y_Control.md y docs/CampusVidaPlena_TutorIA_Especificacion_Maestra.md. Ejecuta únicamente el prompt de la fase 0 conforme al protocolo común. Actualiza el registro de control con evidencias reales. No despliegues ni modifiques infraestructura.
+
+Para las demás fases sustituir 0 por el número solicitado. Para consultar sin modificar: «Lee el registro de control del Tutor IA en main y dime qué fase sigue y qué bloqueos existen». Para retomar: «Continúa la fase N desde su último commit/PR y sus pendientes; no repitas trabajo verificado». La orden de ejecutar una fase no autoriza automáticamente gastos, cambios en producción, fusiones ni fases posteriores. Work debe utilizar herramientas efectivamente disponibles; no asumir acceso a EC2, S3 o MySQL.
+
+## 2. Protocolo común obligatorio (parte de todos los prompts)
+
+Actúa como colaborador técnico especializado en PHP/PDO, MySQL/MariaDB, Linux, Nginx, AWS S3, Bedrock, seguridad, arquitectura LMS, evaluación por competencias y pruebas. Ejecuta trabajo real, no te limites a escribir una propuesta cuando la fase autorice implementar. Respeta los requisitos de la especificación maestra, preserva funcionalidades existentes y reporta discrepancias en lugar de inventar datos.
+
+1. Lee ambos documentos desde HEAD de main, README, documentación deploy y código pertinente. Inspecciona commits, PR abiertos, ramas, workflows y resultados de CI; comprueba dependencias y estado del registro. No repitas una fase completada. Si una dependencia no está satisfecha, documenta el bloqueo; realiza únicamente tareas independientes seguras.
+2. Identifica esquema, relaciones, rutas, permisos y configuración reales. Distingue datos de referencia, entorno de pruebas y producción. Si necesitas comprobar producción, usa exclusivamente accesos autorizados de lectura; si no están disponibles, entrega instrucciones de verificación y marca el requisito pendiente. No inventes confirmaciones ni expongas secretos.
+3. Antes de cambios, registra alcance y criterios; trabaja en rama dedicada propuesta `feat/tutor-ia-fNN-<tema>` (o rama de documentación para auditoría); reutiliza una rama/PR existente si corresponde. Evita commits sobre main durante implementación. No sobrescribas trabajo ajeno. Revisa efectos de Actions/despliegues antes de escribir o fusionar. Si el workflow implica una acción de producción no autorizada, detente antes de activarlo.
+4. Código modular y compatible con PHP existente, PDO preparado, validación servidor, CSRF, XSS, autorización por alumno/materia/rol, mínimo privilegio, errores controlados, idempotencia, concurrencia, accesibilidad y pruebas. Migraciones aditivas versionadas con estrategia de respaldo/reversión; nunca ejecutes DDL ni cambios de datos en producción sin aprobación explícita. No borres tablas ni evidencias históricas.
+5. Mantén secretos fuera del repo, navegador, APK y logs. Conserva chat público, login y CRUD. Reutiliza SDK/config AWS existentes; no cambies IAM, bucket, EC2, S3 real, modelo ni presupuesto, ni invoques servicios facturables para pruebas sin autorización. Usa fixtures sintéticos y mocks; datos académicos reales solo mediante permisos y finalidad autorizados.
+6. Ejecuta pruebas reproducibles de la fase y regresión aplicable. Registra comandos, entorno, resultados, fallos y pruebas no ejecutadas. Nunca declares que una prueba pasó si no se ejecutó. Distingue implementación local, commit, PR, merge, despliegue y validación real.
+7. Abre PR con alcance, riesgos, migraciones, pruebas y rollback si herramientas/permisos lo permiten. Solicita autorización explícita para fusionar, salvo que la orden de la fase la incluya expresamente y no active producción sin autorización. No fusionar si faltan revisiones obligatorias, pruebas críticas o aprobación. No desplegar automáticamente.
+8. Actualiza el registro de control de este documento mediante cambio revisable en la rama/PR; en cada cierre autorizado, actualizar main con evidencias reales (commit/PR, fecha, pruebas, pendientes y siguiente fase). No marcar completado en main antes de confirmar la fusión y criterios. Si falta acceso de escritura, devuelve la actualización exacta y reporta el bloqueo. No iniciar otra fase sin orden.
+
+**Formato de entrega Work:** fase y estado; alcance; archivos; migraciones; pruebas ejecutadas/no ejecutadas; hallazgos y bloqueos; commit/PR/merge; producción (sin cambios o evidencia); decisiones pendientes; siguiente fase recomendada. No inventes enlaces, SHA ni resultados.
+
+## 3. Prompts de fases
+
+Cada bloque siguiente se interpreta junto con el protocolo común. Ejecutar una fase a la vez. Seguridad, costos y trazabilidad son transversales. Las dependencias son puertas de integración; se puede preparar código aislado con mocks mientras se resuelve un bloqueo, sin declarar aceptación real.
+
+### Fase 0 — Auditoría y diseño ejecutable
+
+**Prompt Work:** Audita main y el entorno autorizado de solo lectura conforme a §§3,18,19,21,23–25. Localiza autenticación, roles, matrícula efectiva por materia/ciclo, catálogo académico, chat público, SDK AWS, configuración privada (solo existencia y metadatos no secretos), Nova Lite, permisos SQL, S3/Drive y despliegues. Inspecciona las tablas citadas, incluyendo Activities, TasksActivities, LearningProgress, Exams, Questions, StudentAnswers, Ratings y UserAIInteractions. Confirma si el PDF piloto y la carpeta de antologías del cuatrimestre son accesibles; distingue ruta lógica y objeto físico. No descargues datos privados fuera del entorno autorizado ni hagas escrituras. Genera un informe de inventario y matriz de brechas, riesgos, decisiones, dependencias, pruebas y permisos. Incluye comandos de diagnóstico no destructivos para aquello que no puedas comprobar. Define contratos técnicos iniciales y estrategia de migraciones/rollback, sin aplicar cambios.
+
+**Entregable:** informe en docs, registro actualizado, mapa de archivos/tablas y decisiones pendientes.  
+**Aceptación:** referencias verificables y diferencias explícitas entre repo y producción; plan de validación y permisos; ninguna operación cloud de escritura.  
+**Dependencias:** ninguna. La implementación integrada de fases siguientes requiere resolver hallazgos críticos pertinentes.
+
+### Fase 1 — Antologías S3 e importación versionada
+
+**Prompt Work:** Implementa asociación de materia-antología y extracción conforme a §§4,9,11,16–20. Usa catálogo autorizado de Drive y prefijo real confirmado; detecta coincidencias ambiguas o faltantes. Vincula IDs estables y versión/hash; extrae texto por página, títulos, temas, actividades, preguntas, rúbricas y referencias sin reemplazar originales por resumen. OCR solo cuando sea imprescindible. Diseña importación por lotes idempotente, vista previa, validación, revisión y rollback sin destruir historial. Trata PDF como datos no confiables. Reutiliza CourseContents y ContentResources donde sean compatibles. Implementa desde esta fase el servicio común de llamadas Bedrock y registro de uso/tarifas (núcleo FinOps) si hay inferencia; ningún llamado queda sin atribución o estado de error. Prueba con fixture; solo usa el PDF real y Bedrock real con accesos y autorización correspondientes. Registra discrepancias de elementos obligatorios sin inventarlos.
+
+**Aceptación:** doble importación no duplica; faltante/ambiguo se reporta; trazabilidad por página/versión; fidelidad y validación estructural; original conservado; métricas de consumo; ningún objeto real alterado sin autorización. Piloto real pendiente hasta verificarlo.  
+**Dependencias:** 0 y acceso/catálogo confirmado para integración real.
+
+### Fase 2 — Modelo académico, matrícula, calendario y prerrequisitos
+
+**Prompt Work:** Implementa dominio académico conforme a §§5,8,10,12,19. Verifica inscripción efectiva por materia y ciclo, no solo rol. Modela introducciones, hasta cuatro subcompetencias según antología, preliminar diagnóstica, actividades 1–4 variables, integradora, producto final por subcompetencia, autoevaluación y evidencia global del módulo. Registra discrepancias y exige aprobación de propuestas de actividades faltantes. Modela estados, dependencias exactas, fechas autorizadas, zona horaria institucional, ponderaciones versionadas, rúbricas y configuración de nota mínima; no fijes valores ilustrativos como oficiales. API y UI básica para materias inscritas, estado y calendario. Implementa el núcleo de autorización y bloqueo servidor desde ahora; fase 6 lo integra exhaustivamente. Usa migraciones aditivas y fixtures.
+
+**Aceptación:** casos con 2, 3 y 4 actividades, múltiples ciclos, usuario no inscrito, fechas límite y prerrequisitos; no se crean actividades ficticias; configuraciones sin aprobación no emiten notas oficiales.  
+**Dependencias:** 0–1 (contrato de antología).
+
+### Fase 3 — Tutor autenticado y evaluación conversacional
+
+**Prompt Work:** Implementa tutor académico separado del chat público conforme a §§6–8,16–18,20–22. Usa Nova Lite mediante servicio común y contexto mínimo (tema, fragmentos autorizados, objetivos, avance y resumen pertinente); primero busca explicaciones validadas. Diseña prompts de producción versionados para enseñar, escuchar ideas, orientar sin resolver tareas, preguntar si comprendió o desea otra explicación, cambiar estrategia y animar con respeto. Devuelve texto visible, referencias de página, observaciones formativas con evidencia/incertidumbre y siguiente acción sugerida en JSON estricto; backend valida todo. Guarda interacciones, valoraciones positivas/negativas/omitidas y consumo; evita perfilar rasgos sensibles o convertir diálogo en nota oficial. Maneja inyección de instrucciones, respuestas inválidas, timeout, reintentos y aislamiento. Integra UI de tutor y navegación autorizada.
+
+**Aceptación:** sesión autenticada, referencias reales verificables, diálogo de refuerzo, estrategia alternativa, no inventar citas, feedback no penaliza, costos por inferencia, fallo seguro y regresión del chat público.  
+**Dependencias:** 1–2, núcleo de costos, permisos/modelo verificados para pruebas reales.
+
+### Fase 4 — Entregas y expedientes S3
+
+**Prompt Work:** Implementa conforme a §§8–9,21. Permite borrador y entrega escrita o adjunta, muestra fecha límite y confirmación real. Crea automáticamente prefijos lógicos de carrera/cuatrimestre/periodo/alumno/materia/subcompetencia/actividad mediante catálogo autorizado de Drive, no escribiendo arbitrariamente en S3. Verifica SingleUploadService, S3Folders, StorageObjectNameCodec, sincronización y permisos efectivos antes de integrar; si no hay interfaz autorizada, documenta el contrato y usa adaptador de prueba. Conserva archivos originales y versiones, hash, MIME real, tamaño, fecha, propietario, relación con actividad/entrega, evidencia final. Controla autorizaciones, URLs temporales, cifrado, validación y recuperación de operaciones parciales mediante reintentos idempotentes. No falsees extensiones ni confirmes entrega incompleta.
+
+**Aceptación:** carpeta inexistente, reentrega, archivo inválido, usuario ajeno, fallo S3/DB, recuperación sin duplicados y confirmación comprobable; no escritura real sin aprobación.  
+**Dependencias:** 1–2 y contrato Drive de fase 0.
+
+### Fase 5 — Banco de preguntas, intentos, rúbricas y notas
+
+**Prompt Work:** Implementa §§7,10–12,19. Reutiliza preguntas originales y variantes validadas por tema/competencia/versión; genera faltantes con Nova Lite y fragmentos, procedencia, páginas, dificultad, nivel cognitivo, respuesta, distractores y rúbrica. Deduplica y congela versión por intento. Soporta selección única/múltiple, V/F, relación, ordenamiento, completar, definición, respuesta abierta, ensayo, interpretación y casos/adjuntos según corresponda. Califica objetivas en PHP sin tokens; abiertas con rúbrica y propuesta IA, revisión docente en casos de alto impacto. Registra intentos independientes hasta fecha límite, sin exponer claves al cliente, finalización voluntaria y reapertura conforme a política. Configura mejor/último intento, umbral, ponderaciones y reentregas solo con aprobación. Calcula nota reproducible y permite corrección auditada y apelación.
+
+**Aceptación:** tipos mixtos, intento repetido, concurrencia, vencimiento, versiones congeladas, cálculo reproducible, rechazo de manipulación, IA sin autoridad sobre nota oficial, supervisión y costo registrado.  
+**Dependencias:** 1–4; políticas académicas aprobadas para consolidación oficial.
+
+### Fase 6 — Progreso persistente y desbloqueo integral
+
+**Prompt Work:** Integra fases 2–5 conforme a §§5,8,10,12,24. Implementa recuperación exacta de posición, borradores, estados, entregas, notas e intentos por alumno/materia/ciclo. Toda ruta API y UI valida prerrequisitos servidor; solo una calificación válida y requisitos aprobados desbloquean siguiente actividad evaluable; preliminar diagnóstica exige finalización. Permite repaso de temas previos, refuerzo y reentrega autorizados. Define la transición de autoevaluación finalizada voluntariamente versus cierre oficial y reapertura sin inconsistencias. Calcula avance desde requisitos reales. Prueba cambio de dispositivo, doble solicitud, notas corregidas, vencimientos y accesos manipulados.
+
+**Aceptación:** flujo de punta a punta desde introducción hasta evidencia del módulo y cierre; reanudación idéntica entre sesiones; no se salta ninguna actividad por API; feedback negativo/omitido no penaliza; estado consistente tras fallos.  
+**Dependencias:** 2–5.
+
+### Fase 7 — Memoria longitudinal, antes/después y caché pedagógica
+
+**Prompt Work:** Implementa §§7,13–16,20–21. MySQL es fuente de verdad; crea proyecciones JSON versionadas en S3 mediante flujo autorizado, perfil a nivel carrera y expedientes por materia. Consolida fortalezas, conceptos, dificultades, métodos efectivos y observaciones con evidencia/confianza/fecha; no inferir personalidad fija ni datos sensibles. Resuelve concurrencia, recuperación y corrección; acceso mínimo entre materias y por alumno. Diagnóstico inicial y evaluación final con criterios comparables, informes por materia/ciclo/carrera y faltantes explícitos. Implementa caché compartida de explicaciones sin datos personales, versión de fuente/prompt/modelo, revisión académica, feedback e invalidación; popularidad no equivale a exactitud. Optimiza contexto sin reenviar PDF completo.
+
+**Aceptación:** dos materias comparten solo perfil permitido; cambios simultáneos no se pierden; snapshot se regenera; informe antes/después reproducible; caché validada evita llamada y no filtra datos privados.  
+**Dependencias:** 3–6 y políticas de privacidad/retención para uso real.
+
+### Fase 8 — Reconocimientos, gamificación y accesibilidad
+
+**Prompt Work:** Implementa §15 y §21. Catálogo de estrellas, abeja, hormiga, elefante, búho, águila, león, paloma, libro y trofeo, estética universitaria dorada, medallas y laureles. Reconoce esfuerzo, mejora, retención y competencia con evidencia; eventos idempotentes de backend y celebraciones jerárquicas (destello, sello, medalla, confeti, materia/ciclo/carrera). XP y niveles opcionales configurables, independientes de notas. Canvas/CSS/SVG/JS local, sin llamadas IA para animaciones, controles de sonido y movimiento reducido, sin destellos rápidos ni bloqueo de navegación. No rachas punitivas, comparaciones humillantes ni recompensas aleatorias. Conserva historial en perfil.
+
+**Aceptación:** un premio por evento, sin duplicados por reintento, mejora real reconocida, ningún cambio de calificación, accesibilidad y rendimiento móvil.  
+**Dependencias:** 6–7.
+
+### Fase 9 — Panel docente, administración y FinOps
+
+**Prompt Work:** Integra §§12,17,19,21. Crea panel de supervisión de materias/alumnos autorizados, fuentes, preguntas, rúbricas, entregas, notas propuestas/oficiales, correcciones, observaciones y excepciones. Completa FinOps iniciado en fase 1: uso por alumno/materia/tema/ciclo/modelo/región/operación, tokens reales, tarifa histórica, USD/MXN con DECIMAL, request ID, errores/reintentos, caché y costo compartido sin doble conteo. Verifica tarifas vigentes y distingue estimación atribuida de factura AWS; conciliación y exportación con datos autorizados. Alertas y presupuestos configurables sin bloquear arbitrariamente estudio obligatorio. No inventar precios, umbrales ni costos reales. Prueba permisos de docente/admin y no exponer finanzas a alumnos.
+
+**Aceptación:** sumas reproducibles con fixtures y tarifas versionadas, caché sin inferencia, costos compartidos separados, corrección auditada, reportes y control de acceso.  
+**Dependencias:** 1–8; conciliación real condicionada a permisos de facturación y datos disponibles.
+
+### Fase 10 — Web, aplicación instalable y validación integral
+
+**Prompt Work:** Implementa §§2,21,24–25. Consolida experiencia web responsiva para alumno/docente/admin. Presenta decisión PWA instalable, APK Android firmada o ambas con implicaciones y requiere aprobación de modalidad antes de construir/distribuir; no publicar en Google Play ni desplegar sin autorización. Reutiliza backend, autenticación y API; no secretos en cliente, no cachear expedientes privados de forma insegura, invalidar sesión y cachés al salir. Implementa modalidad aprobada, actualizaciones y pruebas en móvil/tableta/escritorio. Ejecuta suite integral del piloto (PDF 115 páginas si autorizado), fidelidad, evaluación comparada con docente, seguridad, carga, latencia y costos reales autorizados. Documenta instalación, operación, respaldo, rollback, checklist de lanzamiento y pendientes. Mantén chat público/login/CRUD.
+
+**Aceptación:** todos los criterios §24 trazados a pruebas y evidencias, continuidad multidispositivo, modalidad aprobada, sin regresiones críticas; informe de preparación y autorización separada para producción.  
+**Dependencias:** 0–9; decisiones institucionales y autorización de modalidad.
+
+## 4. Registro de control persistente
+
+Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CURSO, BLOQUEADA, EN PR, FUSIONADA, COMPLETADA (criterios verificados). FUSIONADA no equivale a desplegada. Una fase puede tener implementación fusionada y validación real pendiente; anotarlo expresamente, sin marcar COMPLETADA. Si se requieren decisiones, mantener el bloqueo visible. La auditoría puede completarse con hallazgos documentados, pero no autoriza fases dependientes con riesgos críticos sin resolver.
+
+| Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
+|---|---|---|---|---|
+| 0 | Auditoría | PENDIENTE | — | Primera orden Work |
+| 1 | Antologías + núcleo FinOps | PENDIENTE | — | F0 |
+| 2 | Modelo académico | PENDIENTE | — | F0–1 |
+| 3 | Tutor IA | PENDIENTE | — | F1–2 |
+| 4 | Entregas S3 | PENDIENTE | — | F1–2 |
+| 5 | Evaluación | PENDIENTE | — | F1–4 |
+| 6 | Progreso y desbloqueo | PENDIENTE | — | F2–5 |
+| 7 | Memoria y caché | PENDIENTE | — | F3–6 |
+| 8 | Reconocimientos | PENDIENTE | — | F6–7 |
+| 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
+| 10 | Web/app y validación | PENDIENTE | — | F0–9 |
+
+**Siguiente fase recomendada:** 0.  
+**Producción:** sin cambios acreditados por este documento.
+
+### Bitácora (agregar entradas, no sustituir las anteriores)
+
+- 2026-12-12: creación de prompts y registro; 0 de 11 fases ejecutadas. Especificación maestra previamente incorporada a main. No se afirma ejecución de Work, migración, despliegue ni prueba real del piloto.
+
+Plantilla por ejecución:
+
+```text
+Fecha y fase:
+Orden autorizada:
+HEAD inicial / rama:
+Estado anterior -> nuevo:
+Archivos y migraciones:
+Pruebas ejecutadas (comando, resultado):
+Pruebas pendientes / bloqueos:
+Commit(s) / PR / merge verificado:
+Producción / AWS / DB (acciones reales):
+Decisiones y autorizaciones:
+Siguiente paso:
+```
+
+## 5. Decisiones de planificación
+
+Se conserva la numeración 0–10 de la especificación maestra. Se adelanta el núcleo FinOps a la primera fase que invoque IA y el control servidor de prerrequisitos a fase 2; fase 6 realiza integración. Se adopta PR como mecanismo de revisión, no autorización automática de merge o despliegue. Los nombres de ramas, contratos y tablas nuevos son propuestas hasta auditar. El registro de este archivo es el índice operativo; la especificación maestra permanece intacta y prevalece para requisitos pedagógicos. Si un requisito cambia, documentar la decisión del propietario y actualizar ambas referencias de forma revisada.
