@@ -158,3 +158,37 @@ if (!$mysql) {
     }
     verify($correct,'orden y texto hasta la última página');
 }
+
+$drive->rows[0]['revision']='paged';
+$drive->doc['pages']=[];
+foreach ([
+    "Índice\nSubcompetencia 1\nSubcompetencia 2",
+    "Introducción a la asignatura\nObjetivo general",
+    "SUBCOMPETENCIA 1\nPortada",
+    "SUBCOMPETENCIA 1 / 1\nIntroducción\nObjetivos",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 1 · PRELIMINAR",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 2",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 2 · CONTINUACIÓN",
+    "SUBCOMPETENCIA 1 · LECTURA\n1. Texto A\nproducto final dentro de un párrafo",
+    "SUBCOMPETENCIA 1 · LECTURA\n1. Texto A",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 3\nAutoevaluación 1",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 3\nPreguntas de la autoevaluación 1\n1. Ejemplo A",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 3\nPreguntas de la autoevaluación 1\n2. Ejemplo B",
+    "Cierre\nProducto final integrador\nReferencias"
+] as $index=>$text) {
+    $drive->doc['pages'][]=['number'=>$index+1,'method'=>'text','text'=>$text];
+}
+$draft=$service->preview(9,2,$stage());
+$marks=[];
+foreach ($draft['pages'] as $page) {
+    foreach (json_decode($page['fragments'],true,flags:JSON_THROW_ON_ERROR) as $mark) {
+        $marks[$mark['type']][]=$mark['unit'];
+    }
+}
+verify($marks['unit']===[1] && $marks['diagnostic']===[1] && $marks['activity']===[1,1],'cabeceras repetidas');
+verify($marks['topic']===[1] && $marks['topic_continuation']===[1],'continuación de lectura');
+verify($marks['question']===[1,1] && !in_array('question_order:1',$draft['issues'],true),'preguntas entre páginas');
+verify($marks['product']===[0] && in_array('missing:1:product',$draft['issues'],true),'producto global separado');
+$drive->rows[0]['revision']='paged-gap';
+$drive->doc['pages'][11]['text']=str_replace('2. Ejemplo','3. Ejemplo',$drive->doc['pages'][11]['text']);
+verify(in_array('question_order:1',$service->preview(9,2,$stage())['issues'],true),'salto de numeración');

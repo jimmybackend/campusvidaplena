@@ -93,6 +93,16 @@ final class Importer
         $unit = $bytes = 0;
         $seen = $issues = $rows = [];
         $assessment = false;
+        // Una portada numerada y cabeceras compuestas distinguen este formato del texto continuo.
+        $covers = $headers = false;
+        foreach ($pages as $p) {
+            if (!is_string($p['text'] ?? null)) throw new DomainException('page');
+            $covers = $covers || preg_match('/^\s*SUBCOMPETENCIA\h+\d+\h*(?:\R|$)/iu', $p['text']);
+            $headers = $headers || preg_match('~^\s*SUBCOMPETENCIA\h+\d+\h*(?:·|/\h*\d+)~iu', $p['text']);
+        }
+        $paged = $covers && $headers;
+        $numbers = $activityIds = $topics = [];
+        $global = false;
         foreach ($pages as $i => $page) {
             $n = $i + 1;
             $text = $page['text'] ?? null;
@@ -102,22 +112,79 @@ final class Importer
             if (trim($text) === '') $issues[] = "blank:$n";
             if ($page['method'] === 'ocr') $issues[] = "ocr:$n";
             $marks = [];
+            $first = true;
+            $readingTitle = false;
+            $questions = $paged && preg_match('/^\h*Preguntas de la autoevaluación\h+(\d+)\h*$/imu', $text, $section);
+            if ($questions && (int)$section[1] !== $unit) $issues[] = "assessment_unit:$n";
+            if ($paged) $assessment = false;
             foreach (preg_split('/\R/u', $text) as $line => $raw) {
                 $label = trim($raw);
                 if ($label === '') continue;
+                $top = $first;
+                $first = false;
+                if ($paged && $top && preg_match('~^SUBCOMPETENCIA\h+(\d+)\h*(.*)$~iu', $label, $header)) {
+                    $index = (int)$header[1];
+                    if ($header[2] === '') {
+                        if ($index !== $unit + 1) $issues[] = "order:$n";
+                    } else {
+                        if ($index !== $unit) $issues[] = "header:$n";
+                        $readingTitle = (bool)preg_match('/^·\h*LECTURA\b/iu', $header[2]);
+                        if (!preg_match('/^·\h*ACTIVIDAD\h+(\d+)\b/iu', $header[2], $match)) continue;
+                        $kind = preg_match('/\bPRELIMINAR\b/iu', $label) ? 'diagnostic' : 'activity';
+                        $key = $unit.':'.$match[1];
+                        if (!isset($activityIds[$key])) {
+                            $activityIds[$key] = true;
+                            $seen[$unit][$kind] = ($seen[$unit][$kind] ?? 0) + 1;
+                            $marks[] = ['unit'=>$unit,'type'=>$kind,'line'=>$line+1,'label'=>$label];
+                        }
+                        continue;
+                    }
+                }
+                if ($readingTitle) {
+                    $readingTitle = false;
+                    if (preg_match('/^(\d+)\.\h+/', $label, $topic)) {
+                        $key = $unit.':'.$topic[1];
+                        $kind = isset($topics[$key]) ? 'topic_continuation' : 'topic';
+                        $topics[$key] = true;
+                        $seen[$unit][$kind] = ($seen[$unit][$kind] ?? 0) + 1;
+                        $marks[] = ['unit'=>$unit,'type'=>$kind,'number'=>(int)$topic[1],
+                            'line'=>$line+1,'label'=>$label];
+                        continue;
+                    }
+                }
+                if ($paged && $questions) {
+                    if (preg_match('/^(\d+)[.)]\h+/', $label, $q)) {
+                        $numbers[$unit][] = (int)$q[1];
+                        $seen[$unit]['question'] = count($numbers[$unit]);
+                        $marks[] = ['unit'=>$unit,'type'=>'question','number'=>(int)$q[1],
+                            'line'=>$line+1,'label'=>$label];
+                        if (count($marks)>1000) throw new DomainException('fragment_limit');
+                    }
+                    continue;
+                }
+                if ($paged && $unit === 0 && !$top && !preg_match('/^(?:introducción(?: a la asignatura)?|objetivos?(?: general| específicos)?)$/iu',$label)) continue;
+                if ($paged && $unit && preg_match('/^producto final integrador$/iu',$label)) $global = true;
                 foreach (self::HEADINGS as $type => $pattern) {
+                    if ($paged && $type === 'unit' && (!$top || !preg_match('/^subcompetencia\h+\d+$/iu',$label))) continue;
+                    if ($paged && in_array($type,['question','activity'],true)) continue;
+                    if ($paged && $type === 'topic' && !preg_match('/^(?:sub)?tema\h+\d+/iu',$label)) continue;
+                    if ($paged && $type === 'product' && !preg_match('/^producto final(?: integrador)?(?:\h*[:·-].*)?$/iu',$label)) continue;
                     if ($assessment && $type === 'question') $pattern .= '|[0-9]+[.)]\\s+';
                     $end = $type === 'question' ? '' : '\\b';
                     if (!preg_match("~^(?:$pattern)$end~iu", $label)) continue;
                     if ($type !== 'question') $assessment = $type === 'assessment';
                     if ($type === 'unit' && ++$unit > 4) throw new DomainException('unit_limit');
-                    $seen[$unit][$type] = ($seen[$unit][$type] ?? 0) + 1;
-                    $marks[] = ['unit'=>$unit, 'type'=>$type, 'line'=>$line+1, 'label'=>$label];
+                    $scope = $global ? 0 : $unit;
+                    $seen[$scope][$type] = ($seen[$scope][$type] ?? 0) + 1;
+                    $marks[] = ['unit'=>$scope, 'type'=>$type, 'line'=>$line+1, 'label'=>$label];
                     if (count($marks) > 1000) throw new DomainException('fragment_limit');
                     break;
                 }
             }
             $rows[] = [$n, $text, $page['method'], json_encode($marks, JSON_THROW_ON_ERROR)];
+        }
+        foreach ($numbers as $u => $sequence) {
+            if ($sequence !== range(1,count($sequence))) $issues[] = "question_order:$u";
         }
         if (!$unit) $issues[] = 'missing:unit';
         foreach (['intro','objective'] as $type) {

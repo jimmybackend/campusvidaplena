@@ -53,3 +53,27 @@ Para repetir OCR, usar el idioma spa instalado o establecer TUTOR_TESSDATA desde
 El revisor compara cada página marcada con la imagen original y confirma explícitamente el texto exacto. Como sexto argumento de decide se entrega un mapa de número de página a SHA-256 de original_text, sin normalizar espacios ni saltos. No rellenar automáticamente desde el servidor. Se comprueban todas las huellas, la autorización review_ocr además de publish y review, y la ausencia de cualquier incidencia distinta de OCR. La decisión conserva revisor, versión, motivo y huella del conjunto ordenado. No se modifica la página ni se otorga una calificación. Si la transcripción es incorrecta, conservar el borrador y preparar una revisión corregida con identificador nuevo.
 
 Siguen pendientes la evidencia del catálogo real y del piloto, el acceso de lectura a la configuración efectiva, las pruebas de integración PDO contra MariaDB y el visto bueno académico. No se habilitó transporte de inferencia real.
+
+## Revisión del lector y diagnóstico de entorno
+
+Alcance desde e289a23. Distinguir secciones de encabezados de continuación, verificar idempotencia sin publicar y preparar un diagnóstico local sin datos personales ni cambios de infraestructura. Solo casos sintéticos en el repositorio.
+
+### Lector paginado
+
+El lector distingue las portadas numeradas de las cabeceras compuestas y del índice. Marca la primera aparición de cada actividad y lectura, conserva las continuaciones y detecta saltos en la numeración de preguntas. Las marcas señalan el inicio en el texto original de la página, no son respuestas ni una transcripción independiente de preguntas multilínea. El producto global no acredita automáticamente productos de cada unidad. La detección es heurística y requiere revisión docente. Una etiqueta no reconocida no demuestra que la competencia esté ausente.
+
+Prueba privada autorizada sobre una copia de Google Drive sin acceso a AWS. La cantidad de páginas difiere de la prevista en la especificación. El lector anterior fallaba con unit_limit al contar cabeceras repetidas. Con la corrección se comprobó extracción, coincidencia de cada texto de página con la salida del extractor, segunda carga idempotente y bloqueo de publicación por incidencias. No se confirmó identidad de versión con ArcadeCloud ni se vinculó a una materia real. Sin contenido académico, identificadores del proveedor, rutas ni huellas del original en este repositorio. El caso sintético de 115 páginas sigue siendo una prueba independiente.
+
+Regresión con bash tests/tutor-run.sh en PHP nativo 8.4.28 y WebAssembly 8.5.13. En cada entorno pasaron 40 comprobaciones del módulo y 22 del chat. Cinco nuevas verifican cabeceras, continuación de temas, preguntas entre páginas, producto global y salto de numeración.
+
+### Diagnóstico CLI independiente
+
+scripts/tutor-preflight.php puede ejecutarse como archivo independiente fuera de public y del checkout activo, con la identidad habitual del pool y el mismo entorno que PHP-FPM. Revisar primero el archivo. Si se dispone de una copia autorizada en el directorio actual, ejecutar:
+
+```bash
+sudo -u campusphp php ./tutor-preflight.php
+```
+
+Sin argumentos. Lee los archivos locales de configuración PHP de confianza y reutiliza campusDb del checkout instalado. No carga el SDK, no llama a AWS ni modifica tablas. Comprueba configuración por coincidencias booleanas y acceso a columnas con consultas de cero filas en transacción de solo lectura. El resultado readable no prueba privilegios de escritura, contenido o integridad. Las tablas Tutor pueden faltar antes de la migración. El código 2 indica comprobación incompleta. El código 0 indica que ambos bloques pudieron consultarse, no aprobación de despliegue. Revisar cada campo. No adjuntar configuración privada.
+
+bash tests/tutor-preflight.sh verifica ausencia de configuración y fallo simulado sin exponer texto de diagnóstico privado. En el entorno de desarrollo el diagnóstico devolvió 2 por la ausencia esperada del checkout productivo y de la configuración AWS. No se ejecutó en EC2. El puente de estado consultado sigue limitado a EC2 y conectividad SSM. El servidor temporal 10.11 también rechazó la creación del socket local. Pendientes PDO–MariaDB, IAM y catálogo autorizados, equivalencia del documento y revisión académica.
