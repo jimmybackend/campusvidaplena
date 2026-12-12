@@ -1,7 +1,7 @@
 # Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
 
 **Versión:** 1.0 · diciembre de 2026  
-**Estado:** Fase 0 documental completada y fusionada. Fases de implementación pendientes.<br>
+**Estado:** Fase 0 documental completada y fusionada. Fase 1 en revisión, con piloto real pendiente.<br>
 **Repositorio:** `jimmybackend/campusvidaplena` · `main`  
 **Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
 **Piloto:** Métodos de Estudio Bíblico, antología de 115 páginas según información del propietario.
@@ -118,7 +118,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
 | 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
-| 1 | Antologías + núcleo FinOps | PENDIENTE | — | F0 |
+| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · 28 + 22 pruebas locales | Catálogo, piloto, MariaDB, IAM y revisión |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
 | 4 | Entregas S3 | PENDIENTE | — | F1–2 |
@@ -129,7 +129,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
 | 10 | Web/app y validación | PENDIENTE | — | F0–9 |
 
-**Siguiente paso** — Resolver hallazgos críticos de F0. F1 requiere nueva orden y resolver acceso al catálogo para integración real.
+**Siguiente paso** — Revisar F1 y confirmar catálogo y entorno antes del piloto. No iniciar F2.
 **Producción:** sin cambios acreditados por este documento.
 
 ### Bitácora (agregar entradas, no sustituir las anteriores)
@@ -143,6 +143,10 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · Cierre F0 · EN PR → FUSIONADA → COMPLETADA en alcance de auditoría documental. Autorización explícita del propietario para PR #43. Informe ampliado en a6345b6. Fusión c709c2883df920069dfe9e1ad27d179c6e9388b1 confirmada en main, árbol idéntico al PR. Solo docs/TutorIA_Fase_0.md y este control.
   - Informe §9. PHP WebAssembly 8.5.13 validó 24 archivos y 22 comprobaciones locales del chat. Portada regenerada idéntica. git diff --check limpio. Sin ejecuciones Actions pull_request en la consulta del último cambio. Dos candidatos por metadatos en Google Drive, sin equivalencia S3 demostrada.
   - Pendientes para integración real según §§5–8 del informe. Confirmar matrícula, esquema y permisos, catálogo y PDF, IAM, SDK, Nova y regresión operativa. Sin migraciones, despliegue, cambios cloud ni inferencia. F1 no iniciada y sujeta a nueva autorización.
+
+- 2026-12-12 · F1 · PENDIENTE → EN PR. Implementación aislada autorizada desde main a1c8e18 en feat/tutor-ia-f01-antologias, commit d2418a0, PR #44 en borrador. [Informe y operación](TutorIA_Fase_1.md). Archivos app/tutor-{drive,import,usage}.php, scripts/tutor-extract.py, tests/tutor-*, este control y database/tutor-001.sql (DDL propuesto sin aplicar al Campus).
+  - bash tests/tutor-run.sh con PHP 8.5.13 WebAssembly y PDO SQLite. 28 comprobaciones propias y 22 del chat correctas. SHA-256 del PDF sintético intacto. Lint de cuatro PHP, bash -n y git diff --check correctos. El OCR en páginas con texto se omitió correctamente. Sin prueba de imágenes en español por falta de spa.
+  - Sin integración productiva, inferencia facturable ni cambio cloud. Pendientes adaptadores de entorno, piloto, permisos, tarifas y pruebas MariaDB. Requiere autorización para fusión. Sin despliegue ni F2.
 
 Plantilla por ejecución:
 
