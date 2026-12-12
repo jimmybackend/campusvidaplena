@@ -1,7 +1,7 @@
 # Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
 
 **Versión:** 1.0 · diciembre de 2026  
-**Estado:** Fase 0 documental completada y fusionada. Fase 1 fusionada, con integración real pendiente. Fase 2 en revisión.<br>
+**Estado:** Fase 0 documental completada y fusionada. Fase 1 fusionada, con integración real pendiente. Fase 2 fusionada sin despliegue.<br>
 **Repositorio:** `jimmybackend/campusvidaplena` · `main`  
 **Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
 **Piloto:** Métodos de Estudio Bíblico, versión determinada por el catálogo y la huella del original autorizado.
@@ -119,7 +119,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 |---|---|---|---|---|
 | 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
 | 1 | Antologías + núcleo FinOps | FUSIONADA | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · [9d9f5e7](https://github.com/jimmybackend/campusvidaplena/commit/9d9f5e7df014c6c74e198391895401c58118e1de) · [1369bc4](https://github.com/jimmybackend/campusvidaplena/commit/1369bc4d576ce7476a5fcf236cd3c456f15dcf15) · [e05f1e5](https://github.com/jimmybackend/campusvidaplena/commit/e05f1e54b355f4029aa7de5c42859e42f652bf14) · [fusión e314946](https://github.com/jimmybackend/campusvidaplena/commit/e314946db6f85767f56b2c6b3a7703bfca351fbe) · 66 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
-| 2 | Modelo académico | EN PR | 2026-12-12 · [37258c3](https://github.com/jimmybackend/campusvidaplena/commit/37258c3d8568f28d857394e5fe6bd6767383e90e) · [PR #45](https://github.com/jimmybackend/campusvidaplena/pull/45) · 41 comprobaciones F2 | Validación real y decisiones académicas |
+| 2 | Modelo académico | FUSIONADA | 2026-12-12 · [37258c3](https://github.com/jimmybackend/campusvidaplena/commit/37258c3d8568f28d857394e5fe6bd6767383e90e) · [PR #45](https://github.com/jimmybackend/campusvidaplena/pull/45) · [fusión 9898556](https://github.com/jimmybackend/campusvidaplena/commit/9898556280803b36f60612e3c953fb79469a148c) · 41 comprobaciones F2 | Validación real y decisiones académicas |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
 | 4 | Entregas S3 | PENDIENTE | — | F1–2 |
 | 5 | Evaluación | PENDIENTE | — | F1–4 |
@@ -129,7 +129,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
 | 10 | Web/app y validación | PENDIENTE | — | F0–9 |
 
-**Siguiente paso** — Verificar integración de F2. Para integración real confirmar el catálogo, la matrícula por materia y ciclo, las reglas académicas y el entorno.
+**Siguiente paso** — Siguiente fase prevista: F3, tutor autenticado. Mantener separados los ensayos aislados y el piloto. Para integración real confirmar el catálogo, la matrícula por materia y ciclo, las reglas académicas y el entorno.
 **Producción:** sin cambios acreditados por este documento.
 
 ### Bitácora (agregar entradas, no sustituir las anteriores)
@@ -171,6 +171,8 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · F2 desde main eb841ae · PENDIENTE → EN PR. Rama feat/tutor-ia-f02-academico, commit 37258c3 y PR #45. Orden de instalación SQL idempotente y continuación por fases. [Informe F2](TutorIA_Fase_2.md). Cambios al instalador, SQL 003 y permisos, servicios de planes y matrícula, calendario de solo lectura y pruebas. Sin cambios de infraestructura.
   - bash tests/campus-install.sh en MariaDB 10.11.18 y 11.8.9 aisladas. Dos instalaciones por motor, sin duplicar escuela ni sobrescribir datos. php tests/tutor-academic.php con 41 comprobaciones en PHP nativo y WASM. bash tests/tutor-run.sh con 66 del módulo y 22 del chat. OCR, diagnóstico y sintaxis de 35 PHP correctos.
   - Sin ejecución en producción, activación de calendario ni AWS. Pendientes socket, integración PDO–MariaDB, HTTP y autorización institucional de planes y matrículas.
+
+- 2026-12-12 · F2 · EN PR → FUSIONADA. PR #45 integrado en main por solicitud del propietario, commit 9898556280803b36f60612e3c953fb79469a148c. Árbol idéntico al PR 1b08b83. La revisión conserva F1. Sin ejecuciones de Actions registradas para el PR. Sin instalación en EC2, migración productiva ni cambios AWS. Permanecen pendientes las verificaciones reales descritas en el informe de F2. F3 no iniciada.
 
 Plantilla por ejecución:
 
