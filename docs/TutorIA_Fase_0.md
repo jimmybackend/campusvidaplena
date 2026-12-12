@@ -171,3 +171,12 @@ Sin PHP local no se ejecutaron lint PHP ni php scripts/test-chat.php. Sin motor 
 | F10, regresión | Probar chat público con dobles, login, CSRF, CRUD, PHP/JS/SQL, errores, accesibilidad móvil, carga y recuperación. Separar resultados simulados y reales. |
 
 La evidencia permite revisar la auditoría documental. Cierre sujeto a revisión y fusión explícita. No se certifica integración real ni se autoriza la siguiente fase.
+
+## 9. Segunda revisión del 12 de diciembre de 2026
+
+Alcance autorizado de cierre documental del PR #43. Se mantiene la base 3ea6bef. Sin cambios de aplicación, infraestructura o fase adicional. Los siguientes resultados sustituyen el pendiente de sintaxis PHP y prueba local del chat del §8.
+
+- PHP CLI WebAssembly 8.5.13 mediante @php-wasm/cli en Linux con Node. Se ejecutó el equivalente de `git ls-files '*.php' | xargs -P 3 -n1 php -l` usando como ejecutable `node "$P"`, con P apuntando a php-wasm.js. Resultado 24 de 24 archivos válidos. `node "$P" scripts/test-chat.php` terminó con código 0 y 22 comprobaciones correctas, incluyendo escritura condicional simulada, separación de raíz y límites. No acredita PHP-FPM, PDO, login, CRUD ni servicios reales.
+- En una copia temporal de scripts y public creada con git archive, `node scripts/build.mjs` seguido de cmp contra public/index.html versionado produjo una portada idéntica byte por byte.
+- Consulta autorizada de metadatos en Google Drive. En una misma carpeta visible llamada antologias hay dos candidatos de Métodos de Estudio Bíblico, uno rotulado Antología de 4 326 715 bytes y otro de 380 490 bytes. Sin descarga ni lectura del contenido. Son referencias de otro servicio. No se demostró equivalencia con el piloto declarado ni con su versión, carpeta de cuatrimestre o clave física en ArcadeCloud/S3. No seleccionar automáticamente.
+- El PR estaba abierto, sin revisiones registradas y con fusión habilitada en la consulta previa. Sin cambios de base ni workflows propios. El propietario autorizó expresamente fusionar solo el PR #43. Los riesgos críticos del §5 continúan abiertos para cualquier integración real.
