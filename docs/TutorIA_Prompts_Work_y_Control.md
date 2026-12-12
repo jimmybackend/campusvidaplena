@@ -118,7 +118,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
 | 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
-| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · 35 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
+| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · [9d9f5e7](https://github.com/jimmybackend/campusvidaplena/commit/9d9f5e7df014c6c74e198391895401c58118e1de) · 40 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
 | 4 | Entregas S3 | PENDIENTE | — | F1–2 |
@@ -151,6 +151,10 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · Continuación de F1 desde 21be8de en PR #44, commit d875364. Estado EN PR. Incorporados cotejo OCR con autorización y huellas por página, prueba mixta en español, segundo PDF sintético de 115 páginas y ensayo SQL reproducible. Detalles en [informe F1](TutorIA_Fase_1.md). Sin cambios del DDL.
   - bash tests/tutor-run.sh pasó 35 comprobaciones propias y 22 del chat tanto con PHP nativo 8.4.28 como con WebAssembly 8.5.13 usando SQLite. Lint de los 28 PHP correcto. python3 tests/tutor-ocr.py pasó con spa. bash tests/tutor-mariadb.sh --bootstrap pasó en MariaDB 10.11.18 y 11.8.9 aisladas con aplicación doble del esquema.
   - Prueba por socket rechazada por el entorno. Pendientes conexión PDO–MariaDB, concurrencia, catálogo, PDF académico, IAM, modelo y tarifas. Sin operaciones de producción, inferencia real, fusión o F2.
+
+- 2026-12-12 · F1 desde e289a23, PR #44, commit 9d9f5e7. EN PR. Prueba privada autorizada de extracción con Google Drive. Se detectó una diferencia de paginación respecto al supuesto inicial y se corrigió unit_limit por cabeceras repetidas en app/tutor-import.php. Segunda importación sin duplicados. Las incidencias estructurales bloquean publicación hasta revisión. Sin contenido privado incorporado.
+  - tests/tutor-import.php ampliado. bash tests/tutor-run.sh pasó 40 comprobaciones propias y 22 del chat en PHP 8.4.28 y WASM 8.5.13. scripts/tutor-preflight.php y tests/tutor-preflight.sh validaron fallos controlados de configuración sin secretos. Detalles en [informe F1](TutorIA_Fase_1.md).
+  - El puente de estado no permite consultar el catálogo ni ejecutar el diagnóstico. Falta confirmar equivalencia S3, entorno PDO–MariaDB, IAM y criterios académicos. Sin cambio de DDL, AWS, producción, fusión ni inicio de F2.
 
 Plantilla por ejecución:
 
