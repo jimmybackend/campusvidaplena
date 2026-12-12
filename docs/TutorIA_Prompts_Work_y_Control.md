@@ -118,7 +118,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
 | 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
-| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · 28 + 22 pruebas locales | Catálogo, piloto, MariaDB, IAM y revisión |
+| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · 35 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
 | 4 | Entregas S3 | PENDIENTE | — | F1–2 |
@@ -147,6 +147,10 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · F1 · PENDIENTE → EN PR. Implementación aislada autorizada desde main a1c8e18 en feat/tutor-ia-f01-antologias, commit d2418a0, PR #44 en borrador. [Informe y operación](TutorIA_Fase_1.md). Archivos app/tutor-{drive,import,usage}.php, scripts/tutor-extract.py, tests/tutor-*, este control y database/tutor-001.sql (DDL propuesto sin aplicar al Campus).
   - bash tests/tutor-run.sh con PHP 8.5.13 WebAssembly y PDO SQLite. 28 comprobaciones propias y 22 del chat correctas. SHA-256 del PDF sintético intacto. Lint de cuatro PHP, bash -n y git diff --check correctos. El OCR en páginas con texto se omitió correctamente. Sin prueba de imágenes en español por falta de spa.
   - Sin integración productiva, inferencia facturable ni cambio cloud. Pendientes adaptadores de entorno, piloto, permisos, tarifas y pruebas MariaDB. Requiere autorización para fusión. Sin despliegue ni F2.
+
+- 2026-12-12 · Continuación de F1 desde 21be8de en PR #44, commit d875364. Estado EN PR. Incorporados cotejo OCR con autorización y huellas por página, prueba mixta en español, segundo PDF sintético de 115 páginas y ensayo SQL reproducible. Detalles en [informe F1](TutorIA_Fase_1.md). Sin cambios del DDL.
+  - bash tests/tutor-run.sh pasó 35 comprobaciones propias y 22 del chat tanto con PHP nativo 8.4.28 como con WebAssembly 8.5.13 usando SQLite. Lint de los 28 PHP correcto. python3 tests/tutor-ocr.py pasó con spa. bash tests/tutor-mariadb.sh --bootstrap pasó en MariaDB 10.11.18 y 11.8.9 aisladas con aplicación doble del esquema.
+  - Prueba por socket rechazada por el entorno. Pendientes conexión PDO–MariaDB, concurrencia, catálogo, PDF académico, IAM, modelo y tarifas. Sin operaciones de producción, inferencia real, fusión o F2.
 
 Plantilla por ejecución:
 
