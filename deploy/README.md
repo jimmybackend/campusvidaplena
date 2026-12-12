@@ -153,15 +153,13 @@ Abre [Estado del acceso](https://campusvidaplena.com.mx/campus.php?vista=estado)
 
 La EC2 ya cuenta con MariaDB 10.11. Usa el servidor existente por socket.
 
-Con el usuario de sistema `campusphp` del pool creado, prepara la base local desde la raíz del repositorio. El tercer archivo usa la autenticación por socket de MariaDB y otorga privilegios solo a las tablas que necesita el portal.
+Con el usuario de sistema `campusphp` del pool creado, ejecuta el instalador desde la raíz de un checkout revisado. Incluye la base local, autenticación, revisión, ajustes de catálogo, Tutor 001–003 y permisos locales. Usa el cliente mariadb y sudo para el acceso administrativo por socket. Para una base existente, verifica primero el destino, la compatibilidad de tablas y el respaldo restaurable. No ejecutar desde PHP-FPM.
 
 ```bash
-sudo mysql --protocol=socket < database/campus-local.sql &&
-sudo mysql --protocol=socket vidaplena < database/campus-auth.sql &&
-sudo mysql --protocol=socket vidaplena < database/campus-review.sql &&
-sudo mysql --protocol=socket < database/campus-local-grants.sql &&
-sudo mysql --protocol=socket -NBe "SELECT @@socket; SELECT id, name, school_status FROM vidaplena.Schools WHERE id = 1000;"
+bash deploy/campus-install --apply
 ```
+
+Para revisar el SQL sin conectarse usa `bash deploy/campus-install --sql`. La ejecución es explícita y repetible. Git clone, Composer y el panel web no ejecutan DDL. Si el actualizador muestra mantenimiento por SQL, verificar el nuevo checkout y usar el instalador en una ventana autorizada antes de habilitar las funciones. No se sustituye el archivo privado ni se activa IA. Ver [operación y reversión de F2](../docs/TutorIA_Fase_2.md).
 
 La base inicial se obtiene del esquema EDU y lleva la ficha de Campus con el ID 1000. Las cuentas y datos académicos de HostGator requieren una importación aparte si los quieres conservar en la EC2.
 
@@ -210,6 +208,6 @@ sudo mysql --protocol=socket vidaplena < database/campus-edu-schema.sql &&
 sudo mysql --protocol=socket -N vidaplena -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE';"
 ```
 
-Con los tres módulos de autenticación y verificación del Campus, una instalación con el esquema EDU completo tiene 74 tablas si no se han agregado otras.
+El esquema EDU completo y los módulos de autenticación y verificación suman 74 tablas antes de incluir las diez tablas Tutor u otros módulos.
 
 Antes de aplicar una versión desde el panel, el actualizador comprueba la sintaxis de los PHP modificados. Después consulta la página de estado por HTTPS a través del Nginx local. Si falla esa comprobación, intenta restaurar la revisión anterior con `git reset --keep`, que protege cambios locales incompatibles. El aviso del panel indica el resultado. Si cambia `deploy/campus-update`, instala de nuevo el ejecutable con el comando de arriba tras actualizar desde la terminal.
