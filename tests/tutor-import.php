@@ -18,8 +18,16 @@ function rejects(string $code, callable $f): void {
     throw new RuntimeException("Expected $code");
 }
 
-$db = new PDO('sqlite::memory:');
-$db->exec('PRAGMA foreign_keys=ON;
+$mysql = isset($argv[3]);
+if ($mysql) {
+    if (!preg_match('~^/tmp/tutor-db\.[A-Za-z0-9]{8}/db\.sock$~D', $argv[3])) throw new RuntimeException('socket');
+    $db = new PDO("mysql:unix_socket={$argv[3]};dbname=tutor_test;charset=utf8mb4",$argv[4],null,
+        [PDO::ATTR_EMULATE_PREPARES=>false]);
+} else {
+    $db = new PDO('sqlite::memory:');
+    $db->exec('PRAGMA foreign_keys=ON');
+}
+$db->exec('
     CREATE TABLE CourseSubjects(id INTEGER PRIMARY KEY);
     CREATE TABLE Users(id INTEGER PRIMARY KEY);
     CREATE TABLE CourseContents(id INTEGER PRIMARY KEY,course_id INT);
@@ -28,7 +36,8 @@ $db->exec('PRAGMA foreign_keys=ON;
     INSERT INTO CourseSubjects VALUES(2),(3);
     INSERT INTO CourseContents VALUES(12,2),(13,3);
     INSERT INTO ContentResources VALUES(7,12);');
-$sql = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', file_get_contents(__DIR__.'/../database/tutor-001.sql'));
+$sql = file_get_contents(__DIR__.'/../database/tutor-001.sql');
+if (!$mysql) $sql = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', $sql);
 $db->exec($sql);
 $db->exec($sql);
 $drive = new class implements DriveCatalog {
@@ -101,7 +110,10 @@ verify($adapter->extract($r)['sha256']===$r['sha256'],'bytes del PDF');
 rejects('bytes',fn()=>$adapter->extract(['sha256'=>str_repeat('0',64)]+$r));
 $drive->rows[0]['revision']='batch';
 for ($i=3;$i<=21;$i++) $drive->doc['pages'][]=['number'=>$i,'method'=>'text','text'=>'Página'];
-$db->exec("CREATE TRIGGER simulated BEFORE INSERT ON TutorPages WHEN NEW.page_no=21
+$db->exec($mysql
+    ? "CREATE TRIGGER simulated BEFORE INSERT ON TutorPages FOR EACH ROW
+       BEGIN IF NEW.page_no=21 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='simulated'; END IF; END"
+    : "CREATE TRIGGER simulated BEFORE INSERT ON TutorPages WHEN NEW.page_no=21
     BEGIN SELECT RAISE(ABORT,'simulated'); END");
 try { $stage(); throw new RuntimeException('Expected failure'); }
 catch (PDOException $e) {
@@ -112,3 +124,37 @@ catch (PDOException $e) {
 $db->exec('DROP TRIGGER simulated');
 $batch = $stage();
 verify(count($service->preview(9,2,$batch)['pages'])===21 && $stage()===$batch,'reintento de lote');
+
+$drive->rows[0]['revision']='ocr-v1';
+$drive->doc = json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR);
+$drive->doc['pages'][1]['method']='ocr';
+$ocr = $stage();
+$approve = fn($checks)=>$service->decide(9,2,$ocr,3,'Cotejo manual',$checks);
+rejects('ocr_review',fn()=>$approve([]));
+rejects('ocr_review',fn()=>$approve([2=>str_repeat('0',64)]));
+$checks = [2=>hash('sha256',$drive->doc['pages'][1]['text'])];
+$limited = new Importer($db,$drive,'test',$folder,fn($actor,$course,$action)=>$action!=='review_ocr');
+rejects('denied',fn()=>$limited->decide(9,2,$ocr,3,'Revisar',$checks));
+verify($approve($checks)===4 && str_starts_with(
+    $db->query('SELECT reason FROM TutorReviews WHERE sequence_no=4')->fetchColumn(),'[OCR '),
+    'cotejo OCR registrado');
+$drive->rows[0]['revision']='ocr-blank';
+$drive->doc['pages'][1]['text']='';
+$empty = $stage();
+rejects('issues',fn()=>$service->decide(9,2,$empty,4,'Vacía',[2=>hash('sha256','')]));
+
+if (!$mysql) {
+    $dir = dirname($argv[1]);
+    $drive->doc = json_decode(file_get_contents($dir.'/long.json'),true,flags:JSON_THROW_ON_ERROR);
+    $drive->rows[0]['revision']='long';
+    $drive->rows[0]['sha256']=hash_file('sha256',$dir.'/long.pdf');
+    $long = $stage();
+    $pages = $service->preview(9,2,$long)['pages'];
+    verify(count($pages)===115 && $long===$stage(),'115 páginas sintéticas sin duplicación');
+    $correct = true;
+    for ($n=3; $n<=115; $n++) {
+        $correct = $correct && (int)$pages[$n-1]['page_no']===$n
+            && trim($pages[$n-1]['original_text'])==="Lectura sintética $n";
+    }
+    verify($correct,'orden y texto hasta la última página');
+}

@@ -188,14 +188,34 @@ final class Importer
         });
     }
 
-    public function decide(int $actor, int $course, ?string $id, int $expected, string $reason): int
+    /** @param array<int,string> $ocrChecks SHA-256 del texto cotejado por página OCR. */
+    public function decide(int $actor, int $course, ?string $id, int $expected, string $reason, array $ocrChecks = []): int
     {
         $this->check($actor, $course, 'publish');
         if (trim($reason) === '' || mb_strlen($reason) > 500) throw new DomainException('reason');
-        return $this->locked($course, function () use ($actor,$course,$id,$expected,$reason) {
+        return $this->locked($course, function () use ($actor,$course,$id,$expected,$reason,$ocrChecks) {
             $last = (int)$this->query('SELECT MAX(sequence_no) FROM TutorReviews WHERE course_id=?', [$course])->fetchColumn();
             if ($last !== $expected) throw new DomainException('conflict');
-            if ($id !== null && $this->preview($actor,$course,$id)['issues']) throw new DomainException('issues');
+            if ($id !== null) {
+                $view = $this->preview($actor,$course,$id);
+                foreach ($view['issues'] as $issue) {
+                    if (!str_starts_with($issue, 'ocr:')) throw new DomainException('issues');
+                }
+                if (count($view['pages']) !== (int)$view['page_count']) throw new DomainException('pages');
+                $required = [];
+                foreach ($view['pages'] as $page) {
+                    if ($page['method'] === 'ocr') {
+                        $required[(int)$page['page_no']] = hash('sha256', $page['original_text']);
+                    }
+                }
+                ksort($ocrChecks);
+                if ($required !== $ocrChecks) throw new DomainException('ocr_review');
+                if ($required) {
+                    $this->check($actor,$course,'review_ocr');
+                    $reason = '[OCR '.hash('sha256', json_encode($required, JSON_THROW_ON_ERROR)).'] '.$reason;
+                    if (mb_strlen($reason) > 500) throw new DomainException('reason');
+                }
+            }
             $this->query('INSERT INTO TutorReviews (course_id,sequence_no,digest,reviewer_id,reason)
                 VALUES (?,?,?,?,?)', [$course,$last+1,$id,$actor,$reason]);
             return $last+1;

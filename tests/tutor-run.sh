@@ -15,5 +15,7 @@ cmp "$work/doc.json" "$work/text-only.json"
 sha256sum --check "$work/source.sha"
 if printf 'invalid' | python3 scripts/tutor-extract.py > "$work/invalid" 2>/dev/null; then exit 1; fi
 test ! -s "$work/invalid"
+python3 tests/tutor-fixture.py --long > "$work/long.pdf"
+python3 scripts/tutor-extract.py < "$work/long.pdf" > "$work/long.json"
 php_cli tests/tutor-import.php "$work/doc.json" "$work/test.pdf"
 php_cli scripts/test-chat.php

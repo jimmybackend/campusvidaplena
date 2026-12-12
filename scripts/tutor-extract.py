@@ -51,7 +51,9 @@ def extract(pdf, ocr=False):
             if not text.strip() and ocr:
                 png = run('/usr/bin/pdftoppm', *span, '-singlefile', '-scale-to',
                           '2000', '-png', path)
-                text = run('/usr/bin/tesseract', 'stdin', 'stdout', '-l', 'spa',
+                model_dir = os.environ.get('TUTOR_TESSDATA')
+                options = ('--tessdata-dir', model_dir) if model_dir else ()
+                text = run('/usr/bin/tesseract', 'stdin', 'stdout', *options, '-l', 'spa',
                            data=png).decode()
                 method = 'ocr'
             total += len(text.encode())

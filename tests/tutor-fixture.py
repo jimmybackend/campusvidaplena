@@ -13,4 +13,8 @@ for lines in [
     for i, line in enumerate(lines):
         doc.drawString(50, 750 - i * 24, line)
     doc.showPage()
+if '--long' in sys.argv:
+    for page in range(3, 116):
+        doc.drawString(50, 750, f'Lectura sintética {page}')
+        doc.showPage()
 doc.save()

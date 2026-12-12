@@ -1,0 +1,16 @@
+INSERT INTO TutorSources (digest,course_id,catalog_id,revision,sha256,page_count,issues) VALUES (REPEAT('a',64),2,'demo','1',REPEAT('b',64),1,'[]');
+INSERT INTO TutorPages VALUES (REPEAT('a',64),1,'Métodos de Estudio Bíblico','text','[]',12,7);
+INSERT INTO TutorReviews (course_id,sequence_no,digest,reviewer_id,reason) VALUES (2,1,REPEAT('a',64),9,'Aprobación');
+INSERT INTO TutorReviews (course_id,sequence_no,digest,reviewer_id,reason) VALUES (2,2,NULL,9,'Retirar');
+INSERT INTO TutorRates VALUES ('demo','mock','test',1,2,20,'2020-01-01','2100-01-01');
+INSERT INTO TutorUsage (attempt,digest,rate_id,operation,state,tokens_in,tokens_out,usd,mxn) VALUES (REPEAT('c',64),REPEAT('a',64),'demo','test','ok',100,50,0.0002,0.004);
+START TRANSACTION;
+INSERT INTO TutorPages VALUES (REPEAT('a',64),2,'Prueba','text','[]',NULL,NULL);
+ROLLBACK;
+CREATE TABLE Assertions (ok INT NOT NULL CHECK (ok=1));
+INSERT INTO Assertions SELECT COUNT(*)=1 FROM TutorPages;
+INSERT INTO Assertions SELECT COUNT(*)=2 FROM TutorReviews;
+INSERT INTO Assertions SELECT digest IS NULL FROM TutorReviews ORDER BY sequence_no DESC LIMIT 1;
+INSERT INTO Assertions SELECT COUNT(*)=1 FROM TutorUsage WHERE mxn=0.004 AND usd=0.0002;
+INSERT INTO Assertions SELECT COUNT(*)=1 FROM TutorPages WHERE BINARY original_text=BINARY 'Métodos de Estudio Bíblico';
+INSERT INTO Assertions SELECT COUNT(*)=5 FROM information_schema.TABLES WHERE TABLE_SCHEMA='tutor_test' AND TABLE_NAME LIKE 'Tutor%' AND ENGINE='InnoDB';
