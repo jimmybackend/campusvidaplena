@@ -1,7 +1,7 @@
 # Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
 
 **Versión:** 1.0 · diciembre de 2026  
-**Estado:** Fase 0 en revisión. Fases de implementación pendientes.<br>
+**Estado:** Fase 0 documental completada y fusionada. Fases de implementación pendientes.<br>
 **Repositorio:** `jimmybackend/campusvidaplena` · `main`  
 **Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
 **Piloto:** Métodos de Estudio Bíblico, antología de 115 páginas según información del propietario.
@@ -117,7 +117,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
-| 0 | Auditoría | EN PR | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · JS, Bash, DDL estático | Revisión y autorización de fusión. Validación operativa pendiente |
+| 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
 | 1 | Antologías + núcleo FinOps | PENDIENTE | — | F0 |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
@@ -129,7 +129,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
 | 10 | Web/app y validación | PENDIENTE | — | F0–9 |
 
-**Siguiente paso** — Revisar F0. F1 requiere nueva orden y resolver acceso al catálogo para integración real.
+**Siguiente paso** — Resolver hallazgos críticos de F0. F1 requiere nueva orden y resolver acceso al catálogo para integración real.
 **Producción:** sin cambios acreditados por este documento.
 
 ### Bitácora (agregar entradas, no sustituir las anteriores)
@@ -139,6 +139,10 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · F0 · PENDIENTE → EN PR. Orden limitada a auditoría, diseño y registro. Base main 3ea6bef555358acf12a1e6524d272019dfbe2780, rama docs/tutor-ia-f00-auditoria. [Informe](TutorIA_Fase_0.md) ad9f90d y actualización de este control en [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43). Sin fusión, migración, despliegue, cambios de infraestructura ni uso de inferencia.
   - Pruebas del §8 del informe. node --check sobre cinco JS y build.mjs, bash -n deploy/campus-update y git diff --check del informe sin errores. Python comparó 71 tablas en ambos esquemas y detectó dos columnas adicionales en el repositorio. Sin runs push para la base. Git local no autenticó el envío, se publicó por la conexión GitHub.
   - Pendientes PHP y regresión funcional, esquema y permisos efectivos, matrícula por materia/ciclo, propietario y clave del piloto, IAM, SDK y Nova. El puente de estado no permite estas consultas. Revisar PR y solicitar autorización de fusión. No se inició F1.
+
+- 2026-12-12 · Cierre F0 · EN PR → FUSIONADA → COMPLETADA en alcance de auditoría documental. Autorización explícita del propietario para PR #43. Informe ampliado en a6345b6. Fusión c709c2883df920069dfe9e1ad27d179c6e9388b1 confirmada en main, árbol idéntico al PR. Solo docs/TutorIA_Fase_0.md y este control.
+  - Informe §9. PHP WebAssembly 8.5.13 validó 24 archivos y 22 comprobaciones locales del chat. Portada regenerada idéntica. git diff --check limpio. Sin ejecuciones Actions pull_request en la consulta del último cambio. Dos candidatos por metadatos en Google Drive, sin equivalencia S3 demostrada.
+  - Pendientes para integración real según §§5–8 del informe. Confirmar matrícula, esquema y permisos, catálogo y PDF, IAM, SDK, Nova y regresión operativa. Sin migraciones, despliegue, cambios cloud ni inferencia. F1 no iniciada y sujeta a nueva autorización.
 
 Plantilla por ejecución:
 
