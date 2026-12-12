@@ -77,3 +77,26 @@ sudo -u campusphp php ./tutor-preflight.php
 Sin argumentos. Lee los archivos locales de configuración PHP de confianza y reutiliza campusDb del checkout instalado. No carga el SDK, no llama a AWS ni modifica tablas. Comprueba configuración por coincidencias booleanas y acceso a columnas con consultas de cero filas en transacción de solo lectura. El resultado readable no prueba privilegios de escritura, contenido o integridad. Las tablas Tutor pueden faltar antes de la migración. El código 2 indica comprobación incompleta. El código 0 indica que ambos bloques pudieron consultarse, no aprobación de despliegue. Revisar cada campo. No adjuntar configuración privada.
 
 bash tests/tutor-preflight.sh verifica ausencia de configuración y fallo simulado sin exponer texto de diagnóstico privado. En el entorno de desarrollo el diagnóstico devolvió 2 por la ausencia esperada del checkout productivo y de la configuración AWS. No se ejecutó en EC2. El puente de estado consultado sigue limitado a EC2 y conectividad SSM. El servidor temporal 10.11 también rechazó la creación del socket local. Pendientes PDO–MariaDB, IAM y catálogo autorizados, equivalencia del documento y revisión académica.
+
+## Jerarquía del material por unidades
+
+Alcance de la revisión desde 71af88c. Preparar una vista previa privada, conservar el orden de párrafos y tablas, detectar encabezados repetidos y distinguir actividades de las lecturas internas. No publicar, fusionar ediciones ni generar consignas o calificaciones.
+
+Decisión del propietario del 12 de diciembre de 2026. Usar las cuatro subcompetencias del PDF y tomar el Word únicamente como ejemplo de contenido desarrollado. Ver especificación maestra §5. No importar las unidades del ejemplo ni crear una actividad evaluable por cada lectura del PDF.
+
+Para la edición paginada, app/tutor-outline.php deriva la jerarquía en Importer::preview sin duplicar la fuente ni alterar versiones. La clave de una lectura incluye digest, número de subcompetencia y número de tema. Los identificadores se interpretan solo dentro de esa versión. La propiedad units de la vista previa contiene los siguientes elementos.
+
+| Campo | Significado |
+|---|---|
+| cover | Página de la portada de la subcompetencia. |
+| activities | Actividades por número original, con función, páginas de instrucciones y referencias. La función puede ser diagnóstica, actividad de desarrollo o autoevaluación. |
+| activities[id].readings[tema] | Páginas donde se encontró el vínculo, por cabecera explícita o por cita de tema y páginas. |
+| readings[tema] | Título de inicio, páginas del documento y apartados internos con su línea y página. El texto completo se recupera de pages, sin duplicarlo. |
+| mandatory | Lecturas obligatorias de la subcompetencia. Conservan además sus vínculos explícitos con actividades. |
+| reading_guides | Páginas de orientación sin título numerado. |
+
+Una referencia sin destino en su propia subcompetencia o con intervalo incompatible produce una incidencia y no se enlaza por aproximación. Un apartado con letra se registra como sección, sin presumir que sea un subtema evaluable. Las etiquetas se tratan como texto no confiable. La proyección no crea matrícula, notas ni tareas. Los formatos sin cabeceras compatibles conservan su vista de páginas y marcas.
+
+Prueba privada de la edición elegida en SQLite temporal. Las cuatro subcompetencias y todas las lecturas numeradas quedaron vinculadas por referencias internas, sin discrepancias de rango. Persisten avisos académicos sobre elementos no identificados de forma independiente. La equivalencia de unidades no los resuelve. Se descartaron las copias temporales. El Word se examinó como ejemplo y no se añadió al repositorio.
+
+Pruebas sintéticas con bash tests/tutor-run.sh en PHP 8.4.28 nativo y 8.5.13 WebAssembly. En cada uno pasaron 46 comprobaciones del módulo y 22 del chat. Se verificó lectura multipágina, referencias compartidas, complementaria obligatoria, apartados, aislamiento entre subcompetencias y rechazo de rangos incorrectos.

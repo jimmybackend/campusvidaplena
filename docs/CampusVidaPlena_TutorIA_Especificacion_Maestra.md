@@ -64,6 +64,8 @@ Actualmente se dispone, según el usuario, de una antología de Métodos de Estu
 
 Cada materia tendrá introducción general, objetivos, metodología, calendario, competencias y las subcompetencias definidas en su antología (hasta cuatro en el diseño académico actual; no fabricar subcompetencias faltantes).
 
+**Criterio de conversión de unidades a competencias (12 de diciembre de 2026).** En material organizado por unidades, la unidad corresponde a una subcompetencia y el tema principal a una actividad. Los documentos de lectura de la actividad conservan sus temas y subtemas internos. Para Métodos de Estudio Bíblico rigen las cuatro subcompetencias del PDF seleccionado por el propietario. El Word anterior es ejemplo de desarrollo temático. No combinar numeraciones entre ediciones. Si el PDF ya declara actividades, respetarlas y vincular sus lecturas por referencia, incluso si varias actividades comparten una lectura. La numeración del documento y la función pedagógica se registran por separado. Esta decisión no modifica las reglas de evaluación ni acredita por sí sola la versión física de Drive.
+
 | Elemento | Función pedagógica |
 |---|---|
 | Introducción de materia | Explicar propósito, objetivos, competencias, forma de trabajo y evaluación |

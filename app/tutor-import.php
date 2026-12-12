@@ -7,6 +7,8 @@ use DomainException;
 use PDO;
 use Throwable;
 
+require_once __DIR__."/tutor-outline.php";
+
 interface DriveCatalog
 {
     // Solo registros activos y autorizados por ACL, sin búsqueda libre del cliente.
@@ -237,6 +239,9 @@ final class Importer
         $source['issues'] = json_decode($source['issues'], true, flags: JSON_THROW_ON_ERROR);
         $source['pages'] = $this->query('SELECT * FROM TutorPages WHERE digest=? ORDER BY page_no', [$id])
             ->fetchAll(PDO::FETCH_ASSOC);
+        $outline = Outline::build($source["pages"]);
+        $source["units"] = $outline["units"];
+        $source["issues"] = array_merge($source["issues"], $outline["issues"]);
         return $source;
     }
 

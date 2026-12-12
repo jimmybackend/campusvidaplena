@@ -192,3 +192,34 @@ verify($marks['product']===[0] && in_array('missing:1:product',$draft['issues'],
 $drive->rows[0]['revision']='paged-gap';
 $drive->doc['pages'][11]['text']=str_replace('2. Ejemplo','3. Ejemplo',$drive->doc['pages'][11]['text']);
 verify(in_array('question_order:1',$service->preview(9,2,$stage())['issues'],true),'salto de numeración');
+
+$drive->rows[0]['revision']='linked';
+$drive->doc['pages']=[];
+foreach ([
+    "SUBCOMPETENCIA 1\nPortada",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 1 · PRELIMINAR\nTema 8 (pp. 4-5)",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 2\nTema 8 (pp. 4–5)",
+    "SUBCOMPETENCIA 1 · LECTURA PARA LA ACTIVIDAD 2\n8. Ejemplo\n8.1. Un subtema",
+    "SUBCOMPETENCIA 1 · LECTURA PARA LA ACTIVIDAD 2 · CONTINUACIÓN\n8. Ejemplo\nB. Otro apartado",
+    "SUBCOMPETENCIA 1 · LECTURA COMPLEMENTARIA OBLIGATORIA\n9. Otra lectura",
+    "SUBCOMPETENCIA 1 · ACTIVIDAD 4\nAutoevaluación 1\nTema 9 (p. 6)",
+    "SUBCOMPETENCIA 2\nPortada",
+    "SUBCOMPETENCIA 2 · ACTIVIDAD 2\nTema 8 (pp. 4-5)"
+] as $index=>$text) {
+    $drive->doc['pages'][]=['number'=>$index+1,'method'=>'text','text'=>$text];
+}
+$preview=$service->preview(9,2,$stage());
+$one=$preview['units'][1];
+verify(count($one['readings'])===2 && $one['readings'][8]['pages']===[4,5],'lectura única multipágina');
+verify($one['activities'][1]['role']==='diagnostic' && $one['activities'][1]['readings'][8]===[2]
+    && $one['activities'][2]['readings'][8]===[3,4,5],'lectura compartida y páginas de referencia');
+verify($one['mandatory']===[9] && $one['activities'][4]['role']==='assessment'
+    && isset($one['activities'][4]['readings'][9]),'complementaria obligatoria y autoevaluación');
+verify(array_column($one['readings'][8]['sections'],'key')===['8.1','B'],'apartados internos');
+verify(!$preview['units'][2]['activities'][2]['readings']
+    && in_array('unresolved:2:2:8:9',$preview['issues'],true),'aislamiento entre subcompetencias');
+$drive->rows[0]['revision']='bad-range';
+$drive->doc['pages'][1]['text']=str_replace('4-5','4-6',$drive->doc['pages'][1]['text']);
+$wrong=$service->preview(9,2,$stage());
+verify(in_array('range:1:1:8:2',$wrong['issues'],true)
+    && !$wrong['units'][1]['activities'][1]['readings'],'rango incorrecto no vinculado');
