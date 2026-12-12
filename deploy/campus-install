@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Instalación administrativa local. No ejecutar desde PHP-FPM.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+files=(campus-local campus-auth campus-review campus-program-status campus-course-content
+       tutor-001 tutor-002 tutor-003 campus-local-grants tutor-read-grants)
+for file in "${files[@]}"; do
+    [[ -s database/$file.sql ]] || { echo "Falta $file.sql" >&2; exit 1; }
+done
+emit_sql() {
+    echo 'SET NAMES utf8mb4;'
+    cat <<'SQL'
+SET @install_guard=IF(COALESCE(GET_LOCK('vidaplena.campus.install',15),0)=1,'DO 0','SIGNAL SQLSTATE ''45000'' SET MESSAGE_TEXT=''Instalación en curso''');
+PREPARE campus_guard FROM @install_guard;
+EXECUTE campus_guard;
+DEALLOCATE PREPARE campus_guard;
+SQL
+    for file in "${files[@]}"; do
+        cat "database/$file.sql"
+        echo
+    done
+    cat <<'SQL'
+SELECT program_status FROM Programs LIMIT 0;
+SELECT content_id, `indexes` FROM ContentResources LIMIT 0;
+SELECT s.digest,p.page_no,r.sequence_no,u.attempt,t.rate_id,m.map_id,d.draft_id
+FROM TutorSources s,TutorPages p,TutorReviews r,TutorUsage u,TutorRates t,TutorPageMaps m,TutorDrafts d WHERE 1=0;
+SELECT p.plan_id,p.policy_json,p.steps_json,p.issues_json,e.assignment_id,e.student_id,a.step_key,a.score_bp
+FROM TutorPlans p,TutorEnrollments e,TutorStepEvents a WHERE 1=0;
+DO RELEASE_LOCK('vidaplena.campus.install');
+SQL
+}
+case "${1:-}" in
+    --sql) emit_sql ;;
+    --apply)
+        client=(mariadb --protocol=socket --batch --skip-force --default-character-set=utf8mb4)
+        if [[ $EUID != 0 ]]; then client=(sudo -- "${client[@]}"); fi
+        emit_sql | "${client[@]}"
+        echo 'Esquema local del Campus verificado.' ;;
+    *) echo 'Uso: bash deploy/campus-install --sql | --apply' >&2; exit 2 ;;
+esac

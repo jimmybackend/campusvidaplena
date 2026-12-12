@@ -314,6 +314,9 @@ function campusPanelScreen(array $user): void
   <?php if ($deadline !== null) { ?>
     <p class="portal-notice" role="status">Acceso provisional hasta el <?= campusEscape(campusReviewDeadline($deadline)) ?> (hora de Ciudad de México). Tu cuenta está pendiente de revisión.</p>
   <?php } ?>
+  <?php if ($user['role']==='Alumno' && (campusConfig()['tutor_calendar_enabled'] ?? false)===true) { ?>
+    <nav class="portal-panel-links"><a href="campus.php?vista=calendario-alumno">Mis materias y calendario</a></nav>
+  <?php } ?>
   <h2><?= campusEscape($section) ?></h2>
   <?php if ($rows === []) { ?>
     <p><?= campusEscape($empty) ?></p>

@@ -29,7 +29,7 @@ header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ance
 
 $view = is_string($_GET['vista'] ?? null) ? $_GET['vista'] : 'panel';
 $method = $_SERVER['REQUEST_METHOD'];
-$json = in_array($view, ['token', 'ingresar', 'registro'], true);
+$json = in_array($view, ['token', 'ingresar', 'registro', 'materias-alumno', 'actividad-disponible'], true);
 
 function campusJson(array $data): never
 {
@@ -372,6 +372,13 @@ try {
         };
         exit;
     }
+    if ($method === 'GET' && in_array($view, ['calendario-alumno','materias-alumno','actividad-disponible'],true)) {
+        require_once __DIR__.'/../app/tutor-calendar.php';
+        $data = campusStudentCalendar(campusSessionUser(), $view, $_GET);
+        if ($json) campusJson($data);
+        campusCalendarScreen($data['courses']);
+        exit;
+    }
     if ($method === 'GET' && $view === 'panel') {
         $user = campusSessionUser();
         if ($user === null) {
@@ -395,7 +402,7 @@ try {
         && (campusIsCatalogWrite($view) || in_array($view, CAMPUS_CONTENT_WRITES, true))) {
         campusJson(['error' => $message]);
     }
-    if ($json && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate') {
+    if ($json && (in_array($view, ['materias-alumno','actividad-disponible'],true) || ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate')) {
         campusJson(['error' => $message]);
     }
     if (in_array($view, ['confirmar', 'reenviar'], true)) {

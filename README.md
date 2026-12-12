@@ -21,3 +21,7 @@ Consulta la [guía de despliegue para la EC2](deploy/README.md) para preparar la
 ## Datos a confirmar con el Campus
 
 - Año y fecha de la próxima convocatoria.
+
+## Instalación de la base local
+
+La [guía de despliegue](deploy/README.md#base-local-nueva-en-la-ec2) integra el instalador idempotente para MariaDB. Con el destino y respaldo verificados, el paso de instalación es `bash deploy/campus-install --apply`. Para inspeccionar el SQL sin ejecutarlo usa `bash deploy/campus-install --sql`. Las migraciones no se ejecutan desde el navegador ni al clonar.
