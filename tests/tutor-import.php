@@ -223,3 +223,85 @@ $drive->doc['pages'][1]['text']=str_replace('4-5','4-6',$drive->doc['pages'][1][
 $wrong=$service->preview(9,2,$stage());
 verify(in_array('range:1:1:8:2',$wrong['issues'],true)
     && !$wrong['units'][1]['activities'][1]['readings'],'rango incorrecto no vinculado');
+
+$sql2 = file_get_contents(__DIR__.'/../database/tutor-002.sql');
+if (!$mysql) $sql2 = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4','',$sql2);
+$db->exec($sql2);
+$db->exec($sql2);
+$set = new class implements DriveCatalog {
+    public array $rows, $texts;
+    public int $reads = 0;
+    public function candidates(int $course): array { return $this->rows; }
+    public function extract(array $record): array {
+        $this->reads++;
+        $text = $this->texts[$record['id']];
+        return ['sha256'=>hash('sha256',$text),'pages'=>[['number'=>1,'method'=>'text','text'=>$text]]];
+    }
+};
+$set->texts=['a'=>"Unidad I\nTema 1\nLectura\n1.1 Apartado", 'b'=>"¿Pregunta original?\nSubcompetencia 2\nActividad 1"];
+$make = fn($k,$pos)=>['id'=>$k,'course'=>2,'owner'=>'test','folder'=>$folder,'mime'=>'application/pdf',
+    'revision'=>'1','collection'=>'synthetic','position'=>$pos,'parts'=>2,'edition'=>'A',
+    'sha256'=>hash('sha256',$set->texts[$k])];
+$a=$make('a',1);
+$b=$make('b',2);
+$plan = new Importer($db,$set,'test',$folder,fn($actor,$course,$op)=>$actor===9 && $course===2);
+$requests=0;
+$mode='ok';
+$meter = new Usage($db,function ($region,$args) use (&$requests,&$mode) {
+    $requests++;
+    $lines=json_decode($args['messages'][0]['content'][0]['text'],true,flags:JSON_THROW_ON_ERROR);
+    $tags=$lines[1]==='Unidad I' ? ['unidad','tema_principal','lectura','subtema'] : ['pregunta','subcompetencia','actividad'];
+    $marks=[];
+    foreach ($tags as $index=>$kind) $marks[]=['linea'=>$index+1,'tipo'=>$kind];
+    if ($mode==='fake') $marks[0]['linea']=10000;
+    if ($mode==='extra') $marks[0]['sql']='forbidden';
+    return ['usage'=>['inputTokens'=>20,'outputTokens'=>10],'stopReason'=>'end_turn',
+        'output'=>['message'=>['content'=>[['text'=>json_encode(['marcas'=>$marks])]]]]];
+});
+$propose=fn($retry=0)=>$plan->propose(9,2,$meter,'demo',$retry);
+$set->rows=[$a];
+rejects('missing_part',$propose);
+$set->rows=[$a,['edition'=>'other']+$b];
+rejects('ambiguous',$propose);
+$set->rows=[$a,['position'=>1]+$b];
+rejects('ambiguous',$propose);
+$set->rows=[$a,['sha256'=>$a['sha256']]+$b];
+rejects('ambiguous',$propose);
+verify(!$requests && !$set->reads,'manifiesto inválido sin lecturas ni inferencia');
+$set->rows=[$b,$a];
+rejects('denied',fn()=>$plan->propose(10,2,$meter,'demo'));
+$draft=$propose();
+verify($draft['status']==='review' && count($draft['units'])===2 && !$draft['issues'],'borrador dinámico');
+$first=$draft['units'][1]['steps'][1];
+verify($first['start']['kind']==='tema_principal' && $first['start']['source']===$draft['sources'][0]
+    && $draft['units'][2]['steps'][1]['order']===2,'secuencia en orden del catálogo');
+verify($first['questions'][0]['source']===$draft['sources'][1] && $first['questions'][0]['line']===1
+    && count($first['materials'])===2,'pregunta y lectura entre archivos');
+verify($propose()===$draft && $requests===2 && $set->reads===2,'reutiliza estructura sin releer ni facturar');
+$set->rows=[['revision'=>'2']+$b,$a];
+$mode='fake';
+rejects('error',$propose);
+$mode='extra';
+rejects('error',fn()=>$propose(1));
+$mode='ok';
+$next=$propose(2);
+verify($next['id']!==$draft['id'] && $requests===5 && $set->reads===3,'solo reprocesa la parte modificada');
+verify((int)$db->query('SELECT COUNT(*) FROM TutorDrafts')->fetchColumn()===2
+    && (int)$db->query('SELECT COUNT(*) FROM TutorPageMaps')->fetchColumn()===3,'versiones y marcas atómicas');
+$set->rows=[array_diff_key($a,array_flip(['collection','edition','parts','position']))];
+verify(count($propose()['sources'])===1 && $requests===5,'un solo PDF sin manifiesto');
+
+$set->rows=[['revision'=>'3']+$a,['revision'=>'3']+$b];
+$mode='fake';
+rejects('error',$propose);
+rejects('retry',$propose);
+$mode='ok';
+$completed=$propose(1);
+verify(count($completed['units'])===2 && $requests===8,'reanuda error y procesa la siguiente página sin reintento ficticio');
+$forbidden=new Importer($db,$set,'test',$folder,fn($actor,$course,$action)=>$action!=='organize');
+rejects('denied',fn()=>$forbidden->propose(9,2,$meter,'demo'));
+
+$closure=Campus\Tutor\Program::build([['source',1,['U','A','E'],[
+    ['tipo'=>'unidad','linea'=>1],['tipo'=>'actividad','linea'=>2],['tipo'=>'evidencia','linea'=>3]
+]]]);
+verify(count($closure['units'][1]['steps'])===1 && $closure['closing'][0]['line']===3,'evidencia global fuera de la última unidad');

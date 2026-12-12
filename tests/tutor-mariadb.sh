@@ -32,7 +32,7 @@ INSERT INTO CourseSubjects VALUES(2);
 INSERT INTO CourseContents VALUES(12,2);
 INSERT INTO ContentResources VALUES(7,12);
 SQL
-        cat database/tutor-001.sql database/tutor-001.sql tests/tutor-bootstrap.sql
+        cat database/tutor-00{1,2}.sql database/tutor-00{1,2}.sql tests/tutor-bootstrap.sql
     } > "$work/check.sql"
     "$base/sbin/mariadbd" --no-defaults --bootstrap --skip-networking --basedir="$base" \
         --datadir="$work/data" --innodb-buffer-pool-size=32M --sql-mode=STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION \

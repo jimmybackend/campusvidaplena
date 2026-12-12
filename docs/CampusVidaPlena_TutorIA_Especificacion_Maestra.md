@@ -48,7 +48,7 @@ Antes de implementar, verificar HEAD, PR abiertos, pruebas, estructura real, esq
 
 ## 4. Descubrimiento e importación de antologías
 
-Actualmente se dispone, según el usuario, de una antología de Métodos de Estudio Bíblico de 115 páginas y aproximadamente 4.61 MB. Será el piloto. No se ha validado su contenido completo ni la clave física S3 exacta.
+La fuente de cada materia es uno o varios PDF externos autorizados. El repositorio contiene lógica genérica y pruebas sintéticas. No definir temarios ni textos de antologías en el código. El backend lee las fuentes, valida las propuestas de IA y conserva los resultados derivados por versión en almacenamiento privado. El piloto es Métodos de Estudio Bíblico. Confirmar la versión física de ArcadeCloud por catálogo y hash. Las 115 páginas del supuesto inicial no son un requisito ni un límite.
 
 1. Autenticar al alumno y consultar su inscripción, carrera, ciclo, cuatrimestre y materias autorizadas.
 2. Localizar la carpeta de antologías del cuatrimestre correspondiente dentro del espacio S3 autorizado.
@@ -59,6 +59,9 @@ Actualmente se dispone, según el usuario, de una antología de Métodos de Estu
 7. Conservar el contenido original sin sustituirlo por un resumen. Los resúmenes y explicaciones generadas serán material complementario diferenciado.
 8. Registrar páginas de origen, versión y vínculos a los contenidos. La importación será idempotente, con revisión de errores, vista previa y posibilidad de revertir sin borrar evidencias históricas.
 9. Procesar una vez por versión de antología, compartir el resultado entre estudiantes y conservar versiones antiguas para cursos ya iniciados conforme a política académica.
+
+10. Cuando existan varios PDF, confirmar en catálogo la colección, edición, posición y número de partes. Conservar la referencia de cada fragmento al PDF original. Una actividad puede continuar en otro documento. Una colección incompleta o ambigua requiere revisión.
+11. La IA propone una secuencia fundamentada en el texto. Tras validar la estructura, el tutor enseña un tema o actividad a la vez hasta el cierre de la materia. El servidor determina el avance individual conforme a §8. Para preguntar, priorizar las preguntas originales y después las variantes validadas. Si hacen falta nuevas, fundamentarlas únicamente en las fuentes autorizadas de la materia y registrar su procedencia conforme a §11.
 
 ## 5. Modelo académico por competencias
 

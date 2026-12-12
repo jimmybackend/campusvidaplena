@@ -8,6 +8,7 @@ use PDO;
 use Throwable;
 
 require_once __DIR__."/tutor-outline.php";
+require_once __DIR__."/tutor-program.php";
 
 interface DriveCatalog
 {
@@ -61,7 +62,7 @@ final class Importer
         }
     }
 
-    private function resolve(int $course): array
+    private function resolve(int $course, bool $collection = false): array
     {
         $matches = [];
         foreach ($this->drive->candidates($course) as $r) {
@@ -75,8 +76,31 @@ final class Importer
             if (!preg_match('/^[a-f0-9]{64}$/D', $r['sha256'])) throw new DomainException('metadata');
             $matches[] = $r;
         }
-        if (count($matches) !== 1) throw new DomainException($matches ? 'ambiguous' : 'missing');
-        return $matches[0];
+        if (!$matches) throw new DomainException('missing');
+        if (!$collection && count($matches) !== 1) throw new DomainException('ambiguous');
+        if (count($matches) === 1
+            && !array_intersect(['collection','parts','position','edition'], array_keys($matches[0]))) {
+            return $collection ? $matches : $matches[0];
+        }
+        // El orden lo confirma el catálogo. Nunca se deriva del nombre ni del orden de consulta.
+        $first = $matches[0];
+        $ordered = $ids = $hashes = [];
+        foreach ($matches as $r) {
+            foreach (['collection','edition'] as $field) {
+                if (!is_string($r[$field] ?? null) || trim($r[$field]) === '' || $r[$field] !== $first[$field]) {
+                    throw new DomainException('ambiguous');
+                }
+            }
+            $pos = $r['position'] ?? null;
+            if (!is_int($pos) || $pos < 1 || !is_int($r['parts'] ?? null) || $pos > $r['parts']
+                || $r['parts'] !== $first['parts'] || isset($ordered[$pos]) || isset($ids[$r['id']])
+                || isset($hashes[$r['sha256']])) throw new DomainException('ambiguous');
+            $ordered[$pos] = $r;
+            $ids[$r['id']] = $hashes[$r['sha256']] = true;
+        }
+        if (count($ordered) !== $first['parts']) throw new DomainException('missing_part');
+        ksort($ordered);
+        return $collection ? array_values($ordered) : $ordered[1];
     }
 
     private const HEADINGS = [
@@ -175,7 +199,7 @@ final class Importer
                     $end = $type === 'question' ? '' : '\\b';
                     if (!preg_match("~^(?:$pattern)$end~iu", $label)) continue;
                     if ($type !== 'question') $assessment = $type === 'assessment';
-                    if ($type === 'unit' && ++$unit > 4) throw new DomainException('unit_limit');
+                    if ($type === 'unit' && ++$unit > 4) $issues[] = 'unit_limit';
                     $scope = $global ? 0 : $unit;
                     $seen[$scope][$type] = ($seen[$scope][$type] ?? 0) + 1;
                     $marks[] = ['unit'=>$scope, 'type'=>$type, 'line'=>$line+1, 'label'=>$label];
@@ -207,7 +231,11 @@ final class Importer
     public function stage(int $actor, int $course): string
     {
         $this->check($actor, $course, 'import');
-        $r = $this->resolve($course);
+        return $this->stageRecord($course, $this->resolve($course));
+    }
+
+    private function stageRecord(int $course, array $r): string
+    {
         $identity = [$course, $this->owner, $r['id'], $r['revision'], $r['sha256']];
         $id = hash('sha256', json_encode($identity, JSON_THROW_ON_ERROR));
         $exists = fn() => $this->query('SELECT digest FROM TutorSources WHERE digest=?', [$id])->fetchColumn();
@@ -227,6 +255,61 @@ final class Importer
                     implode(',', array_fill(0, count($batch), '(?,?,?,?,?)')), $values);
             }
             return $id;
+        });
+    }
+
+    // Solo para un trabajador interno autorizado. Recibir Usage no activa AWS por sí mismo.
+    public function propose(int $actor, int $course, Usage $usage, string $rateId, int $retry = 0): array
+    {
+        foreach (['import','review','organize'] as $action) $this->check($actor,$course,$action);
+        $records = $this->resolve($course,true);
+        $sources = [];
+        foreach ($records as $record) $sources[] = $this->stageRecord($course,$record);
+        $manifest = json_encode($sources,JSON_THROW_ON_ERROR);
+        $id = hash('sha256','outline.v1|'.$manifest);
+        $lookup = fn()=>$this->query('SELECT outline_json FROM TutorDrafts WHERE draft_id=? AND course_id=?',
+            [$id,$course])->fetchColumn();
+        $saved = $lookup();
+        if ($saved !== false) return json_decode($saved,true,flags:JSON_THROW_ON_ERROR);
+
+        $warnings = [];
+        // Validar todo antes del primer consumo. Una parte puede continuar una unidad de otra.
+        foreach ($sources as $digest) {
+            $q = $this->query('SELECT page_count,issues FROM TutorSources WHERE digest=? AND course_id=?',[$digest,$course]);
+            $source = $q->fetch(PDO::FETCH_ASSOC);
+            if (!$source) throw new DomainException('source');
+            $warnings[$digest] = json_decode($source['issues'],true,flags:JSON_THROW_ON_ERROR);
+            $count = 0;
+            foreach ($this->query('SELECT page_no,original_text FROM TutorPages WHERE digest=? ORDER BY page_no',[$digest]) as $row) {
+                if ((int)$row['page_no'] !== ++$count || trim($row['original_text'])===''
+                    || strlen($row['original_text'])>16000) throw new DomainException('context');
+            }
+            if ($count !== (int)$source['page_count']) throw new DomainException('pages');
+        }
+        $pages = function () use ($sources,$usage,$rateId,$retry) {
+            foreach ($sources as $digest) {
+                $q = $this->query('SELECT page_no,original_text FROM TutorPages WHERE digest=? ORDER BY page_no',[$digest]);
+                while ($row = $q->fetch(PDO::FETCH_ASSOC)) {
+                    $number = (int)$row['page_no'];
+                    $lines = preg_split('/\R/u',$row['original_text']);
+                    $marks = $usage->mapPage($digest,$number,$rateId,$retry);
+                    yield [$digest,$number,$lines,$marks];
+                }
+            }
+        };
+        $draft = Program::build($pages()) + ['id'=>$id,'sources'=>$sources,'source_warnings'=>$warnings];
+        // No entregar una propuesta si el catálogo cambió durante la inferencia.
+        $identity = static fn(array $r) => [$r['id'],$r['revision'],$r['sha256'],
+            $r['collection'] ?? null,$r['edition'] ?? null];
+        if (array_map($identity,$this->resolve($course,true)) !== array_map($identity,$records)) {
+            throw new DomainException('catalog_changed');
+        }
+        return $this->locked($course,function () use ($lookup,$draft,$id,$course,$manifest) {
+            $saved = $lookup();
+            if ($saved !== false) return json_decode($saved,true,flags:JSON_THROW_ON_ERROR);
+            $this->query('INSERT INTO TutorDrafts (draft_id,course_id,source_order,outline_json) VALUES (?,?,?,?)',
+                [$id,$course,$manifest,json_encode($draft,JSON_THROW_ON_ERROR)]);
+            return $draft;
         });
     }
 
