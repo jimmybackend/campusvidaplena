@@ -1,7 +1,7 @@
 # Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
 
 **Versión:** 1.0 · diciembre de 2026  
-**Estado:** planificación; ninguna fase de implementación se declara ejecutada.  
+**Estado:** Fase 0 en revisión. Fases de implementación pendientes.<br>
 **Repositorio:** `jimmybackend/campusvidaplena` · `main`  
 **Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
 **Piloto:** Métodos de Estudio Bíblico, antología de 115 páginas según información del propietario.
@@ -117,7 +117,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
-| 0 | Auditoría | PENDIENTE | — | Primera orden Work |
+| 0 | Auditoría | EN PR | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · JS, Bash, DDL estático | Revisión y autorización de fusión. Validación operativa pendiente |
 | 1 | Antologías + núcleo FinOps | PENDIENTE | — | F0 |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
@@ -129,12 +129,16 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
 | 10 | Web/app y validación | PENDIENTE | — | F0–9 |
 
-**Siguiente fase recomendada:** 0.  
+**Siguiente paso** — Revisar F0. F1 requiere nueva orden y resolver acceso al catálogo para integración real.
 **Producción:** sin cambios acreditados por este documento.
 
 ### Bitácora (agregar entradas, no sustituir las anteriores)
 
 - 2026-12-12: creación de prompts y registro; 0 de 11 fases ejecutadas. Especificación maestra previamente incorporada a main. No se afirma ejecución de Work, migración, despliegue ni prueba real del piloto.
+
+- 2026-12-12 · F0 · PENDIENTE → EN PR. Orden limitada a auditoría, diseño y registro. Base main 3ea6bef555358acf12a1e6524d272019dfbe2780, rama docs/tutor-ia-f00-auditoria. [Informe](TutorIA_Fase_0.md) ad9f90d y actualización de este control en [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43). Sin fusión, migración, despliegue, cambios de infraestructura ni uso de inferencia.
+  - Pruebas del §8 del informe. node --check sobre cinco JS y build.mjs, bash -n deploy/campus-update y git diff --check del informe sin errores. Python comparó 71 tablas en ambos esquemas y detectó dos columnas adicionales en el repositorio. Sin runs push para la base. Git local no autenticó el envío, se publicó por la conexión GitHub.
+  - Pendientes PHP y regresión funcional, esquema y permisos efectivos, matrícula por materia/ciclo, propietario y clave del piloto, IAM, SDK y Nova. El puente de estado no permite estas consultas. Revisar PR y solicitar autorización de fusión. No se inició F1.
 
 Plantilla por ejecución:
 
