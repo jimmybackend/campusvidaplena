@@ -1,7 +1,7 @@
 # Tutor IA por Competencias — Prompts de implementación para ChatGPT Work
 
 **Versión:** 1.0 · diciembre de 2026  
-**Estado:** Fase 0 documental completada y fusionada. Fase 1 en revisión, con piloto real pendiente.<br>
+**Estado:** Fase 0 documental completada y fusionada. Fase 1 fusionada, con integración real pendiente.<br>
 **Repositorio:** `jimmybackend/campusvidaplena` · `main`  
 **Fuente normativa:** [Especificación maestra](CampusVidaPlena_TutorIA_Especificacion_Maestra.md), secciones 1–26.  
 **Piloto:** Métodos de Estudio Bíblico, versión determinada por el catálogo y la huella del original autorizado.
@@ -118,7 +118,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | Fase | Nombre | Estado | Fecha / commit / PR / pruebas | Pendiente |
 |---|---|---|---|---|
 | 0 | Auditoría | COMPLETADA | 2026-12-12 · [ad9f90d](https://github.com/jimmybackend/campusvidaplena/commit/ad9f90dde8b3dd586a60e7fb041cb7b21dd41dab) · [PR #43](https://github.com/jimmybackend/campusvidaplena/pull/43) · [fusión c709c28](https://github.com/jimmybackend/campusvidaplena/commit/c709c2883df920069dfe9e1ad27d179c6e9388b1) · PHP, JS, Bash, DDL estático | Validaciones operativas abiertas en informe §§5–9 |
-| 1 | Antologías + núcleo FinOps | EN PR | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · [9d9f5e7](https://github.com/jimmybackend/campusvidaplena/commit/9d9f5e7df014c6c74e198391895401c58118e1de) · [1369bc4](https://github.com/jimmybackend/campusvidaplena/commit/1369bc4d576ce7476a5fcf236cd3c456f15dcf15) · [e05f1e5](https://github.com/jimmybackend/campusvidaplena/commit/e05f1e54b355f4029aa7de5c42859e42f652bf14) · 66 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
+| 1 | Antologías + núcleo FinOps | FUSIONADA | 2026-12-12 · [d2418a0](https://github.com/jimmybackend/campusvidaplena/commit/d2418a04251b73b1c7fcf3b8703ab9ff75c32679) · [PR #44](https://github.com/jimmybackend/campusvidaplena/pull/44) · [d875364](https://github.com/jimmybackend/campusvidaplena/commit/d875364b8c8e4f03cc4d88e35a7e7ca93f11c028) · [9d9f5e7](https://github.com/jimmybackend/campusvidaplena/commit/9d9f5e7df014c6c74e198391895401c58118e1de) · [1369bc4](https://github.com/jimmybackend/campusvidaplena/commit/1369bc4d576ce7476a5fcf236cd3c456f15dcf15) · [e05f1e5](https://github.com/jimmybackend/campusvidaplena/commit/e05f1e54b355f4029aa7de5c42859e42f652bf14) · [fusión e314946](https://github.com/jimmybackend/campusvidaplena/commit/e314946db6f85767f56b2c6b3a7703bfca351fbe) · 66 + 22, OCR y SQL | Catálogo, piloto, PDO–MariaDB, IAM y revisión |
 | 2 | Modelo académico | PENDIENTE | — | F0–1 |
 | 3 | Tutor IA | PENDIENTE | — | F1–2 |
 | 4 | Entregas S3 | PENDIENTE | — | F1–2 |
@@ -129,7 +129,7 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 | 9 | Supervisión y FinOps | PENDIENTE | — | F1–8 |
 | 10 | Web/app y validación | PENDIENTE | — | F0–9 |
 
-**Siguiente paso** — Revisar F1 y confirmar catálogo y entorno antes del piloto. No iniciar F2.
+**Siguiente paso** — F2 puede prepararse con datos sintéticos bajo nueva orden. Para integración real confirmar el catálogo, la matrícula por materia y ciclo, las reglas académicas y el entorno.
 **Producción:** sin cambios acreditados por este documento.
 
 ### Bitácora (agregar entradas, no sustituir las anteriores)
@@ -163,6 +163,10 @@ Actualizar esta tabla sin borrar historial. Estados permitidos: PENDIENTE, EN CU
 - 2026-12-12 · F1 desde 97d4e2f · PR #44 · e05f1e5. EN PR. Especificación §§4–5 y prompts actualizados. Organizador para uno o varios PDF en app/tutor-import.php, tutor-program.php y tutor-usage.php. DDL aditivo database/tutor-002.sql. [Informe y reversión](TutorIA_Fase_1.md).
   - bash tests/tutor-run.sh pasó 66 comprobaciones del módulo y 22 del chat en ambos entornos PHP. Dos migraciones repetidas en dos motores MariaDB aislados con tests/tutor-mariadb.sh --bootstrap. Lint de 31 PHP, OCR y diagnóstico correctos.
   - Solo transporte simulado para las marcas de IA. Pendientes validación docente del borrador, Drive, IAM, tarifas, PDO–MariaDB y autorización de inferencia. Sin fusión, cambios de producción ni fase posterior.
+
+- 2026-12-12 · F1 · EN PR → FUSIONADA. Autorización del propietario. PR #44 fusionado en main mediante e314946db6f85767f56b2c6b3a7703bfca351fbe. Árbol idéntico al revisado en 337f6ab. Sin despliegue, aplicación de migraciones al Campus, cambios AWS ni inicio de F2.
+  - Revalidación local antes de fusionar. 31 PHP sin errores de sintaxis, bash tests/tutor-run.sh con 66 pruebas de F1 y 22 del chat, OCR, diagnóstico, git diff --check y doble aplicación de ambos DDL por bootstrap en MariaDB 10.11.18 y 11.8.9 correctos. Sin ejecuciones Actions registradas para la cabeza del PR.
+  - Pendientes para completar F1: versión y permisos de ArcadeCloud, PDO–MariaDB y concurrencia, IAM, tarifas e inferencia autorizada, revisión docente de la propuesta. deploy/campus-update exige mantenimiento por los cambios en database/. No aplicar automáticamente. F2 requiere adaptar el contrato de borrador a una versión académica aprobada antes de exponerla a alumnos.
 
 Plantilla por ejecución:
 
